@@ -93,6 +93,12 @@ export async function adminCancelTrip(trip, tripBookings, reason, adminId) {
 // plus adminHidden markers so Restore only undoes an admin hide, never an
 // operator-suspension hide. Bookings stay untouched.
 export async function adminSetTripHidden(trip, hidden, reason, adminId) {
+  // Restore undoes ONLY an admin hide. A trip hidden by operator
+  // suspension (or a manual-UPI hold) must never come back through
+  // here — rules enforce the same, this is the honest early error.
+  if (!hidden && (!trip?.adminHidden || trip?.manualPaymentUtr)) {
+    throw new Error("TRIP_NOT_ADMIN_HIDDEN");
+  }
   const batch = writeBatch(db);
   batch.update(
     doc(db, "trips", String(trip.id)),

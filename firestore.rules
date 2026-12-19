@@ -469,9 +469,12 @@ service cloud.firestore {
             && get(/databases/$(database)/documents/vehicles/$(request.resource.data.vehicleId)).data.operatorId == request.auth.uid
             && get(/databases/$(database)/documents/vehicles/$(request.resource.data.vehicleId)).data.regNo == request.resource.data.regNo
           ))
+        // driverPhone is deliberately NOT allowed here: trips are
+        // listable without login, so a phone on the trip doc is
+        // harvestable. It lives in tripDriverContacts/{tripId}.
         && request.resource.data.keys().hasOnly([
           'id', 'vehicleId', 'operatorId', 'operatorName', 'operatorPhoto', 'vehicleModel', 'regNo',
-          'vehicleColour', 'driverId', 'driverName', 'driverPhone', 'driverPhotoUrl',
+          'vehicleColour', 'driverId', 'driverName', 'driverPhotoUrl',
           'womenOnly',
           'originId', 'destinationId', 'boardingPoint', 'dropPoint',
           'departureTime', 'estimatedArrivalTime',
@@ -484,9 +487,6 @@ service cloud.firestore {
           || request.resource.data.driverId is string)
         && (!('driverName' in request.resource.data)
           || request.resource.data.driverName is string)
-        && (!('driverPhone' in request.resource.data)
-          || (request.resource.data.driverPhone is string
-            && request.resource.data.driverPhone.size() <= 20))
         && (!('driverPhotoUrl' in request.resource.data)
           || request.resource.data.driverPhotoUrl is string)
         && (!('womenOnly' in request.resource.data)
@@ -504,8 +504,16 @@ service cloud.firestore {
       allow update: if isAdmin()
         && ((resource.data.status == 'SCHEDULED'
               && request.resource.data.status == 'SUSPENDED')
+            // Restore (SUSPENDED -> SCHEDULED): never while the operator
+            // is suspended, and never for a manual-UPI hold. This covers
+            // both Trip Control restore of an admin-hidden trip and the
+            // unsuspend batch (operator status is flipped back first,
+            // and suspension-hidden trips carry no manualPaymentUtr).
             || (resource.data.status == 'SUSPENDED'
-              && request.resource.data.status == 'SCHEDULED')
+              && request.resource.data.status == 'SCHEDULED'
+              && !('manualPaymentUtr' in resource.data)
+              && (!exists(/databases/$(database)/documents/operatorApplications/$(resource.data.operatorId))
+                || get(/databases/$(database)/documents/operatorApplications/$(resource.data.operatorId)).data.status != 'SUSPENDED'))
             || (resource.data.status in ['SCHEDULED', 'IN_PROGRESS']
               && request.resource.data.status == 'CANCELLED'))
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
@@ -594,17 +602,60 @@ service cloud.firestore {
       );
     }
 
-    // Driver contact (15 Dec 2026): phone lives here, not on the
-    // public trip doc. Signed-in get only (booked passenger driver
-    // card, operator, admin); no list, so numbers cannot be harvested.
+    // Driver contact: phone lives here, never on the public trip doc
+    // (trips are listable without login). Readable only by the trip's
+    // operator, an admin, or a booked passenger listed in
+    // passengerIds; no list, so numbers cannot be harvested. A booked
+    // passenger joins passengerIds by proving the booking — the
+    // update names lastBookingId and the rule verifies that booking
+    // is theirs, on this trip, and still live.
     match /tripDriverContacts/{tripId} {
-      allow get: if signedIn();
+      allow get: if verifiedUser() && (
+        isAdmin()
+        || resource.data.operatorId == request.auth.uid
+        || ('passengerIds' in resource.data
+          && request.auth.uid in resource.data.passengerIds)
+      );
       allow list: if false;
-      allow create, update: if verifiedUser()
+      // Operator writes the contact at publish (same batch as the
+      // trip, hence getAfter) and may update their own later. The
+      // trip must be theirs — nobody can squat another trip's contact.
+      allow create: if verifiedUser()
         && request.resource.data.operatorId == request.auth.uid
         && request.resource.data.tripId == tripId
-        && request.resource.data.keys().hasOnly(['tripId', 'operatorId', 'driverName', 'driverPhone'])
-        && request.resource.data.driverPhone is string;
+        && existsAfter(/databases/$(database)/documents/trips/$(tripId))
+        && getAfter(/databases/$(database)/documents/trips/$(tripId)).data.operatorId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['tripId', 'operatorId', 'driverName', 'driverPhone', 'passengerIds'])
+        && request.resource.data.driverPhone is string
+        && request.resource.data.driverPhone.size() <= 20
+        && (!('passengerIds' in request.resource.data)
+          || request.resource.data.passengerIds is list);
+      allow update: if verifiedUser()
+        && resource.data.operatorId == request.auth.uid
+        && request.resource.data.operatorId == request.auth.uid
+        && request.resource.data.tripId == tripId
+        && request.resource.data.keys().hasOnly(['tripId', 'operatorId', 'driverName', 'driverPhone', 'passengerIds', 'lastBookingId'])
+        && request.resource.data.driverPhone is string
+        && request.resource.data.driverPhone.size() <= 20
+        && (!('passengerIds' in request.resource.data)
+          || request.resource.data.passengerIds is list);
+      // Booked passenger self-registration: adds ONLY their own uid
+      // to passengerIds, naming a live booking of theirs on this trip.
+      allow update: if verifiedUser()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['passengerIds', 'lastBookingId'])
+        && request.resource.data.passengerIds is list
+        && request.auth.uid in request.resource.data.passengerIds
+        && !(request.auth.uid in resource.data.get('passengerIds', []))
+        && request.resource.data.passengerIds.size()
+          == resource.data.get('passengerIds', []).size() + 1
+        && request.resource.data.passengerIds
+          .hasAll(resource.data.get('passengerIds', []))
+        && exists(/databases/$(database)/documents/bookings/$(request.resource.data.lastBookingId))
+        && get(/databases/$(database)/documents/bookings/$(request.resource.data.lastBookingId)).data.passengerId == request.auth.uid
+        && get(/databases/$(database)/documents/bookings/$(request.resource.data.lastBookingId)).data.tripId == tripId
+        && get(/databases/$(database)/documents/bookings/$(request.resource.data.lastBookingId)).data.status
+          in ['CONFIRMED', 'PENDING_VERIFICATION'];
       allow delete: if verifiedUser() && (
         resource.data.operatorId == request.auth.uid || isAdmin()
       );

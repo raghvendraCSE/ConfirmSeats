@@ -190,7 +190,12 @@ function buildCloudPayload(name, item) {
     };
   }
   if (name === "trips") {
-    return { main: stripUndefined({ ...rest, id: String(id) }), details: null };
+    // Driver phone must never (re)land on the publicly listable trip
+    // doc — it lives in tripDriverContacts/{tripId}. Strip it from
+    // every write-through so an old local copy cannot put it back.
+    const main = { ...rest, id: String(id) };
+    delete main.driverPhone;
+    return { main: stripUndefined(main), details: null };
   }
   return { main: stripUndefined(rest), details: null };
 }
@@ -418,6 +423,8 @@ export async function migrateLegacyBrowserData(user) {
             });
           }
         } else if (collectionName === "trips") {
+          // Never import a driver phone onto the public trip doc.
+          delete payload.driverPhone;
           await setDoc(documentRef, { ...payload, id: documentId });
         } else {
           await setDoc(documentRef, payload);
