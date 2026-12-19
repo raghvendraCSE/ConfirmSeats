@@ -5058,7 +5058,7 @@ const downloadTicketPdf = async () => {
           </motion.div>
 
           {/* Navigation Links for Desktop */}
-          <nav className="hidden xl:flex flex-none justify-start items-center gap-0 px-0 text-[13px] font-semibold text-white">
+          <nav className={`hidden xl:flex flex-1 min-w-max justify-center items-center px-0 text-[13px] font-semibold text-white ${isOperatorAccount ? "gap-3" : "gap-0"}`}>
 {!isOperatorAccount && (<>
             <button
               onClick={() => setCurrentView("HOME")}
