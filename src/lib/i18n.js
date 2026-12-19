@@ -28,6 +28,7 @@ export const STRINGS = {
     "hero.titleA": "Book Confirmed Seats on",
     "hero.titleB": "Commercial Cars, Taxis & Buses",
     "hero.titleC": "",
+    "hero.tagline": "Travel Confirmed. Travel Comfortable.",
     "hero.sub":
       "Comfortable travel across 8 cities with verified operators — lock your seat with a ₹20 per passenger ConfirmSeats fee.",
     "hero.cta": "Book Your Seat",
@@ -338,6 +339,7 @@ export const STRINGS = {
     "hero.titleA": "कमर्शियल कार, टैक्सी व बस में",
     "hero.titleB": "पक्की सीट",
     "hero.titleC": "बुक करें",
+    "hero.tagline": "यात्रा कन्फर्म। यात्रा आरामदायक।",
     "hero.sub":
       "सत्यापित ऑपरेटरों के साथ 8 शहरों में आरामदायक सफ़र — सिर्फ़ ₹20 अग्रिम में अपनी सीट पक्की करें।",
     "hero.cta": "अपनी सीट बुक करें",
