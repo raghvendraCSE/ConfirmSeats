@@ -22,6 +22,7 @@ import {
   collection,
   doc,
   getDoc,
+  getDocs,
   increment,
   limit,
   onSnapshot,
@@ -29,6 +30,7 @@ import {
   query,
   serverTimestamp,
   updateDoc,
+  where,
   writeBatch,
 } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
@@ -187,18 +189,38 @@ export function subscribeChatThread(chatId, onData, onError) {
   );
 }
 
+export const CHAT_PAGE_SIZE = 200;
+
+// Latest page, live. Order desc + limit takes the NEWEST 200, then
+// reverse for display. (asc + limit took the oldest 200 forever, so
+// past 200 messages new ones never appeared on either side.)
 export function subscribeChatMessages(chatId, onData, onError) {
   const q = query(
     collection(db, "supportChats", chatId, "messages"),
-    orderBy("createdAt", "asc"),
-    limit(200),
+    orderBy("createdAt", "desc"),
+    limit(CHAT_PAGE_SIZE),
   );
   return onSnapshot(
     q,
     (snap) =>
-      onData(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      onData(snap.docs.map((d) => ({ id: d.id, ...d.data() })).reverse()),
     onError,
   );
+}
+
+// One older page before `beforeCreatedAt` (the oldest loaded
+// message's createdAt), returned oldest-first for display. Fewer
+// than CHAT_PAGE_SIZE rows means the start of the chat is reached.
+export async function loadOlderChatMessages(chatId, beforeCreatedAt) {
+  if (!chatId || !beforeCreatedAt) return [];
+  const q = query(
+    collection(db, "supportChats", chatId, "messages"),
+    where("createdAt", "<", beforeCreatedAt),
+    orderBy("createdAt", "desc"),
+    limit(CHAT_PAGE_SIZE),
+  );
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() })).reverse();
 }
 
 // Admin inbox: latest threads first.

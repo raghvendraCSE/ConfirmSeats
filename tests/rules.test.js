@@ -18,6 +18,7 @@ import {
 } from "@firebase/rules-unit-testing";
 import {
   Timestamp,
+  arrayUnion,
   deleteDoc,
   doc,
   collection,
@@ -1342,6 +1343,104 @@ it("unified support: category/priority required and validated on create", async 
     }));
     await assertSucceeds(updateDoc(doc(pDb, "supportChats", "user_passenger1"), {
       status: "OPEN", updatedAt: serverTimestamp(),
+    }));
+  });
+});
+
+describe("audit batch 1 — driver phone, restore guard (20 Dec 2026)", () => {
+  const contact = {
+    tripId: "TRIP1",
+    operatorId: "op1",
+    driverName: "Driver One",
+    driverPhone: "9812345678",
+    passengerIds: [],
+  };
+
+  it("trip create with driverPhone on the public doc is refused", async () => {
+    const opDb = testEnv.authenticatedContext(OPERATOR.sub, OPERATOR).firestore();
+    await assertFails(setDoc(doc(opDb, "trips", "TRIP-PHONE"), {
+      ...TRIP, id: "TRIP-PHONE", driverPhone: "9812345678",
+    }));
+    await assertSucceeds(setDoc(doc(opDb, "trips", "TRIP-NOPHONE"), {
+      ...TRIP, id: "TRIP-NOPHONE",
+    }));
+  });
+
+  it("operator writes contact with the trip in one batch; others cannot squat it", async () => {
+    const opDb = testEnv.authenticatedContext(OPERATOR.sub, OPERATOR).firestore();
+    const batch = writeBatch(opDb);
+    batch.set(doc(opDb, "trips", "TRIP-NEW"), { ...TRIP, id: "TRIP-NEW" });
+    batch.set(doc(opDb, "tripDriverContacts", "TRIP-NEW"), {
+      ...contact, tripId: "TRIP-NEW",
+    });
+    await assertSucceeds(batch.commit());
+    // Another operator cannot create a contact for op1's trip.
+    const op2Db = testEnv.authenticatedContext(OPERATOR_PENDING.sub, OPERATOR_PENDING).firestore();
+    await assertFails(setDoc(doc(op2Db, "tripDriverContacts", "TRIP1"), {
+      ...contact, operatorId: "op2",
+    }));
+  });
+
+  it("contact readable only by operator, admin, or listed booked passenger", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "tripDriverContacts", "TRIP1"), contact);
+    });
+    const pDb = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
+    const p2Db = testEnv.authenticatedContext(PASSENGER2.sub, PASSENGER2).firestore();
+    const opDb = testEnv.authenticatedContext(OPERATOR.sub, OPERATOR).firestore();
+    const aDb = testEnv.authenticatedContext(ADMIN.sub, ADMIN).firestore();
+    const gDb = testEnv.unauthenticatedContext().firestore();
+    // Signed-in but not booked: no read, no list, no self-add without
+    // a booking of theirs on this trip (CS-SEED is passenger1's).
+    await assertFails(getDoc(doc(p2Db, "tripDriverContacts", "TRIP1")));
+    await assertFails(getDocs(collection(p2Db, "tripDriverContacts")));
+    await assertFails(updateDoc(doc(p2Db, "tripDriverContacts", "TRIP1"), {
+      passengerIds: arrayUnion("passenger2"), lastBookingId: "CS-SEED",
+    }));
+    await assertFails(getDoc(doc(gDb, "tripDriverContacts", "TRIP1")));
+    // Booked passenger (CS-SEED, CONFIRMED, TRIP1) registers, then reads.
+    await assertFails(getDoc(doc(pDb, "tripDriverContacts", "TRIP1")));
+    await assertSucceeds(updateDoc(doc(pDb, "tripDriverContacts", "TRIP1"), {
+      passengerIds: arrayUnion("passenger1"), lastBookingId: "CS-SEED",
+    }));
+    await assertSucceeds(getDoc(doc(pDb, "tripDriverContacts", "TRIP1")));
+    // Operator and admin read directly.
+    await assertSucceeds(getDoc(doc(opDb, "tripDriverContacts", "TRIP1")));
+    await assertSucceeds(getDoc(doc(aDb, "tripDriverContacts", "TRIP1")));
+  });
+
+  it("admin cannot restore a suspended operator's trip or a manual-UPI hold", async () => {
+    const aDb = testEnv.authenticatedContext(ADMIN.sub, ADMIN).firestore();
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, "operatorApplications", "op1"), {
+        operatorId: "op1", status: "SUSPENDED",
+      });
+      await setDoc(doc(db, "trips", "TRIP1"), {
+        ...TRIP, status: "SUSPENDED", adminHidden: true,
+      });
+    });
+    await assertFails(updateDoc(doc(aDb, "trips", "TRIP1"), {
+      status: "SCHEDULED", adminHidden: false, adminHiddenReason: "",
+    }));
+    // Operator unsuspended first: restore works again.
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "operatorApplications", "op1"), {
+        operatorId: "op1", status: "APPROVED",
+      });
+    });
+    await assertSucceeds(updateDoc(doc(aDb, "trips", "TRIP1"), {
+      status: "SCHEDULED", adminHidden: false, adminHiddenReason: "",
+    }));
+    // Manual-UPI hold: never restored through Trip Control.
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "trips", "TRIP1"), {
+        ...TRIP, status: "SUSPENDED", adminHidden: true,
+        manualPaymentUtr: "UTR123456",
+      });
+    });
+    await assertFails(updateDoc(doc(aDb, "trips", "TRIP1"), {
+      status: "SCHEDULED", adminHidden: false, adminHiddenReason: "",
     }));
   });
 });

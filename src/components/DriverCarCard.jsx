@@ -11,24 +11,40 @@
 // details the trip snapshot does not carry. Renders nothing when the
 // trip carries no driver or vehicle details yet.
 import React, { useEffect, useState } from "react";
-import { doc, getDoc } from "firebase/firestore";
+import { arrayUnion, doc, getDoc, updateDoc } from "firebase/firestore";
 import { db } from "../lib/firebase.js";
 
-export default function DriverCarCard({ trip, vehicle, t, onMessage, L = (s) => s }) {
-  // Driver phone lives in tripDriverContacts/{tripId} (signed-in get
-  // only), not on the public trip doc (15 Dec 2026). Old trips may
-  // still carry it inline — that value wins when present.
+export default function DriverCarCard({ trip, vehicle, t, onMessage, L = (s) => s, bookingId, currentUserId }) {
+  // Driver phone lives in tripDriverContacts/{tripId}, never on the
+  // public trip doc (trips are listable without login). Rules let only
+  // the operator, an admin, or a passenger listed in passengerIds read
+  // it. A booked passenger joins that list by proving the booking:
+  // the update carries lastBookingId and rules verify that booking is
+  // theirs, on this trip, and still live. Old trips may still carry
+  // the phone inline — that value wins when present (until cleaned).
   const [contactPhone, setContactPhone] = useState("");
   useEffect(() => {
     let active = true;
     if (!trip?.id || trip.driverPhone) return undefined;
-    getDoc(doc(db, "tripDriverContacts", String(trip.id)))
-      .then((snap) => {
+    const ref = doc(db, "tripDriverContacts", String(trip.id));
+    (async () => {
+      try {
+        const snap = await getDoc(ref);
         if (active && snap.exists()) setContactPhone(snap.data().driverPhone || "");
-      })
-      .catch(() => {});
+        return;
+      } catch { /* not listed yet — register below */ }
+      if (!bookingId || !currentUserId) return;
+      try {
+        await updateDoc(ref, {
+          passengerIds: arrayUnion(currentUserId),
+          lastBookingId: String(bookingId),
+        });
+        const snap = await getDoc(ref);
+        if (active && snap.exists()) setContactPhone(snap.data().driverPhone || "");
+      } catch { /* no contact doc / not booked — card shows no call button */ }
+    })();
     return () => { active = false; };
-  }, [trip?.id, trip?.driverPhone]);
+  }, [trip?.id, trip?.driverPhone, bookingId, currentUserId]);
   if (!trip) return null;
   const driverPhone = trip.driverPhone || contactPhone;
   const hasDriver = Boolean(trip.driverName);

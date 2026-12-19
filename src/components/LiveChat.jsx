@@ -2,7 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   CHAT_MAX_IMAGE_BYTES,
   CHAT_MAX_TEXT,
+  CHAT_PAGE_SIZE,
   QUICK_REPLIES,
+  loadOlderChatMessages,
   isAdminOnline,
   rateChat,
   setAdminPresence,
@@ -116,12 +118,63 @@ function StatusChip({ status, L }) {
   );
 }
 
+// Older pages on top of the live latest page. `liveMessages` is the
+// newest CHAT_PAGE_SIZE (realtime); loadOlder fetches the page before
+// the oldest loaded message and prepends it.
+function useOlderMessages(chatId, liveMessages) {
+  const [older, setOlder] = useState([]);
+  const [hasOlder, setHasOlder] = useState(true);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  useEffect(() => {
+    setOlder([]);
+    setHasOlder(true);
+  }, [chatId]);
+  const loadOlder = async () => {
+    const oldest = older[0] || liveMessages[0];
+    if (!chatId || !oldest?.createdAt || loadingOlder) return;
+    setLoadingOlder(true);
+    try {
+      const page = await loadOlderChatMessages(chatId, oldest.createdAt);
+      if (page.length < CHAT_PAGE_SIZE) setHasOlder(false);
+      setOlder((prev) => {
+        const known = new Set([...prev, ...liveMessages].map((m) => m.id));
+        return [...page.filter((m) => !known.has(m.id)), ...prev];
+      });
+    } catch { /* keep the button; a retry may work */ }
+    setLoadingOlder(false);
+  };
+  const olderIds = new Set(older.map((m) => m.id));
+  const allMessages = [...older, ...liveMessages.filter((m) => !olderIds.has(m.id))];
+  const showLoadOlder = hasOlder && liveMessages.length >= CHAT_PAGE_SIZE;
+  return { allMessages, loadOlder, showLoadOlder, loadingOlder };
+}
+
+function LoadOlderButton({ onClick, loading, L }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={loading}
+      className="self-center rounded-full border border-slate-300 bg-white px-3 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+    >
+      {L("Load older messages")}
+    </button>
+  );
+}
+
 function MessageList({ messages, mineRole, language, L, emptyText }) {
   const endRef = useRef(null);
   const [zoom, setZoom] = useState(null);
+  const lastIdRef = useRef(null);
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages.length]);
+    // Scroll to the end only when a NEW message lands at the bottom,
+    // not when an older page is prepended at the top.
+    const lastId = messages[messages.length - 1]?.id || null;
+    if (lastId && lastId !== lastIdRef.current) {
+      endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+    lastIdRef.current = lastId;
+  }, [messages]);
   return (
     <div className={`${messages.length === 0 ? "h-28" : "h-72 sm:h-80"} overflow-y-auto rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2`}>
       {messages.length === 0 && (
@@ -306,6 +359,8 @@ export function SupportLiveChat({ currentUser, language, L, showToast }) {
   useEffect(() => {
     if (thread?.rating) { setRating(thread.rating); setRatingSaved(true); }
   }, [thread?.rating]);
+
+  const olderChat = useOlderMessages(activeChatId, messages);
 
   const sendPhoto = async (file) => {
     if (!chatId || !started || sending) return;
@@ -532,8 +587,11 @@ export function SupportLiveChat({ currentUser, language, L, showToast }) {
         aria-hidden="true"
         className="hidden"
       />
+      {olderChat.showLoadOlder && (
+        <LoadOlderButton onClick={olderChat.loadOlder} loading={olderChat.loadingOlder} L={L} />
+      )}
       <MessageList
-        messages={messages}
+        messages={olderChat.allMessages}
         mineRole="USER"
         language={language}
         L={L}
@@ -654,6 +712,8 @@ export function AdminLiveChatInbox({ currentUser, language, L, showToast }) {
       showToast(L("Chat could not be loaded. Check your connection and refresh."), "error"),
     );
   }, [selectedId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const olderChat = useOlderMessages(selectedId, messages);
 
   useEffect(() => {
     const total = chats.reduce((sum, c) => sum + (Number(c.unreadForAdmin) || 0), 0);
@@ -877,8 +937,11 @@ export function AdminLiveChatInbox({ currentUser, language, L, showToast }) {
                     {selected.status === "CLOSED" ? L("Reopen chat") : L("Close chat")}
                   </button>
                 </div>
+                {olderChat.showLoadOlder && (
+                  <LoadOlderButton onClick={olderChat.loadOlder} loading={olderChat.loadingOlder} L={L} />
+                )}
                 <MessageList
-                  messages={messages}
+                  messages={olderChat.allMessages}
                   mineRole="ADMIN"
                   language={language}
                   L={L}

@@ -1444,7 +1444,14 @@ function App() {
       (snap) => {
         const records = snap.docs
           .map((d) => ({ ...d.data(), id: d.id }))
-          .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+          // Open incidents first (newest open on top), resolved after —
+          // a fresh RESOLVED must never bury an older OPEN SOS.
+          .sort((a, b) => {
+            const aOpen = a.status !== "RESOLVED" ? 0 : 1;
+            const bOpen = b.status !== "RESOLVED" ? 0 : 1;
+            if (aOpen !== bOpen) return aOpen - bOpen;
+            return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+          });
         const openIds = records.filter((r) => r.status !== "RESOLVED").map((r) => r.id);
         if (adminSosKnownIdsRef.current === null) {
           adminSosKnownIdsRef.current = new Set(openIds);
@@ -7957,7 +7964,7 @@ const downloadTicketPdf = async () => {
               )}
             </div>
             <p className="text-xs text-slate-500">
-              {L("SOS reports are saved to the cloud and the admin is alerted immediately with a banner and sound. In a real emergency, call 112 first.")}
+              {L("Your SOS report is saved for admin review. Sending it does not guarantee an admin will see it immediately — in a real emergency, call 112 first.")}
             </p>
           </section>
         )}
@@ -8463,6 +8470,8 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                           <DriverCarCard
                             trip={trip}
                             vehicle={vehicle}
+                            bookingId={bkg.id}
+                            currentUserId={currentUser?.id}
                             t={t}
                             L={L}
                             onMessage={async () => {
@@ -9093,7 +9102,10 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                         ? {
                             driverId: approvedDriverKey(selectedApprovedDriver),
                             driverName: selectedApprovedDriver.name,
-                            driverPhone: selectedApprovedDriver.phone || "",
+                            // Driver phone is NOT on the public trip doc
+                            // (trips are listable without login). It goes
+                            // to tripDriverContacts/{tripId} in the same
+                            // batch below — booked passengers only.
                             ...(selectedApprovedDriver.photo ||
                             selectedApprovedDriver.photoURL
                               ? {
@@ -9153,6 +9165,15 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     const batch = writeBatch(db);
                     tripsToPublish.forEach((trip) => {
                       batch.set(doc(db, "trips", trip.id), trip);
+                      if (selectedApprovedDriver?.phone) {
+                        batch.set(doc(db, "tripDriverContacts", trip.id), {
+                          tripId: trip.id,
+                          operatorId: currentUser.id,
+                          driverName: selectedApprovedDriver.name || "",
+                          driverPhone: selectedApprovedDriver.phone,
+                          passengerIds: [],
+                        });
+                      }
                     });
                     await batch.commit();
 
@@ -11972,7 +11993,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                                   onConfirm: (reason) => handleAdminTripHide(tr, true, reason),
                                 })}>{L("Hide trip")}</button>
                               )}
-                              {tr.status === "SUSPENDED" && (tr.adminHidden || tr.manualPaymentUtr) && (
+                              {tr.status === "SUSPENDED" && tr.adminHidden && !tr.manualPaymentUtr && firestoreOperatorRequests.find((r) => (r.uid || r.id) === tr.operatorId)?.status !== "SUSPENDED" && (
                                 <button type="button" className="rounded-lg border border-emerald-300 px-3 py-1.5 text-xs font-bold text-emerald-800" onClick={() => handleAdminTripHide(tr, false, "")}>{L("Restore trip")}</button>
                               )}
                               {["SCHEDULED", "IN_PROGRESS"].includes(tr.status) && (
