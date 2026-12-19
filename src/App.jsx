@@ -5038,16 +5038,16 @@ const downloadTicketPdf = async () => {
 
       {/* MAIN APP HEADER */}
       <header className="sticky top-0 z-40 bg-[#0A2E4F] border-b border-white/10 shadow-lg shadow-slate-900/20">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 xl:px-6 2xl:px-8 min-h-16 py-2 xl:py-0 flex flex-wrap items-center gap-x-3 gap-y-2 xl:gap-x-4">
+        <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-4 xl:px-4 2xl:px-6 min-h-16 py-2 xl:py-0 flex flex-wrap items-center gap-x-2 gap-y-2 2xl:gap-x-3">
           {/* Brand Logo & Tagline */}
           <motion.div
-            className="flex items-center space-x-3 cursor-pointer group shrink-0 min-w-0"
+            className="flex items-center space-x-2 cursor-pointer group shrink-0 min-w-0"
             onClick={() => setCurrentView(isOperatorAccount ? "OPERATOR_DASH" : "HOME")}
             whileTap={{ scale: 0.97 }}
           >
-            <img src="/confirmseats-logo.svg" alt={L("ConfirmSeats logo")} className="w-11 h-11 shrink-0 rounded-xl shadow-lg shadow-slate-900/20 group-hover:scale-105 transition-transform" />
+            <img src="/confirmseats-logo.svg" alt={L("ConfirmSeats logo")} className="w-10 h-10 shrink-0 rounded-xl shadow-lg shadow-slate-900/20 group-hover:scale-105 transition-transform" />
             <div>
-              <div className="font-extrabold text-lg sm:text-xl tracking-tight text-white flex items-center whitespace-nowrap">
+              <div className="font-extrabold text-base sm:text-lg 2xl:text-xl tracking-tight text-white flex items-center whitespace-nowrap">
                 Confirm<span className="text-[#FFD400]">Seats</span><span className="text-white">.in</span>
               </div>
               <div className="text-xs text-white/60 font-medium -mt-0.5 tracking-wide hidden min-[1800px]:block whitespace-nowrap">
@@ -5059,35 +5059,35 @@ const downloadTicketPdf = async () => {
           </motion.div>
 
           {/* Navigation Links for Desktop */}
-          <nav className="hidden xl:flex flex-1 min-w-0 justify-evenly items-center gap-1 px-1 2xl:gap-2 2xl:px-3 text-[13px] 2xl:text-sm font-semibold text-white">
+          <nav className="hidden xl:flex flex-1 min-w-0 justify-center items-center gap-0 px-0 2xl:gap-1 text-[13px] 2xl:text-sm font-semibold text-white">
 {!isOperatorAccount && (<>
             <button
               onClick={() => setCurrentView("HOME")}
-              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2.5 2xl:px-3.5 border-b-[3px] transition-colors hover:text-[#FFD400] ${currentView === "HOME" || currentView === "SEARCH" ? "border-[#FFD400] text-[#FFD400]" : "border-transparent text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 border-b-[3px] transition-colors hover:text-[#FFD400] ${currentView === "HOME" || currentView === "SEARCH" ? "border-[#FFD400] text-[#FFD400]" : "border-transparent text-white"}`}
             >
               {t("nav.home")}
             </button>
             <button
               onClick={() => { setCurrentView("HOME"); setSearchVehicleTab("BUS"); setTimeout(() => document.getElementById("search-card")?.scrollIntoView({ behavior: "smooth" }), 80); }}
-              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2.5 2xl:px-3.5 border-b-[3px] transition-colors hover:text-[#FFD400] ${searchVehicleTab === "BUS" ? "border-[#FFD400] text-[#FFD400]" : "border-transparent text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 border-b-[3px] transition-colors hover:text-[#FFD400] ${searchVehicleTab === "BUS" ? "border-[#FFD400] text-[#FFD400]" : "border-transparent text-white"}`}
             >
               {t("nav.busBooking")}
             </button>
             <button
               onClick={() => { setCurrentView("HOME"); setSearchVehicleTab("CAR"); setTimeout(() => document.getElementById("search-card")?.scrollIntoView({ behavior: "smooth" }), 80); }}
-              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2.5 2xl:px-3.5 border-b-[3px] transition-colors hover:text-[#FFD400] ${searchVehicleTab === "CAR" ? "border-[#FFD400] text-[#FFD400]" : "border-transparent text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 border-b-[3px] transition-colors hover:text-[#FFD400] ${searchVehicleTab === "CAR" ? "border-[#FFD400] text-[#FFD400]" : "border-transparent text-white"}`}
             >
               {t("nav.carTaxi")}
             </button>
             <a
               href="/purvanchal-expressway-bus-booking"
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-1 whitespace-nowrap px-2.5 2xl:px-3.5 border-b-[3px] border-transparent text-white transition-colors hover:text-[#FFD400]"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1 whitespace-nowrap px-2 2xl:px-3 border-b-[3px] border-transparent text-white transition-colors hover:text-[#FFD400]"
             >
               {t("nav.routes")} <i className="fa-solid fa-chevron-down text-[10px]"></i>
             </a>
             <button
               onClick={() => setCurrentView("SUPPORT")}
-              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2.5 2xl:px-3.5 border-b-[3px] transition-colors hover:text-[#FFD400] ${currentView === "SUPPORT" ? "border-[#FFD400] text-[#FFD400]" : "border-transparent text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 border-b-[3px] transition-colors hover:text-[#FFD400] ${currentView === "SUPPORT" ? "border-[#FFD400] text-[#FFD400]" : "border-transparent text-white"}`}
             >
               {t("nav.helpShort")}
             </button>
@@ -5096,7 +5096,7 @@ const downloadTicketPdf = async () => {
                 if (!currentUser) openAuth("login");
                 else setCurrentView("MY_BOOKINGS");
               }}
-              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2.5 2xl:px-3.5 border-b-[3px] transition-colors hover:text-[#FFD400] ${currentView === "MY_BOOKINGS" ? "border-[#FFD400] text-[#FFD400]" : "border-transparent text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 border-b-[3px] transition-colors hover:text-[#FFD400] ${currentView === "MY_BOOKINGS" ? "border-[#FFD400] text-[#FFD400]" : "border-transparent text-white"}`}
             >
               <i className="fa-solid fa-ticket w-4 shrink-0 text-center"></i> {t("nav.myBookings")}
               <span className="tabular-nums">({currentUser ? bookings.filter(isMyBooking).length : 0})</span>
@@ -5108,7 +5108,7 @@ const downloadTicketPdf = async () => {
                   setCurrentRole("OPERATOR");
                   setCurrentView("OPERATOR_DASH");
                 }}
-                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2.5 2xl:px-3.5 rounded-full hover:text-[#FFD400] transition-colors ${currentView === "OPERATOR_DASH" ? "text-[#FFD400]" : ""}`}
+                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 rounded-full hover:text-[#FFD400] transition-colors ${currentView === "OPERATOR_DASH" ? "text-[#FFD400]" : ""}`}
               >
                 <i className="fa-solid fa-gauge w-4 shrink-0 text-center"></i> {L("Dashboard")}
               </button>
@@ -5116,7 +5116,7 @@ const downloadTicketPdf = async () => {
             {isOperatorAccount && (
               <button
                 onClick={() => { setCurrentRole("OPERATOR"); setCurrentView("COLLECTION"); }}
-                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2.5 2xl:px-3.5 rounded-full hover:text-[#FFD400] transition-colors ${currentView === "COLLECTION" ? "text-[#FFD400]" : ""}`}
+                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 rounded-full hover:text-[#FFD400] transition-colors ${currentView === "COLLECTION" ? "text-[#FFD400]" : ""}`}
               >
                 <i className="fa-solid fa-indian-rupee-sign w-4 shrink-0 text-center"></i> {L("Collection")}
               </button>
@@ -5124,27 +5124,21 @@ const downloadTicketPdf = async () => {
             {isOperatorAccount && (
               <button
                 onClick={() => { setCurrentRole("OPERATOR"); setCurrentView("VEHICLES"); }}
-                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2.5 2xl:px-3.5 rounded-full hover:text-[#FFD400] transition-colors ${currentView === "VEHICLES" ? "text-[#FFD400]" : ""}`}
+                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 rounded-full hover:text-[#FFD400] transition-colors ${currentView === "VEHICLES" ? "text-[#FFD400]" : ""}`}
               >
                 <i className="fa-solid fa-van-shuttle w-4 shrink-0 text-center"></i> {L("Add Vehicle")}
               </button>
             )}
             <button
               onClick={() => setCurrentView("SOS")}
-              className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2.5 2xl:px-3.5 rounded-full font-bold transition-colors ${currentView === "SOS" ? "text-rose-300" : "text-rose-300 hover:text-rose-200"}`}
+              className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 rounded-full font-bold transition-colors ${currentView === "SOS" ? "text-rose-300" : "text-rose-300 hover:text-rose-200"}`}
             >
               <i className="fa-solid fa-triangle-exclamation w-4 shrink-0 text-center"></i> {t("nav.sos")}
             </button>
             {/* Help & Support lives in the floating pill (bottom-right),
                 not the header nav — saves header space (15 Dec 2026). */}
-{!isOperatorAccount && (
-            <button
-              onClick={() => setCurrentView("TRACK")}
-              className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2.5 2xl:px-3.5 rounded-full hover:text-[#FFD400] transition-colors ${currentView === "TRACK" ? "text-[#FFD400]" : ""}`}
-            >
-              <i className="fa-solid fa-location-dot w-4 shrink-0 text-center"></i> {t("nav.trackBus")}
-            </button>
-            )}
+{/* Track Bus/Car lives in the hero button and mobile menu —
+                keeping it here overflowed the header onto the toggles. */}
           </nav>
 
           {/* Role Switcher Sandbox Toolbar */}
@@ -5178,7 +5172,7 @@ const downloadTicketPdf = async () => {
               title={L("Switch to Passenger View")}
             >
               <i className="fa-solid fa-user text-xs"></i>
-              <span className="hidden md:inline">{L("Passenger")}</span>
+              <span className="hidden 2xl:inline">{L("Passenger")}</span>
               <span className="md:hidden">
                 {currentUser ? L("Profile") : L("Sign in / Sign up")}
               </span>
@@ -5196,7 +5190,7 @@ const downloadTicketPdf = async () => {
                 title={L("Switch to Operator Portal")}
               >
                 <i className="fa-solid fa-car text-xs"></i>
-                <span>{L("Operator")}</span>
+                <span className="hidden 2xl:inline">{L("Operator")}</span>
               </button>
             )}
 
@@ -5211,7 +5205,7 @@ const downloadTicketPdf = async () => {
                 title={L("Switch to Transport Admin Console")}
               >
                 <i className="fa-solid fa-shield-check text-xs"></i>
-                <span>{L("Admin")}</span>
+                <span className="hidden 2xl:inline">{L("Admin")}</span>
               </button>
             )}
           </div>
@@ -5221,15 +5215,15 @@ const downloadTicketPdf = async () => {
           <button
             type="button"
             aria-label={L("Toggle dark mode")}
+            title={L("Toggle dark mode")}
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="hidden 2xl:flex items-center gap-2 bg-slate-700 rounded-full p-1.5 shrink-0 text-white"
+            className="hidden xl:flex w-9 h-9 items-center justify-center bg-slate-700 hover:bg-slate-600 rounded-full shrink-0 text-white text-sm"
           >
-            <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs ${theme === "light" ? "bg-white text-slate-800" : "text-slate-300"}`}><i className="fa-solid fa-sun"></i></span>
-            <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs ${theme === "dark" ? "bg-white text-slate-800" : "text-slate-300"}`}><i className="fa-solid fa-moon"></i></span>
+            <i className={`fa-solid ${theme === "dark" ? "fa-sun" : "fa-moon"}`}></i>
           </button>
 
           {/* Language toggle (EN / हिंदी) — passenger screens */}
-          <div className="cs-switch hidden 2xl:inline-flex shrink-0" role="group" aria-label={L("Language")}>
+          <div className="cs-switch hidden xl:inline-flex shrink-0" role="group" aria-label={L("Language")}>
             <button
               onClick={() => setLanguage("EN")}
               className={`cs-switch-btn cs-switch-btn-lang ${language === "EN" ? "is-active" : ""}`}
@@ -5246,7 +5240,7 @@ const downloadTicketPdf = async () => {
             </button>
           </div>
 
-          <div className="hidden lg:flex items-center gap-2 2xl:gap-3 shrink-0 ml-auto xl:ml-0">
+          <div className="hidden lg:flex items-center gap-2 shrink-0 ml-auto xl:ml-0">
             {currentUser ? (
               <>
                 <button
@@ -5272,13 +5266,13 @@ const downloadTicketPdf = async () => {
               <>
                 <button
                   onClick={() => openAuth("login", "PASSENGER")}
-                  className="text-sm font-bold text-white border border-white/60 rounded-lg px-4 py-2.5 hover:bg-white/10 flex items-center gap-2"
+                  className="text-[13px] 2xl:text-sm font-bold text-white border border-white/60 rounded-lg px-3 2xl:px-4 py-2.5 hover:bg-white/10 flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <i className="fa-regular fa-user"></i> {t("nav.logIn")}
                 </button>
                 <button
                   onClick={() => openAuth("signup", "PASSENGER")}
-                  className="text-sm font-extrabold text-[#0A2E4F] bg-[#FFD400] hover:bg-[#F5C400] rounded-lg px-4 py-2.5 flex items-center gap-2"
+                  className="text-[13px] 2xl:text-sm font-extrabold text-[#0A2E4F] bg-[#FFD400] hover:bg-[#F5C400] rounded-lg px-3 2xl:px-4 py-2.5 flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <i className="fa-solid fa-user-plus"></i> {t("nav.signUp")}
                 </button>
