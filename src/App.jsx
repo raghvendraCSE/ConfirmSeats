@@ -6040,12 +6040,7 @@ const downloadTicketPdf = async () => {
               <div className="absolute inset-0 bg-gradient-to-t from-[#062A4D]/55 via-transparent to-transparent"></div>
 
               <div className="relative z-10 p-6 sm:p-10 lg:p-14 max-w-3xl">
-                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }} className="inline-flex items-center space-x-2 bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold text-white border border-white/25 shadow-lg shadow-black/20">
-                  <i className="fa-solid fa-location-dot text-[#FFD400]"></i>
-                  <span>{t("hero.badge")}</span>
-                </motion.div>
-
-                <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }} className="text-3xl sm:text-6xl font-extrabold tracking-tight leading-[1.05] text-white mt-4">
+                <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }} className="text-3xl sm:text-6xl font-extrabold tracking-tight leading-[1.05] text-white">
                   <span className="block">{t("hero.titleA")}</span>
                   <span className="block text-[#FFD400]">{t("hero.titleB")}</span>
                   {t("hero.titleC") ? <span className="block">{t("hero.titleC")}</span> : null}
