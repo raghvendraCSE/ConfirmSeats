@@ -5159,7 +5159,7 @@ const downloadTicketPdf = async () => {
               title={L("Switch to Passenger View")}
             >
               <i className="fa-solid fa-user text-xs"></i>
-              <span className="hidden min-[1600px]:inline">{L("Passenger")}</span>
+              <span>{L("Passenger")}</span>
               <span className="md:hidden">
                 {currentUser ? L("Profile") : L("Sign in / Sign up")}
               </span>
@@ -5177,7 +5177,7 @@ const downloadTicketPdf = async () => {
                 title={L("Switch to Operator Portal")}
               >
                 <i className="fa-solid fa-car text-xs"></i>
-                <span className="hidden min-[1600px]:inline">{L("Operator")}</span>
+                <span>{L("Operator")}</span>
               </button>
             )}
 
@@ -5191,8 +5191,8 @@ const downloadTicketPdf = async () => {
                 aria-pressed={currentRole === "ADMIN"}
                 title={L("Switch to Transport Admin Console")}
               >
-                <i className="fa-solid fa-shield-check text-xs"></i>
-                <span className="hidden min-[1600px]:inline">{L("Admin")}</span>
+                <i className="fa-solid fa-shield-halved text-xs"></i>
+                <span>{L("Admin")}</span>
               </button>
             )}
           </div>
@@ -5432,7 +5432,7 @@ const downloadTicketPdf = async () => {
                       className={`cs-switch-btn ${currentRole === "ADMIN" ? "is-active-admin" : ""}`}
                       aria-pressed={currentRole === "ADMIN"}
                     >
-                      <i className="fa-solid fa-shield-check text-xs"></i>
+                      <i className="fa-solid fa-shield-halved text-xs"></i>
                       <span>{L("Admin")}</span>
                     </button>
                   )}
