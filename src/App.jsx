@@ -6038,13 +6038,13 @@ const downloadTicketPdf = async () => {
               <div className="absolute inset-0 bg-gradient-to-r from-[#062A4D] via-[#062A4D]/88 sm:via-[#062A4D]/72 to-[#062A4D]/25 sm:to-transparent"></div>
               <div className="absolute inset-0 bg-gradient-to-t from-[#062A4D]/70 via-transparent to-[#062A4D]/20"></div>
 
-              <div className="relative z-10 p-6 sm:p-10 lg:p-14 max-w-3xl">
+              <div className="relative z-10 p-6 sm:p-10 lg:p-12 max-w-4xl">
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }} className="inline-flex items-center space-x-2 bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold text-white border border-white/25 shadow-lg shadow-black/20">
                   <i className="fa-solid fa-location-dot text-[#FFD400]"></i>
                   <span>{t("hero.badge")}</span>
                 </motion.div>
 
-                <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }} className="text-3xl sm:text-6xl font-extrabold tracking-tight leading-[1.05] text-white mt-4">
+                <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }} className="text-[28px] sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-white mt-4">
                   <span className="block">{t("hero.titleA")}</span>
                   <span className="block text-[#FFD400]">{t("hero.titleB")}</span>
                   {t("hero.titleC") ? <span className="block">{t("hero.titleC")}</span> : null}
@@ -6055,12 +6055,8 @@ const downloadTicketPdf = async () => {
                   {t("hero.tagline")}
                 </motion.p>
 
-                <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.2, ease: [0.22, 1, 0.36, 1] }} className="mt-3 max-w-xl text-sm sm:text-base font-medium text-white/85">
-                  {t("hero.sub")}
-                </motion.p>
-
                 {/* Hero CTAs */}
-                <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+                <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                   <motion.button
                     onClick={() => document.getElementById("search-card")?.scrollIntoView({ behavior: "smooth" })}
                     whileHover={{ scale: 1.04 }}
@@ -6082,16 +6078,16 @@ const downloadTicketPdf = async () => {
                 </motion.div>
 
                 {/* Trust items (design, 20 Dec 2026) */}
-                <motion.div variants={staggerContainer} initial="hidden" animate="show" className="mt-9 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-4 max-w-2xl">
+                <motion.div variants={staggerContainer} initial="hidden" animate="show" className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5">
                   {[
-                    { icon: "fa-shield-halved", value: t("hero.verified") },
+                    { icon: "fa-shield-halved", value: t("hero.chipVerified") },
                     { icon: "fa-bolt", value: t("hero.chipGps") },
                     { icon: "fa-indian-rupee-sign", value: t("hero.chipAdvance") },
-                    { icon: "fa-headset", value: t("hero.chipCitiesCovered") },
+                    { icon: "fa-location-dot", value: t("hero.chipCities") },
                   ].map((item) => (
-                    <motion.div key={item.value} variants={staggerItem} className="flex items-start gap-2.5">
-                      <i className={`fa-solid ${item.icon} text-[#FFD400] text-xl mt-0.5`}></i>
-                      <span className="text-sm font-bold leading-snug text-white">{item.value}</span>
+                    <motion.div key={item.value} variants={staggerItem} className="flex items-center gap-1.5">
+                      <i className={`fa-solid ${item.icon} text-[#FFD400] text-base`}></i>
+                      <span className="text-xs sm:text-sm font-bold text-white whitespace-nowrap">{item.value}</span>
                     </motion.div>
                   ))}
                 </motion.div>
