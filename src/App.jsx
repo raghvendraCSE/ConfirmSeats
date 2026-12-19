@@ -5078,18 +5078,6 @@ const downloadTicketPdf = async () => {
             >
               {t("nav.carTaxi")}
             </button>
-            <a
-              href="/purvanchal-expressway-bus-booking"
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-1 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 border-b-[3px] border-transparent text-white transition-colors hover:text-[#FFD400]"
-            >
-              {t("nav.routes")} <i className="fa-solid fa-chevron-down text-[10px]"></i>
-            </a>
-            <button
-              onClick={() => setCurrentView("SUPPORT")}
-              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 border-b-[3px] transition-colors hover:text-[#FFD400] ${currentView === "SUPPORT" ? "border-[#FFD400] text-[#FFD400]" : "border-transparent text-white"}`}
-            >
-              {t("nav.helpShort")}
-            </button>
             <button
               onClick={() => {
                 if (!currentUser) openAuth("login");
