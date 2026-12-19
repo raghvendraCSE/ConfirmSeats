@@ -4996,6 +4996,17 @@ const downloadTicketPdf = async () => {
       </div>
     );
   }
+  // Role-switcher pill: render only when at least one of its buttons will
+  // show. An empty pill (operator already in operator view, not admin)
+  // collapses to a stray white dot next to the dark-mode toggle.
+  const showDesktopRoleSwitcher =
+    (!isOperatorAccount && (currentUser?.role === "OPERATOR" || isAdminVerified)) ||
+    (currentUser?.role === "OPERATOR" && currentRole !== "OPERATOR") ||
+    (isAdminVerified && !adminCheckLoading);
+  const showMobileRoleSwitcher =
+    !isOperatorAccount ||
+    (currentUser?.role === "OPERATOR" && currentRole !== "OPERATOR") ||
+    (isAdminVerified && !adminCheckLoading);
   return (
     <Suspense fallback={null}>
     <div className="min-h-screen flex flex-col bg-[linear-gradient(180deg,#050B1F_0%,#0A1F44_340px,#DCEBFF_720px,#EAF4FF_100%)] text-brand-navy pb-20 md:pb-0">
@@ -5129,7 +5140,7 @@ const downloadTicketPdf = async () => {
           </nav>
 
           {/* Role Switcher Sandbox Toolbar */}
-          {(currentUser?.role === "OPERATOR" || isAdminVerified) && (
+          {showDesktopRoleSwitcher && (
           <div className="cs-switch hidden xl:inline-flex shrink-0" role="group" aria-label={L("Switch role")}>
 
 {!isOperatorAccount && (
@@ -5389,6 +5400,7 @@ const downloadTicketPdf = async () => {
                     हिंदी
                   </button>
                 </div>
+                {showMobileRoleSwitcher && (
                 <div className="cs-switch" role="group" aria-label={L("Switch role")}>
                   {!isOperatorAccount && (
                   <button
@@ -5437,6 +5449,7 @@ const downloadTicketPdf = async () => {
                     </button>
                   )}
                 </div>
+                )}
                 {currentUser ? (
                   <button
                     onClick={() => {
