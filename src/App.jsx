@@ -22,7 +22,6 @@ import {
 } from "firebase/auth";
 
 import { auth, db, authReady } from "./lib/firebase.js";
-import { HERO_SUNSET_IMAGE } from "./assets/heroSunset.js";
 import {
   cancelBookingWithSeats,
   createBookingWithSeats,
@@ -6030,13 +6029,15 @@ const downloadTicketPdf = async () => {
             {/* Hero Banner — real photo, MMT style */}
             <div className="relative rounded-[2rem] overflow-hidden shadow-xl shadow-slate-900/10">
               <img
-                src={HERO_SUNSET_IMAGE}
+                src="https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=1400&q=70"
+                srcSet="https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=1400&q=70 1400w"
+                sizes="(max-width: 768px) 800px, 1400px"
                 fetchPriority="high"
-                alt={L("Bus and taxi on the Purvanchal Expressway at sunset")}
-                className="absolute inset-0 w-full h-full object-cover object-[72%_center] sm:object-right"
+                alt={L("Purvanchal Expressway from above")}
+                className="absolute inset-0 w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#062A4D] via-[#062A4D]/88 sm:via-[#062A4D]/72 to-[#062A4D]/25 sm:to-transparent"></div>
-              <div className="absolute inset-0 bg-gradient-to-t from-[#062A4D]/70 via-transparent to-[#062A4D]/20"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-[#062A4D]/85 via-[#062A4D]/45 to-transparent"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#062A4D]/55 via-transparent to-transparent"></div>
 
               <div className="relative z-10 p-6 sm:p-10 lg:p-14 max-w-3xl">
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.05, ease: [0.22, 1, 0.36, 1] }} className="inline-flex items-center space-x-2 bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold text-white border border-white/25 shadow-lg shadow-black/20">
