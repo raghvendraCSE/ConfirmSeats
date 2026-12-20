@@ -10203,7 +10203,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                                               ? L("In progress")
                                               : trip.status === "COMPLETED"
                                                 ? L("Completed")
-                                                : trip.status === "EXPIRED"
+                                                : trip.status === "EXPIRED" || isTripAutoExpired(trip)
                                                   ? L("Expired · Never started")
                                                   : L("Scheduled")}
                                         </div>
