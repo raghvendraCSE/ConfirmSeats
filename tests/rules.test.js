@@ -1027,6 +1027,8 @@ describe("admin batch 3 — permanent audit log (17 Dec 2026)", () => {
     // allowlist, so that entry silently failed — security batch 4).
     await assertSucceeds(setDoc(doc(adminDb, "adminAuditLog", "LOG-6"),
       entry({ action: "DRIVER_PHONE_MIGRATION", targetType: "trip", targetId: "" })));
+    await assertSucceeds(setDoc(doc(adminDb, "adminAuditLog", "LOG-7"),
+      entry({ action: "OPERATOR_STATUS_CLEANUP", targetType: "operatorStatus", targetId: "" })));
     await assertFails(updateDoc(doc(adminDb, "adminAuditLog", "LOG-5"), { message: "edited" }));
     await assertFails(deleteDoc(doc(adminDb, "adminAuditLog", "LOG-5")));
   });
@@ -1573,5 +1575,69 @@ describe("legacy driver phone migration (20 Dec 2026)", () => {
     await assertSucceeds(updateDoc(doc(aDb, "trips", "TRIP-LEGACY3"), {
       driverPhone: deleteField(),
     }));
+  });
+});
+
+describe("security batch — share expiry cap + legacy operatorStatus (20 Dec 2026)", () => {
+  const share = (overrides = {}) => ({
+    tripId: "TRIP1",
+    shareId: "share-trip1-secret",
+    createdBy: "passenger1",
+    createdAt: serverTimestamp(),
+    expiresAt: Timestamp.fromDate(new Date(Date.now() + 24 * 60 * 60 * 1000)),
+    ...overrides,
+  });
+
+  it("passenger can create a share expiring within 72 hours", async () => {
+    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
+    await assertSucceeds(setDoc(doc(db, "tripShares", "TRIP1"),
+      share({ expiresAt: Timestamp.fromDate(new Date(Date.now() + 71 * 60 * 60 * 1000)) })));
+  });
+
+  it("passenger cannot create a share expiring more than 72 hours out", async () => {
+    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
+    await assertFails(setDoc(doc(db, "tripShares", "TRIP1"),
+      share({ expiresAt: Timestamp.fromDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)) })));
+  });
+
+  it("passenger cannot create an already-expired share", async () => {
+    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
+    await assertFails(setDoc(doc(db, "tripShares", "TRIP1"),
+      share({ expiresAt: Timestamp.fromDate(new Date(Date.now() - 60 * 1000)) })));
+  });
+
+  it("guest cannot read a live position through a share older than 72 hours, even with a far-future expiry", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, "livePositions", "TRIP5"), {
+        tripId: "TRIP5", operatorId: "op1", lat: 26.9, lng: 81.2,
+        speedKmph: 55, heading: 90, status: "LIVE",
+        passengerIds: ["passenger1"], updatedAt: serverTimestamp(),
+      });
+      await setDoc(doc(db, "tripShares", "TRIP5"), {
+        tripId: "TRIP5", shareId: "share-trip5-secret",
+        createdBy: "passenger1",
+        createdAt: Timestamp.fromDate(new Date(Date.now() - 80 * 60 * 60 * 1000)),
+        expiresAt: Timestamp.fromDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
+      });
+    });
+    const guestDb = testEnv.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(guestDb, "livePositions", "TRIP5")));
+  });
+
+  it("signed-in non-admin cannot get or list legacy operatorStatus docs", async () => {
+    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
+    await assertFails(getDoc(doc(db, "operatorStatus", "op1")));
+    await assertFails(getDocs(collection(db, "operatorStatus")));
+    const guestDb = testEnv.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(guestDb, "operatorStatus", "op1")));
+  });
+
+  it("admin can list and delete legacy operatorStatus docs, but not create or update them", async () => {
+    const db = testEnv.authenticatedContext(ADMIN.sub, ADMIN).firestore();
+    await assertSucceeds(getDocs(collection(db, "operatorStatus")));
+    await assertFails(setDoc(doc(db, "operatorStatus", "op9"), { operatorId: "op9" }));
+    await assertFails(updateDoc(doc(db, "operatorStatus", "op1"), { businessName: "Changed" }));
+    await assertSucceeds(deleteDoc(doc(db, "operatorStatus", "op1")));
   });
 });

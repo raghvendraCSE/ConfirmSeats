@@ -34,6 +34,7 @@ import {
   subscribeVehicleDocuments,
   moveLegacyVehicleSecrets,
   moveLegacyTripDriverPhones,
+  deleteLegacyOperatorStatus,
   submitTripRating,
   subscribeTripRatings,
 } from "./lib/cloudData.js";
@@ -745,6 +746,7 @@ function App() {
   };
   const [trips, setTrips] = useState([]);
   const [driverPhoneMigrationBusy, setDriverPhoneMigrationBusy] = useState(false);
+  const [operatorStatusCleanupBusy, setOperatorStatusCleanupBusy] = useState(false);
   // Operator's own trip list: driver numbers live in the private
   // tripDriverContacts records (never on the public trip doc), so load
   // them for the operator's own trips that carry no inline number.
@@ -1167,11 +1169,12 @@ function App() {
     ];
   }, [seatLocks, remoteSeatLocks]);
 
-  // Operator status (public collection) — holds the operator UPI ID and
-  // legacy operator status; users/{uid} docs are private.
+  // Legacy operator status docs — may hold an old operator UPI ID, so
+  // the rules make them admin-only (20 Dec 2026); only an admin session
+  // subscribes (businessName fallback in the approved-operators list).
   const [operatorStatusMap, setOperatorStatusMap] = useState({});
   useEffect(() => {
-    if (!currentUser?.id) {
+    if (!currentUser?.id || currentUser.role !== "ADMIN") {
       return undefined;
     }
     return subscribeOperatorStatus(
@@ -1184,7 +1187,7 @@ function App() {
       },
       () => {},
     );
-  }, [currentUser?.id]);
+  }, [currentUser?.id, currentUser?.role]);
 
   // Cloud migration and cross-device synchronization for legacy app collections.
   useEffect(() => {
@@ -4966,6 +4969,44 @@ const downloadTicketPdf = async () => {
     });
   };
 
+  // One-off admin cleanup: delete the legacy operatorStatus docs (old
+  // UPI ID / trial fields; nothing writes them any more). The first
+  // click only opens the confirmation; nothing changes until confirmed.
+  const handleDeleteLegacyOperatorStatus = () => {
+    if (operatorStatusCleanupBusy) return;
+    askAdminConfirm({
+      title: L("Delete old operator status records?"),
+      message: L("Old operator status records (which may carry an old UPI ID) will be deleted for good. Trips, bookings and operator accounts are not touched. This cannot be undone."),
+      confirmLabel: L("Delete old records"),
+      onConfirm: async () => {
+        setOperatorStatusCleanupBusy(true);
+        try {
+          const { deleted, remaining, failed } =
+            await deleteLegacyOperatorStatus({ role: "ADMIN" });
+          if (!deleted && !remaining) {
+            showToast(L("No old operator status records found. Everything is already clean."), "success");
+          } else if (!remaining) {
+            showToast(L("Deleted {0} old operator status record(s).", deleted), "success");
+          } else {
+            showToast(
+              L("Deleted {0} record(s); {1} still remain: {2}", deleted, remaining, failed.map((f) => f.id).join(", ")),
+              "error",
+            );
+          }
+          await recordAdminAudit(
+            "OPERATOR_STATUS_CLEANUP", "operatorStatus", "",
+            `Legacy operator status records deleted: ${deleted} deleted, ${remaining} remaining.`,
+          );
+        } catch (error) {
+          console.error("Legacy operator status cleanup failed:", error);
+          showToast(L("Could not delete the old records. Please try again."), "error");
+        } finally {
+          setOperatorStatusCleanupBusy(false);
+        }
+      },
+    });
+  };
+
   // Operator signup: a single Account form. Identity, licence, vehicle and
   // documents are collected later — the operator adds their vehicle from
   // the operator portal after admin approval.
@@ -5123,7 +5164,7 @@ const downloadTicketPdf = async () => {
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[radial-gradient(640px_340px_at_50%_32%,#123A6B,#050B1F_68%)] text-white px-6 text-center">
         <img src="/confirmseats-logo.svg" alt={L("ConfirmSeats logo")} className="w-20 h-20 rounded-[1.4rem] bg-white shadow-2xl" />
         <div className="text-2xl font-black tracking-tight">
-          <span className="cs-brand-pill"><span className="cs-brand-confirm">Confirm</span><span className="text-[#008CFF]">Seats</span></span>
+          Confirm<span className="text-[#38BDF8]">Seats</span>
         </div>
         <p className="text-sm font-semibold text-slate-300" role="status">
           {L("Loading...")}
@@ -5162,13 +5203,25 @@ const downloadTicketPdf = async () => {
             </div>
           </div>
           <div className="cs-splash-name mt-7 text-4xl font-black tracking-tight text-white">
-            <span className="cs-brand-pill"><span className="cs-brand-confirm">Confirm</span><span className="text-[#008CFF]">Seats</span></span>
+            Confirm<span className="text-[#38BDF8]">Seats</span>
           </div>
           <div className="cs-splash-tag mt-2 text-sm font-semibold text-slate-300">
             {L("Your Journey. Your Seat. Confirmed.")}
           </div>
         </div>
       )}
+      {/* TOP ANNOUNCEMENT & PILOT BANNER */}
+      <div className="bg-white text-slate-600 text-xs py-1.5 px-4 sm:px-6 2xl:px-8 border-b border-slate-200">
+        <div className="w-full max-w-[1440px] mx-auto flex flex-wrap items-center gap-2">
+          <span className="bg-[#EAF4FF] text-[#0066CC] font-bold px-2 py-0.5 rounded text-xs tracking-wide border border-[#BFE0FF]">
+            {L("PURVANCHAL EXPRESSWAY PILOT")}
+          </span>
+          <span className="hidden sm:inline">
+            {L("Approved Interchanges & Toll Plazas Only • Zero Unlawful Ramp Boarding")}
+          </span>
+        </div>
+      </div>
+
       {/* MAIN APP HEADER */}
       <header className="cs4d-header sticky top-0 z-40 bg-[#0A2E4F] border-b border-white/10 shadow-lg shadow-slate-900/20">
         <div className="w-full mx-auto px-3 sm:px-4 xl:px-4 2xl:px-8 min-[1800px]:px-12 min-h-16 2xl:min-h-[72px] py-2 xl:py-0 flex flex-wrap items-center gap-x-2 2xl:gap-x-3 min-[1800px]:gap-x-4 gap-y-2">
@@ -5181,7 +5234,7 @@ const downloadTicketPdf = async () => {
             <img src="/confirmseats-logo.svg" alt={L("ConfirmSeats logo")} className="w-10 h-10 2xl:w-11 2xl:h-11 min-[1800px]:w-12 min-[1800px]:h-12 shrink-0 rounded-xl shadow-lg shadow-slate-900/20 group-hover:scale-105 transition-transform" />
             <div>
               <div className="font-extrabold text-base sm:text-lg 2xl:text-xl min-[1800px]:text-[22px] tracking-tight text-white flex items-center whitespace-nowrap">
-                <span className="cs-brand-pill"><span className="cs-brand-confirm">Confirm</span><span className="text-[#008CFF]">Seats</span><span className="cs-brand-confirm">.in</span></span>
+                Confirm<span className="text-[#008CFF]">Seats</span><span className="text-white">.in</span>
               </div>
               <div className="text-xs text-white/60 font-medium -mt-0.5 tracking-wide hidden min-[1600px]:block whitespace-nowrap">
                 {isOperatorAccount
@@ -5713,7 +5766,7 @@ const downloadTicketPdf = async () => {
                     className="w-20 h-20 rounded-[1.4rem] shadow-lg shadow-slate-900/20 mb-4"
                   />
                   <div className="text-3xl font-extrabold tracking-tight leading-tight">
-                    <span className="cs-brand-confirm">Confirm</span><span className="text-gradient">Seats</span>
+                    Confirm<span className="text-gradient">Seats</span>
                   </div>
                   <p className="font-extrabold text-lg mt-2 leading-snug">
                     {L("Your Journey. Your Seat. Confirmed.")}
@@ -6174,6 +6227,7 @@ const downloadTicketPdf = async () => {
                   <span className="h-[3px] w-8 shrink-0 rounded-full bg-[#008CFF]"></span>
                   {t("hero.tagline")}
                 </motion.p>
+
                 <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.22, ease: [0.22, 1, 0.36, 1] }} className="mt-2 ml-[42px] text-sm sm:text-base font-medium text-white/85 [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]">
                   {t("hero.subtagline")}
                 </motion.p>
@@ -6729,7 +6783,7 @@ const downloadTicketPdf = async () => {
             {/* WHY CONFIRMSEAT — premium feature strip */}
             <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }} className="pt-2">
               <h3 className="text-xl sm:text-2xl font-black text-brand-navy text-center">
-                {t("why.title")} <span className="cs-brand-confirm">Confirm</span><span className="text-[#008CFF]">Seats</span>
+                {t("why.title")} Confirm<span className="text-[#008CFF]">Seats</span>
               </h3>
               <p className="text-xs sm:text-sm text-slate-500 text-center mt-1 mb-5">
                 {t("why.sub")}
@@ -11855,6 +11909,17 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     </button>
                     <p className="mt-1 text-xs text-slate-500">
                       {L("Old trips may still carry the driver number on the public trip. This copies it to private storage first, then removes it — booked passengers keep the call button.")}
+                    </p>
+                    <button
+                      type="button"
+                      disabled={operatorStatusCleanupBusy}
+                      onClick={(e) => { e.stopPropagation(); handleDeleteLegacyOperatorStatus(); }}
+                      className="mt-2 rounded-xl bg-white border border-brand-teal text-brand-teal hover:bg-teal-50 disabled:opacity-50 font-bold px-3 py-1.5 text-xs"
+                    >
+                      {operatorStatusCleanupBusy ? L("Please wait…") : L("Delete old operator status records")}
+                    </button>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {L("Old operator status records may carry an old UPI ID. They are admin-only now; this deletes them for good.")}
                     </p>
                   </div>
                 </div>

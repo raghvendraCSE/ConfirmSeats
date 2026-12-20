@@ -39,6 +39,10 @@ import {
 import { db, firebaseApp } from "./firebase.js";
 
 const SHARE_TTL_AFTER_TRIP_DAY_MS = 24 * 60 * 60 * 1000;
+// Hard cap mirrored in firestore.rules (security batch, 20 Dec 2026): a
+// share may never live longer than 72 hours from creation, however far
+// away the trip day is. Sharing again after it expires is always possible.
+export const SHARE_MAX_TTL_MS = 72 * 60 * 60 * 1000;
 
 // App-shell service worker (offline cache + background push,
 // public/sw.js). Registered once at startup from main.jsx; safe to
@@ -208,7 +212,8 @@ function randomShareId() {
 }
 
 // Share this trip with family. The share expires at the end of the trip
-// day (trip date 23:59 IST + 24h); without a date it lasts 24h.
+// day (trip date 23:59 IST + 24h); without a date it lasts 24h. Either
+// way it is capped at SHARE_MAX_TTL_MS from now, matching the rules.
 export async function createTripShare(trip, user) {
   if (!trip?.id || !user?.id) {
     throw new Error("A trip and a signed-in user are required.");
@@ -220,6 +225,7 @@ export async function createTripShare(trip, user) {
       expiryMs = endOfTripDay + SHARE_TTL_AFTER_TRIP_DAY_MS;
     }
   }
+  expiryMs = Math.min(expiryMs, Date.now() + SHARE_MAX_TTL_MS);
   const share = {
     tripId: String(trip.id),
     shareId: randomShareId(),
