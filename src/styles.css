@@ -200,7 +200,7 @@
 .dark .shadow-xl, .dark .shadow-lg, .dark .shadow-2xl { --tw-shadow-color: rgb(0 0 0 / 0.6); }
 .dark .text-\[\#0F172A\] { color: #f1f5f9 !important; }
 .dark .bg-\[\#EAF4FF\] { background-color: #0B1F3F !important; }
-.dark .bg-\[linear-gradient\(180deg\,\#08142B_0\%\,\#0B1F3F_340px\,\#EBF0F7_720px\,\#EAF4FF_100\%\)\] { background: linear-gradient(180deg,#08142B 0%,#0B1F3F 340px,#08142B 720px,#08142B 100%) !important; }
+.dark .bg-\[linear-gradient\(180deg\,\#2A4470_0\%\,\#3D5A8A_340px\,\#EBF0F7_720px\,\#EAF4FF_100\%\)\] { background: linear-gradient(180deg,#08142B 0%,#0B1F3F 340px,#08142B 720px,#08142B 100%) !important; }
 .dark .hover\:bg-white:hover, .dark .focus-within\:bg-white:focus-within, .dark .focus\:bg-white:focus { background-color: #12305F !important; }
 .dark .bg-slate-100\/80, .dark .bg-white\/80 { background-color: #0B1F3F !important; }
 .dark .hover\:bg-slate-50:hover, .dark .hover\:bg-slate-100:hover { background-color: #12305F !important; }
@@ -309,7 +309,7 @@
 /* Hero: layered depth — inner shadow frame, diagonal gold sheen,
    and (desktop) a slow parallax drift of the photo on scroll. */
 .cs4d-hero {
-  box-shadow: 0 30px 60px -22px rgba(6, 42, 77, 0.5), 0 12px 24px -12px rgba(6, 42, 77, 0.35);
+  box-shadow: 0 24px 48px -22px rgba(15, 23, 42, 0.28), 0 10px 20px -12px rgba(15, 23, 42, 0.18);
 }
 .cs4d-hero::after {
   content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit;
