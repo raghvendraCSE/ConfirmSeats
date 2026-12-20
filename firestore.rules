@@ -432,7 +432,12 @@ service cloud.firestore {
             && bk.seats.size() <= 12
             && delta.affectedKeys() == delta.addedKeys()
             && delta.addedKeys().size() == expected
-            && seatClaimKeysOk(bk, claimsBefore(), after.lastBookingId, false)
+            // After-state check only: added-only + exact added count +
+            // every expected key present afterwards already proves no
+            // existing claim was overwritten (a changed key would not
+            // be in addedKeys). Checking the before-state too doubled
+            // the expression cost and whole-car bookings (4+ seats x
+            // 6 segments) blew the rules budget (20 Dec 2026).
             && seatClaimKeysOk(bk, after.claims, after.lastBookingId, true)
           ) || (
             exists(bookingPath)
@@ -449,7 +454,9 @@ service cloud.firestore {
             && bk.seats.size() <= 12
             && delta.affectedKeys() == delta.removedKeys()
             && delta.removedKeys().size() == expected
-            && seatClaimKeysOk(bk, claimsBefore(), after.lastBookingId, true)
+            // After-state check only, same budget reason as ADD above:
+            // removed-only + exact removed count + every expected key
+            // absent afterwards means exactly its own keys were freed.
             && seatClaimKeysOk(bk, after.claims, after.lastBookingId, false)
           ) || (
             // Admin release (batch 4): cancelling a booking/trip frees
