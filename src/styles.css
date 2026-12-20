@@ -552,3 +552,119 @@ footer {
   .lift-hover:hover .feature-tile { transform: none; }
   main h2:not(.sr-only) { animation: none !important; }
 }
+
+/* ---------- 10/10 colour pass (20 Dec 2026, preview) ----------
+   Claude checklist: solid white/gold hero headline (cyan gradient
+   retired), navy hero overlay, gold primary CTA with navy text,
+   readable text colours on white, calmer cards/sections, mobile
+   pass, glass header + navy footer. Colour properties only —
+   booking/search/payment behaviour untouched, 4D depth kept.
+   Header nav hover stays blue per PR #184 (teammate change). */
+
+/* 1. Hero headline: solid white + light gold, no gradient clip. */
+.cs4d-hero-copy h1 { color: #ffffff; font-weight: 800; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); }
+.cs4d-hero-copy h1 > span:nth-child(2) {
+  color: #fbbf24;
+  background: none;
+  -webkit-background-clip: initial; background-clip: initial;
+  -webkit-text-fill-color: currentColor;
+  filter: none;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+.cs4d-hero-copy > p:first-of-type > span:first-child {
+  background: #f59e0b !important;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.55);
+}
+
+/* 2. Navy overlay over the hero photo (same photo/size/crop). */
+.cs4d-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit;
+  background: linear-gradient(180deg, rgba(11, 31, 75, 0.78) 0%, rgba(15, 23, 42, 0.58) 45%, rgba(15, 23, 42, 0.88) 100%);
+  pointer-events: none;
+}
+
+/* 3. Primary CTA: gold with navy text, 48px minimum height. */
+.cs4d-cta, .btn-glow {
+  background: #f59e0b !important;
+  color: #0f172a !important;
+  font-weight: 700;
+  border-radius: 12px;
+  min-height: 48px;
+  box-shadow: 0 14px 30px -10px rgba(245, 158, 11, 0.6), 0 4px 12px -4px rgba(180, 83, 9, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+}
+.cs4d-cta:hover, .btn-glow:hover { background: #d97706 !important; color: #0f172a !important; }
+.cs4d-cta:focus-visible, .btn-glow:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+main .cs4d-cta:focus-visible, main .btn-glow:focus-visible { outline-color: #0066d6; }
+
+/* 4. Readable text colours on white (light mode only). */
+html:not(.dark) body { color: #0f172a; }
+html:not(.dark) main .text-slate-500 { color: #475569; }
+html:not(.dark) main .text-slate-400 { color: #64748b; }
+html:not(.dark) main a { color: #0066d6; }
+html:not(.dark) main .text-amber-600, html:not(.dark) main .text-amber-700 { color: #b45309; }
+html:not(.dark) .cs4d-search .text-\[\#008CFF\] { color: #0066d6; }
+:focus-visible { outline-color: #0066d6; }
+
+/* 5. Search card: white, gold top edge, calm shadow, blue focus. */
+.cs4d-search {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 3px solid #f59e0b;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(11, 31, 75, 0.18) !important;
+}
+.cs4d-search::before { background: #f59e0b; opacity: 0; }
+.cs4d-search:focus-within {
+  box-shadow: 0 16px 40px rgba(11, 31, 75, 0.22), 0 0 0 3px rgba(0, 102, 214, 0.18) !important;
+}
+.cs4d-search .grid > div { border-color: #cbd5e1; }
+.cs4d-search .grid > div:focus-within {
+  border-color: #0066d6 !important;
+  box-shadow: 0 0 0 3px rgba(0, 102, 214, 0.25);
+}
+.cs4d-search label { color: #334155; }
+
+/* 6. Calmer cards/sections + warm icon chips. */
+html:not(.dark) .glass-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px -14px rgba(15, 23, 42, 0.22), 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+html:not(.dark) .feature-tile { background-color: #fef3c7; color: #b45309; box-shadow: 0 8px 18px -8px rgba(180, 83, 9, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+html:not(.dark) main .bg-slate-50 { background-color: #f1f5f9; }
+main h2:not(.sr-only) { background-image: linear-gradient(90deg, #f59e0b, #f59e0b); }
+.lift-hover::before { background: #f59e0b; }
+
+/* 8. Header: glass navy, gold hairline (nav hover blue per PR #184). */
+.cs4d-header {
+  background: rgba(11, 31, 75, 0.88) !important;
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+.cs4d-header::after {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.6) 30%, rgba(251, 191, 36, 0.75) 50%, rgba(245, 158, 11, 0.6) 70%, transparent);
+  background-size: 220% 100%;
+}
+
+/* 9. Footer: already deep navy #0F172A with slate text after
+   PR #185/#187 (approved design) — left exactly as teammate made it. */
+
+/* 10. Status colours only for success/error (light mode). */
+html:not(.dark) .text-emerald-700, html:not(.dark) .text-emerald-800 { color: #15803d; }
+html:not(.dark) .bg-emerald-50 { background-color: #dcfce7; }
+html:not(.dark) .text-rose-700, html:not(.dark) .text-rose-800 { color: #dc2626; }
+html:not(.dark) .bg-rose-50 { background-color: #fee2e2; }
+
+/* 7. Mobile pass. */
+@media (max-width: 640px) {
+  body { font-size: 16px; line-height: 1.5; }
+  .cs4d-hero-copy h1 { font-size: clamp(1.75rem, 6vw, 2.75rem); line-height: 1.2; }
+  .cs4d-hero::before {
+    background: linear-gradient(180deg, rgba(11, 31, 75, 0.85) 0%, rgba(15, 23, 42, 0.62) 45%, rgba(15, 23, 42, 0.9) 100%);
+  }
+  .cs4d-cta { width: 100%; min-height: 48px; }
+  button, a { min-height: 44px; }
+  header button, header a, footer a { min-height: 0; }
+}

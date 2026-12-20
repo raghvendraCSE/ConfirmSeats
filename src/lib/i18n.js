@@ -32,7 +32,7 @@ export const STRINGS = {
     "nav.portal": "Portal",
     "nav.policy": "Policy",
     "hero.titleA": "Book Confirmed Seats on",
-    "hero.titleB": "Commercial Cars, Taxis & Buses",
+    "hero.titleB": "Registered Cabs, Taxis & Buses",
     "hero.titleC": "",
     "hero.tagline": "Travel Confirmed. Travel Comfortable.",
     "hero.sub":
@@ -354,7 +354,7 @@ export const STRINGS = {
     "nav.profile": "प्रोफ़ाइल",
     "nav.portal": "पोर्टल",
     "nav.policy": "नीति",
-    "hero.titleA": "कमर्शियल कार, टैक्सी व बस में",
+    "hero.titleA": "रजिस्टर्ड कैब, टैक्सी और बस में",
     "hero.titleB": "पक्की सीट",
     "hero.titleC": "बुक करें",
     "hero.tagline": "यात्रा कन्फर्म। यात्रा आरामदायक।",

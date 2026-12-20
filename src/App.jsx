@@ -6227,7 +6227,7 @@ const downloadTicketPdf = async () => {
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                  className="bg-[#008CFF] hover:bg-[#0066CC] text-white font-extrabold tracking-wide text-base px-16 py-3.5 rounded-2xl shadow-xl shadow-[#008CFF]/25"
+                  className="cs4d-cta bg-[#008CFF] hover:bg-[#0066CC] text-white font-extrabold tracking-wide text-base px-16 py-3.5 rounded-2xl shadow-xl shadow-[#008CFF]/25"
                 >
                   <i className="fa-solid fa-magnifying-glass mr-1"></i> {searchVehicleTab === "BUS" ? t("search.searchBuses") : searchVehicleTab === "CAR" ? t("search.searchCars") : t("search.search")}
                 </motion.button>

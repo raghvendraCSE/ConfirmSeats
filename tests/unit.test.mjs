@@ -342,8 +342,8 @@ test("operator Hindi labels and commercial-car-first wording are present", () =>
   assert.equal(HI_TEXT["Add Vehicle"], "वाहन जोड़ें");
   assert.ok(STRINGS.hi["seats.advance"].includes("ConfirmSeats"));
   assert.equal(STRINGS.en["track.title"], "Track Your Bus or Car — Live");
-  assert.equal(STRINGS.en["hero.titleB"], "Commercial Cars, Taxis & Buses");
-  assert.equal(STRINGS.hi["hero.titleA"], "कमर्शियल कार, टैक्सी व बस में");
+  assert.equal(STRINGS.en["hero.titleB"], "Registered Cabs, Taxis & Buses");
+  assert.equal(STRINGS.hi["hero.titleA"], "रजिस्टर्ड कैब, टैक्सी और बस में");
   assert.ok(STRINGS.hi["checkout.modeUpi"].includes("ConfirmSeats"));
   const app = readFileSync(new URL("../src/App.jsx", import.meta.url), "utf8");
   assert.ok(app.includes("Lucknow to Ghazipur Commercial Car, Taxi & Bus Booking"));
