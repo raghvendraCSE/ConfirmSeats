@@ -28,7 +28,7 @@ export default function AppFooter({ onNavigate, onLegal, L = (s) => s }) {
       <div className="w-full px-5 sm:px-10 lg:px-16 py-4 flex flex-col items-center gap-3 md:flex-row md:items-center md:justify-between">
         <div className="text-center md:text-left">
           <div className="font-extrabold text-white text-base">
-            <span className="cs-brand-confirm-dark">Confirm</span><span className="text-[#38bdf8]">Seats</span>
+            <span className="cs-brand-pill"><span className="cs-brand-confirm">Confirm</span><span className="text-[#008CFF]">Seats</span></span>
           </div>
           <div className="text-[11px] text-slate-400">{L('Your Journey. Your Seat. Confirmed.')}</div>
           <div className="text-[11px] text-slate-400 mt-1">{L('Purvanchal Expressway • 8 cities • Verified operators')}</div>

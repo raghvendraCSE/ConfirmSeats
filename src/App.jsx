@@ -5062,7 +5062,7 @@ const downloadTicketPdf = async () => {
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[radial-gradient(640px_340px_at_50%_32%,#123A6B,#050B1F_68%)] text-white px-6 text-center">
         <img src="/confirmseats-logo.svg" alt={L("ConfirmSeats logo")} className="w-20 h-20 rounded-[1.4rem] bg-white shadow-2xl" />
         <div className="text-2xl font-black tracking-tight">
-          <span className="cs-brand-confirm-dark">Confirm</span><span className="text-[#38BDF8]">Seats</span>
+          <span className="cs-brand-pill"><span className="cs-brand-confirm">Confirm</span><span className="text-[#008CFF]">Seats</span></span>
         </div>
         <p className="text-sm font-semibold text-slate-300" role="status">
           {L("Loading...")}
@@ -5101,7 +5101,7 @@ const downloadTicketPdf = async () => {
             </div>
           </div>
           <div className="cs-splash-name mt-7 text-4xl font-black tracking-tight text-white">
-            <span className="cs-brand-confirm-dark">Confirm</span><span className="text-[#38BDF8]">Seats</span>
+            <span className="cs-brand-pill"><span className="cs-brand-confirm">Confirm</span><span className="text-[#008CFF]">Seats</span></span>
           </div>
           <div className="cs-splash-tag mt-2 text-sm font-semibold text-slate-300">
             {L("Your Journey. Your Seat. Confirmed.")}
@@ -5120,7 +5120,7 @@ const downloadTicketPdf = async () => {
             <img src="/confirmseats-logo.svg" alt={L("ConfirmSeats logo")} className="w-10 h-10 2xl:w-11 2xl:h-11 min-[1800px]:w-12 min-[1800px]:h-12 shrink-0 rounded-xl shadow-lg shadow-slate-900/20 group-hover:scale-105 transition-transform" />
             <div>
               <div className="font-extrabold text-base sm:text-lg 2xl:text-xl min-[1800px]:text-[22px] tracking-tight text-white flex items-center whitespace-nowrap">
-                <span className="cs-brand-confirm-dark">Confirm</span><span className="text-[#008CFF]">Seats</span><span className="text-white">.in</span>
+                <span className="cs-brand-pill"><span className="cs-brand-confirm">Confirm</span><span className="text-[#008CFF]">Seats</span><span className="cs-brand-confirm">.in</span></span>
               </div>
               <div className="text-xs text-white/60 font-medium -mt-0.5 tracking-wide hidden min-[1600px]:block whitespace-nowrap">
                 {isOperatorAccount
