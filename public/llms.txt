@@ -11,6 +11,7 @@
 - Cancellation/refund: cancelling more than 2 hours before departure refunds the ₹20 platform fee minus a ₹10 processing fee; cancelling within 2 hours or not showing up makes the platform fee non-refundable; if the operator cancels or the vehicle breaks down, the platform fee is refunded 100% by ConfirmSeats. Refunds go to the original payment method within 7 working days.
 - Help: Help & Support live chat on the site works without login; guests give name and phone number.
 - Languages: English and Hindi.
+- Route pages: 11 route pages plus the Purvanchal Expressway hub are listed below.
 
 ## Pages
 
@@ -23,5 +24,9 @@
 - [Lucknow to Gorakhpur](https://confirmseats.in/lucknow-to-gorakhpur-bus-booking)
 - [Lucknow to Azamgarh](https://confirmseats.in/lucknow-to-azamgarh-bus-booking)
 - [Azamgarh to Lucknow](https://confirmseats.in/azamgarh-to-lucknow-bus-booking)
+- [Lucknow to Mau](https://confirmseats.in/lucknow-to-mau-bus-booking)
+- [Lucknow to Ballia](https://confirmseats.in/lucknow-to-ballia-bus-booking)
+- [Ghazipur to Ayodhya](https://confirmseats.in/ghazipur-to-ayodhya-bus-booking)
+- [Ghazipur to Varanasi](https://confirmseats.in/ghazipur-to-varanasi-bus-booking)
 - [Privacy Policy](https://confirmseats.in/privacy-policy)
 - [Terms of Service](https://confirmseats.in/terms-of-service)
