@@ -6617,6 +6617,9 @@ const downloadTicketPdf = async () => {
                   </motion.button>
                 </motion.div>
 
+                {/* Mobile spacer keeps hero image height unchanged after hiding trust chips (owner, 21 Dec 2026) */}
+                <div aria-hidden="true" className="h-[168px] sm:hidden"></div>
+
                 {/* Trust items (design, 20 Dec 2026) */}
                 <motion.div variants={staggerContainer} initial="hidden" animate="show" className="mt-9 hidden sm:grid sm:grid-cols-4 gap-x-4 gap-y-4 max-w-2xl">
                   {[
