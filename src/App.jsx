@@ -12706,8 +12706,23 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                 </div>
                 {adminSectionOpen.trips && (() => {
                   const q = adminTripSearch.trim().toLowerCase();
+                  // Date-wise serial order for admin (21 Dec 2026): today's
+                  // and upcoming trips first, nearest date + departure time
+                  // first, so hide/cancel actions stay on top; past trips
+                  // below, most recent first. Sorting happens before the
+                  // 30-row slice so old trips cannot push upcoming ones out.
+                  const today = new Date().toLocaleDateString("en-CA");
+                  const tripKey = (tr) => `${tr.date || ""} ${String(tr.departureTime || "").padStart(5, "0")}`;
                   const list = trips
                     .filter((tr) => !q || [tr.id, tr.operatorName, tr.regNo, tr.vehicleModel, tr.originId, tr.destinationId, tr.date, tr.status].join(" ").toLowerCase().includes(q))
+                    .sort((a, b) => {
+                      const aPast = (a.date || "") < today;
+                      const bPast = (b.date || "") < today;
+                      if (aPast !== bPast) return aPast ? 1 : -1;
+                      const byDateTime = tripKey(a).localeCompare(tripKey(b));
+                      if (byDateTime) return aPast ? -byDateTime : byDateTime;
+                      return String(a.id || "").localeCompare(String(b.id || ""));
+                    })
                     .slice(0, 30);
                   if (list.length === 0) return <p className="text-sm text-slate-500">{L("No trips found.")}</p>;
                   return (
