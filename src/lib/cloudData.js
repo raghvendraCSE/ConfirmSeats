@@ -1155,6 +1155,66 @@ export async function moveLegacyVehicleSecrets(user) {
   return { moved };
 }
 
+// ADMIN ONE-OFF: moves legacy driverPhone values off the publicly listable
+// trips/{id} documents into private tripDriverContacts/{id} records, then
+// deletes the public field. Copy first, verify the private copy, and only
+// then delete — a booked passenger's call button must never lose the
+// number. Existing contact numbers and passengerIds are never touched.
+// Idempotent: a second run finds nothing and cleans 0. The report carries
+// trip ids and error codes only, never a phone number.
+export async function moveLegacyTripDriverPhones(user) {
+  if (user?.role !== "ADMIN") {
+    throw new Error("Only an administrator can run this.");
+  }
+
+  const snapshot = await getDocs(collection(db, "trips"));
+  const legacy = snapshot.docs.filter((entry) => "driverPhone" in entry.data());
+  let cleaned = 0;
+  const failed = [];
+
+  for (const entry of legacy) {
+    const data = entry.data();
+    try {
+      const phone = data.driverPhone;
+      if (typeof phone === "string" && phone.trim()) {
+        const contactRef = doc(db, "tripDriverContacts", entry.id);
+        const contactSnap = await getDoc(contactRef);
+        if (!contactSnap.exists()) {
+          await setDoc(contactRef, {
+            tripId: entry.id,
+            operatorId: data.operatorId || "",
+            driverName: data.driverName || "",
+            driverPhone: phone,
+            passengerIds: [],
+          });
+        } else if (!contactSnap.data().driverPhone) {
+          const fill = { driverPhone: phone };
+          if (!contactSnap.data().driverName && data.driverName) {
+            fill.driverName = data.driverName;
+          }
+          await updateDoc(contactRef, fill);
+        }
+        // Verify the private copy before removing the public field.
+        const verifySnap = await getDoc(contactRef);
+        const copied = verifySnap.exists() ? verifySnap.data().driverPhone : "";
+        if (typeof copied !== "string" || !copied.trim()) {
+          throw new Error("private-copy-not-verified");
+        }
+      }
+      await updateDoc(entry.ref, { driverPhone: deleteField() });
+      cleaned++;
+    } catch (error) {
+      failed.push({ id: entry.id, reason: error?.code || error?.message || "unknown" });
+    }
+  }
+
+  const after = await getDocs(collection(db, "trips"));
+  const remainingIds = after.docs
+    .filter((entry) => "driverPhone" in entry.data())
+    .map((entry) => entry.id);
+  return { cleaned, remaining: remainingIds.length, remainingIds, failed };
+}
+
 // ---------------------------------------------------------------------------
 // v2.5: Trip ratings. tripRatings/{bookingId} — ONE rating per booking, created
 // by the passenger after the operator has ended the trip (trip COMPLETED).
