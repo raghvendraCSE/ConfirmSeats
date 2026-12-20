@@ -5164,7 +5164,7 @@ const downloadTicketPdf = async () => {
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[radial-gradient(640px_340px_at_50%_32%,#123A6B,#050B1F_68%)] text-white px-6 text-center">
         <img src="/confirmseats-logo.svg" alt={L("ConfirmSeats logo")} className="w-20 h-20 rounded-[1.4rem] bg-white shadow-2xl" />
         <div className="text-2xl font-black tracking-tight">
-          Confirm<span className="text-[#38BDF8]">Seats</span>
+          <span className="cs-brand-pill"><span className="cs-brand-confirm">Confirm</span><span className="text-[#008CFF]">Seats</span></span>
         </div>
         <p className="text-sm font-semibold text-slate-300" role="status">
           {L("Loading...")}
@@ -5203,25 +5203,13 @@ const downloadTicketPdf = async () => {
             </div>
           </div>
           <div className="cs-splash-name mt-7 text-4xl font-black tracking-tight text-white">
-            Confirm<span className="text-[#38BDF8]">Seats</span>
+            <span className="cs-brand-pill"><span className="cs-brand-confirm">Confirm</span><span className="text-[#008CFF]">Seats</span></span>
           </div>
           <div className="cs-splash-tag mt-2 text-sm font-semibold text-slate-300">
             {L("Your Journey. Your Seat. Confirmed.")}
           </div>
         </div>
       )}
-      {/* TOP ANNOUNCEMENT & PILOT BANNER */}
-      <div className="bg-white text-slate-600 text-xs py-1.5 px-4 sm:px-6 2xl:px-8 border-b border-slate-200">
-        <div className="w-full max-w-[1440px] mx-auto flex flex-wrap items-center gap-2">
-          <span className="bg-[#EAF4FF] text-[#0066CC] font-bold px-2 py-0.5 rounded text-xs tracking-wide border border-[#BFE0FF]">
-            {L("PURVANCHAL EXPRESSWAY PILOT")}
-          </span>
-          <span className="hidden sm:inline">
-            {L("Approved Interchanges & Toll Plazas Only • Zero Unlawful Ramp Boarding")}
-          </span>
-        </div>
-      </div>
-
       {/* MAIN APP HEADER */}
       <header className="cs4d-header sticky top-0 z-40 bg-[#0A2E4F] border-b border-white/10 shadow-lg shadow-slate-900/20">
         <div className="w-full mx-auto px-3 sm:px-4 xl:px-4 2xl:px-8 min-[1800px]:px-12 min-h-16 2xl:min-h-[72px] py-2 xl:py-0 flex flex-wrap items-center gap-x-2 2xl:gap-x-3 min-[1800px]:gap-x-4 gap-y-2">
@@ -5234,7 +5222,7 @@ const downloadTicketPdf = async () => {
             <img src="/confirmseats-logo.svg" alt={L("ConfirmSeats logo")} className="w-10 h-10 2xl:w-11 2xl:h-11 min-[1800px]:w-12 min-[1800px]:h-12 shrink-0 rounded-xl shadow-lg shadow-slate-900/20 group-hover:scale-105 transition-transform" />
             <div>
               <div className="font-extrabold text-base sm:text-lg 2xl:text-xl min-[1800px]:text-[22px] tracking-tight text-white flex items-center whitespace-nowrap">
-                Confirm<span className="text-[#008CFF]">Seats</span><span className="text-white">.in</span>
+                <span className="cs-brand-pill"><span className="cs-brand-confirm">Confirm</span><span className="text-[#008CFF]">Seats</span><span className="cs-brand-confirm">.in</span></span>
               </div>
               <div className="text-xs text-white/60 font-medium -mt-0.5 tracking-wide hidden min-[1600px]:block whitespace-nowrap">
                 {isOperatorAccount
@@ -5766,7 +5754,7 @@ const downloadTicketPdf = async () => {
                     className="w-20 h-20 rounded-[1.4rem] shadow-lg shadow-slate-900/20 mb-4"
                   />
                   <div className="text-3xl font-extrabold tracking-tight leading-tight">
-                    Confirm<span className="text-gradient">Seats</span>
+                    <span className="cs-brand-confirm">Confirm</span><span className="text-gradient">Seats</span>
                   </div>
                   <p className="font-extrabold text-lg mt-2 leading-snug">
                     {L("Your Journey. Your Seat. Confirmed.")}
@@ -6792,7 +6780,7 @@ const downloadTicketPdf = async () => {
             {/* WHY CONFIRMSEAT — premium feature strip */}
             <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }} className="pt-2">
               <h3 className="text-xl sm:text-2xl font-black text-brand-navy text-center">
-                {t("why.title")} Confirm<span className="text-[#008CFF]">Seats</span>
+                {t("why.title")} <span className="cs-brand-confirm">Confirm</span><span className="text-[#008CFF]">Seats</span>
               </h3>
               <p className="text-xs sm:text-sm text-slate-500 text-center mt-1 mb-5">
                 {t("why.sub")}
