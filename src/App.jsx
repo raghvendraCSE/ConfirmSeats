@@ -3543,7 +3543,7 @@ const downloadTicketPdf = async () => {
     setPayMode(canUseRazorpay(isAdminVerified) ? "RAZORPAY" : "UPI_MANUAL");
     setUtrInput("");
     showToast(
-      L("Seats temporarily locked for 10:00 minutes. Please complete the ₹20 per passenger ConfirmSeats fee payment."),
+      L("Seats temporarily locked for 10:00 minutes. Please complete the payment to confirm your seat."),
       "info",
     );
   };
@@ -3581,7 +3581,7 @@ const downloadTicketPdf = async () => {
     try {
       await openRazorpayCheckout({
         amountRupees: 20 * selectedSeats.length,
-        description: L("ConfirmSeats platform fee — {0} to {1}, seats {2}", fromStop.id, toStop.id, selectedSeats.join(", ")),
+        description: L("Seat confirmation — {0} to {1}, seats {2}", fromStop.id, toStop.id, selectedSeats.join(", ")),
         prefill: {
           name: passengerDetails.fullName,
           email: passengerDetails.email,
@@ -3849,7 +3849,7 @@ const downloadTicketPdf = async () => {
         newBooking,
         L("Those seats were just taken by another passenger. Payment {0} will need a refund — please contact support.", razorpayPaymentIdRef.current),
         L("Your payment {0} went through but the booking could not be saved. Please contact support with this payment ID.", razorpayPaymentIdRef.current),
-        L("Seat confirmed! ₹{0} ConfirmSeats platform fee paid. Pay the full operator fare at boarding.", base.advancePaid),
+        L("Seat confirmed! ₹{0} paid now. Pay the remaining fare at boarding.", base.advancePaid),
         L("Booking {0} confirmed: ₹{1} platform fee paid for seats [{2}] on route {3}->{4}.", base.id, base.advancePaid, selectedSeats.join(", "), fromStop.id, toStop.id),
       );
     }, 1200);
@@ -6162,7 +6162,7 @@ const downloadTicketPdf = async () => {
                     <span className="w-8 h-8 shrink-0 rounded-lg bg-[#EAF4FF] flex items-center justify-center text-[#008CFF]">
                       <i className="fa-solid fa-indian-rupee-sign"></i>
                     </span>
-                    {L("Just ₹20 per passenger ConfirmSeats fee")}
+                    {L("Seat price includes everything")}
                   </div>
                   <div className="flex items-center gap-2.5 bg-white rounded-2xl border border-slate-200/70 shadow-sm px-3.5 py-3 font-semibold text-slate-800">
                     <span className="w-8 h-8 shrink-0 rounded-lg bg-[#EAF4FF] flex items-center justify-center text-[#008CFF]">
@@ -7143,7 +7143,7 @@ const downloadTicketPdf = async () => {
                             {t("results.payAdvance")} ₹{trip.groupPlatformFee} {t("results.advanceNow")}
                           </div>
                           <div className="text-xs text-slate-400">
-                            {L("Operator fare ₹")}{trip.groupBalance} {t("results.balance")}
+                            {L("Pay at boarding ₹")}{trip.groupBalance}
                           </div>
                         </div>
 
@@ -7175,7 +7175,7 @@ const downloadTicketPdf = async () => {
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
                   { icon: "fa-circle-check", tint: "from-teal-500 to-emerald-500", title: L("Verified Operators"), text: L("Only approved operators with valid permits can list trips.") },
-                  { icon: "fa-indian-rupee-sign", tint: "from-amber-500 to-orange-500", title: L("₹20 ConfirmSeats Fee"), text: L("Pay ₹20 per passenger online to ConfirmSeats; the operator's full fare goes to the operator on board.") },
+                  { icon: "fa-indian-rupee-sign", tint: "from-amber-500 to-orange-500", title: L("One total price"), text: L("The price you see is the total. Pay a small amount now to confirm your seat and the rest at boarding.") },
                   { icon: "fa-lock", tint: "from-sky-500 to-indigo-500", title: L("Atomic Seat Locking"), text: L("Your selected seats are locked instantly — no double booking.") },
                   { icon: "fa-triangle-exclamation", tint: "from-rose-500 to-red-500", title: L("SOS Emergency Help"), text: L("One-tap emergency support on every journey, day or night.") },
                 ].map((f) => (
@@ -7761,7 +7761,7 @@ const downloadTicketPdf = async () => {
                     ) : (
                       <>
                         {t("seats.lockBtn")} ₹{20 * selectedSeats.length}{" "}
-                        {L("ConfirmSeats fee")}
+                        {L("to confirm seat")}
                       </>
                     )}
                   </span>
@@ -7848,15 +7848,15 @@ const downloadTicketPdf = async () => {
                   </span>
                 </div>
                 <div className="flex justify-between border-t border-slate-200 pt-2">
-                  <span className="text-slate-500">{L("Operator fare (full, pay at boarding):")}</span>
+                  <span className="text-slate-500">{L("Pay at boarding:")}</span>
                   <span className="font-bold text-slate-800">₹{selectedTrip.farePerPassenger * selectedSeats.length}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">{L("ConfirmSeats fee (₹20 × {0} passenger, pay online now):", selectedSeats.length)}</span>
+                  <span className="text-slate-500">{L("Pay now to confirm seat (₹20 × {0} passenger):", selectedSeats.length)}</span>
                   <span className="font-bold text-slate-800">₹{20 * selectedSeats.length}</span>
                 </div>
                 <div className="flex justify-between font-extrabold text-brand-navy">
-                  <span>{L("Total payable:")}</span>
+                  <span>{L("Total price:")}</span>
                   <span>₹{selectedTrip.farePerPassenger * selectedSeats.length + 20 * selectedSeats.length}</span>
                 </div>
               </div>
@@ -7966,8 +7966,7 @@ const downloadTicketPdf = async () => {
                   <i className="fa-solid fa-shield-halved mr-1"></i> {L("Payment breakup:")}
                 </p>
                 <p>
-                  {L("The")} <strong>{L("₹20 per passenger ConfirmSeats fee")}</strong> {L("is paid online to ConfirmSeats and is separate from the operator fare. The operator receives their full fare of")}{" "}
-                  <strong>₹{selectedTrip.farePerPassenger * selectedSeats.length}</strong> {L("in cash at boarding.")}
+                  {L("Pay")} <strong>₹{20 * selectedSeats.length}</strong> {L("now to confirm your seat, and the remaining")} <strong>₹{selectedTrip.farePerPassenger * selectedSeats.length}</strong> {L("at boarding.")}
                 </p>
               </div>
 
@@ -8312,7 +8311,7 @@ const downloadTicketPdf = async () => {
                   ))}
                 </div>
               )}
-              <p className="text-xs text-slate-500">{L("₹20 per passenger ConfirmSeats fee online; the operator full fare is paid to the operator at boarding.")}</p>
+              <p className="text-xs text-slate-500">{L("Pay a small amount online now to confirm your seat; pay the remaining fare at boarding.")}</p>
             </div>
           </div>
         );
@@ -9010,11 +9009,11 @@ const downloadTicketPdf = async () => {
                                 x.fillStyle = "#FFFBEB"; rr(64, 1168, 872, 204, 20); x.fill();
                                 x.strokeStyle = "#FDE68A"; x.stroke();
                                 const fareRow = (label, value, y, color = "#854D0E", weight = 600, size = 27) => { x.fillStyle = "#854D0E"; x.fillText(clip(label, 640, size, weight), 96, y); x.fillStyle = color; x.textAlign = "right"; x.fillText(clip(value, 170, size, 800), 904, y); x.textAlign = "left"; };
-                                fareRow("Operator Fare:", "₹" + operatorFare, 1214);
-                                fareRow((bkg.paymentMode === "UPI_MANUAL" ? "ConfirmSeats fee paid via UPI (awaiting confirmation):" : "ConfirmSeats Fee Paid Online:") + " (₹20 × " + ((bkg.seats || []).length || 1) + ")", "₹" + fee, 1254, "#047857");
+                                fareRow("Seat Price:", "₹" + (operatorFare + fee), 1214);
+                                fareRow((bkg.paymentMode === "UPI_MANUAL" ? "Paid via UPI (awaiting confirmation):" : "Paid Online:") + " (₹20 × " + ((bkg.seats || []).length || 1) + ")", "₹" + fee, 1254, "#047857");
                                 fareRow("Total:", "₹" + totalPayable, 1294);
                                 x.strokeStyle = "#FDE68A"; x.beginPath(); x.moveTo(96, 1310); x.lineTo(904, 1310); x.stroke();
-                                fareRow("Operator Full Fare Due on Boarding:", "₹" + payAtBoarding, 1342, "#854D0E", 900, 29);
+                                fareRow("Due on Boarding:", "₹" + payAtBoarding, 1342, "#854D0E", 900, 29);
                                 if (bkg.utr) { x.fillStyle = "#854D0E"; x.fillText(clip("UTR: " + bkg.utr, 810, 24), 96, 1374); }
                                 x.restore();
 const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = bkg.id + "-ticket.png"; a.click();
