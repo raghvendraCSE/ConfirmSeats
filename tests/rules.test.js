@@ -466,6 +466,55 @@ describe("bookings (verified passenger)", () => {
     await assertFails(createBookingTx(db, validBooking({ balanceDue: 440 })));
   });
 
+  // Fare integrity (20 Dec 2026): totalFare is recomputed in the rules
+  // from the trip doc (segment km x farePerKm + baseFare, nearest ₹10,
+  // x seats). A hand-crafted client writing fare 0 — or any fare other
+  // than the trip's real fare — must fail, or the operator is unpaid
+  // at boarding.
+  it("rejects a booking with totalFare 0 or an invented fare", async () => {
+    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
+    await assertFails(createBookingTx(db, validBooking({
+      totalFare: 0, operatorFare: 0, balanceDue: 0, totalPayable: 20,
+    })));
+    await assertFails(createBookingTx(db, validBooking({
+      totalFare: 100, operatorFare: 100, balanceDue: 100, totalPayable: 120,
+    })));
+    await assertFails(createBookingTx(db, validBooking({
+      totalFare: 9990, operatorFare: 9990, balanceDue: 9990, totalPayable: 10010,
+    })));
+  });
+
+  it("segment fare succeeds (Ayodhya -> Ghazipur on a Lucknow trip)", async () => {
+    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
+    // 205 km x 1.2 + 50 = 296 -> 300.
+    await assertSucceeds(createBookingTx(db, validBooking({
+      id: "CS-SEG1", originId: "AYD", originSeq: 1,
+      totalFare: 300, operatorFare: 300, balanceDue: 300, totalPayable: 320,
+    })));
+  });
+
+  it("seq/id mismatch, unknown stop, wrong direction, beyond trip", async () => {
+    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
+    // Seq numbers that do not match the stop ids are refused.
+    await assertFails(createBookingTx(db, validBooking({
+      id: "CS-BADSEQ", seats: [6], originSeq: 0, destSeq: 3,
+    })));
+    // Unknown/legacy stop id is refused.
+    await assertFails(createBookingTx(db, validBooking({
+      id: "CS-BADSTOP", seats: [6], destinationId: "SLN",
+    })));
+    // Reverse direction on an outward trip is refused (the trip runs
+    // Lucknow -> Ghazipur; this booking claims Ghazipur -> Lucknow).
+    await assertFails(createBookingTx(db, validBooking({
+      id: "CS-WRONGDIR", seats: [6], originId: "GZP", destinationId: "LKO",
+    })));
+    // Beyond the trip's destination is refused.
+    await assertFails(createBookingTx(db, validBooking({
+      id: "CS-BEYOND", seats: [6], destinationId: "BUI", destSeq: 7,
+      totalFare: 510, operatorFare: 510, balanceDue: 510, totalPayable: 530,
+    })));
+  });
+
   it("operator cannot confirm a UPI fee; admin can", async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), "bookings", "CS-PENDING"), validBooking({
