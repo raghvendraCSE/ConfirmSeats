@@ -5080,19 +5080,19 @@ const downloadTicketPdf = async () => {
 {!isOperatorAccount && (<>
             <button
               onClick={() => setCurrentView("HOME")}
-              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 border-b-[3px] transition-colors hover:text-[#FFD400] ${currentView === "HOME" || currentView === "SEARCH" ? "border-[#FFD400] text-[#FFD400]" : "border-transparent text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 transition-colors hover:text-[#008CFF] ${currentView === "HOME" || currentView === "SEARCH" ? "text-[#008CFF]" : "text-white"}`}
             >
               {t("nav.home")}
             </button>
             <button
               onClick={() => { setCurrentView("HOME"); setSearchVehicleTab("BUS"); setTimeout(() => document.getElementById("search-card")?.scrollIntoView({ behavior: "smooth" }), 80); }}
-              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 border-b-[3px] transition-colors hover:text-[#FFD400] ${searchVehicleTab === "BUS" ? "border-[#FFD400] text-[#FFD400]" : "border-transparent text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 transition-colors hover:text-[#008CFF] ${searchVehicleTab === "BUS" ? "text-[#008CFF]" : "text-white"}`}
             >
               {t("nav.busBooking")}
             </button>
             <button
               onClick={() => { setCurrentView("HOME"); setSearchVehicleTab("CAR"); setTimeout(() => document.getElementById("search-card")?.scrollIntoView({ behavior: "smooth" }), 80); }}
-              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 border-b-[3px] transition-colors hover:text-[#FFD400] ${searchVehicleTab === "CAR" ? "border-[#FFD400] text-[#FFD400]" : "border-transparent text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 transition-colors hover:text-[#008CFF] ${searchVehicleTab === "CAR" ? "text-[#008CFF]" : "text-white"}`}
             >
               {t("nav.carTaxi")}
             </button>
@@ -5101,7 +5101,7 @@ const downloadTicketPdf = async () => {
                 if (!currentUser) openAuth("login");
                 else setCurrentView("MY_BOOKINGS");
               }}
-              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 border-b-[3px] transition-colors hover:text-[#FFD400] ${currentView === "MY_BOOKINGS" ? "border-[#FFD400] text-[#FFD400]" : "border-transparent text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 transition-colors hover:text-[#008CFF] ${currentView === "MY_BOOKINGS" ? "text-[#008CFF]" : "text-white"}`}
             >
               <i className="fa-solid fa-ticket w-4 shrink-0 text-center"></i> {t("nav.myBookings")}
               <span className="tabular-nums">({currentUser ? bookings.filter(isMyBooking).length : 0})</span>
@@ -5113,7 +5113,7 @@ const downloadTicketPdf = async () => {
                   setCurrentRole("OPERATOR");
                   setCurrentView("OPERATOR_DASH");
                 }}
-                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full hover:text-[#FFD400] transition-colors ${currentView === "OPERATOR_DASH" ? "text-[#FFD400]" : ""}`}
+                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full hover:text-[#008CFF] transition-colors ${currentView === "OPERATOR_DASH" ? "text-[#008CFF]" : ""}`}
               >
                 <i className="fa-solid fa-gauge w-4 shrink-0 text-center"></i> {L("Dashboard")}
               </button>
@@ -5121,7 +5121,7 @@ const downloadTicketPdf = async () => {
             {isOperatorAccount && (
               <button
                 onClick={() => { setCurrentRole("OPERATOR"); setCurrentView("COLLECTION"); }}
-                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full hover:text-[#FFD400] transition-colors ${currentView === "COLLECTION" ? "text-[#FFD400]" : ""}`}
+                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full hover:text-[#008CFF] transition-colors ${currentView === "COLLECTION" ? "text-[#008CFF]" : ""}`}
               >
                 <i className="fa-solid fa-indian-rupee-sign w-4 shrink-0 text-center"></i> {L("Collection")}
               </button>
@@ -5129,7 +5129,7 @@ const downloadTicketPdf = async () => {
             {isOperatorAccount && (
               <button
                 onClick={() => { setCurrentRole("OPERATOR"); setCurrentView("VEHICLES"); }}
-                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full hover:text-[#FFD400] transition-colors ${currentView === "VEHICLES" ? "text-[#FFD400]" : ""}`}
+                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full hover:text-[#008CFF] transition-colors ${currentView === "VEHICLES" ? "text-[#008CFF]" : ""}`}
               >
                 <i className="fa-solid fa-van-shuttle w-4 shrink-0 text-center"></i> {L("Add Vehicle")}
               </button>
@@ -5307,19 +5307,19 @@ const downloadTicketPdf = async () => {
           <div className="xl:hidden border-t border-white/10 bg-[#0A2E4F]">
             <div className="px-4 py-2 flex flex-col text-sm font-semibold text-white">
               {isOperatorAccount ? (<>
-              <button onClick={() => { setCurrentRole("OPERATOR"); setCurrentView("OPERATOR_DASH"); setMobileMenuOpen(false); }} className={`text-left py-3 border-b border-white/10 hover:text-[#FFD400] ${currentView === "OPERATOR_DASH" ? "text-[#FFD400]" : ""}`}>
+              <button onClick={() => { setCurrentRole("OPERATOR"); setCurrentView("OPERATOR_DASH"); setMobileMenuOpen(false); }} className={`text-left py-3 border-b border-white/10 hover:text-[#008CFF] ${currentView === "OPERATOR_DASH" ? "text-[#008CFF]" : ""}`}>
                 <i className="fa-solid fa-gauge mr-1.5"></i> {L("Dashboard")}
               </button>
-              <button onClick={() => { setCurrentRole("OPERATOR"); setCurrentView("COLLECTION"); setMobileMenuOpen(false); }} className={`text-left py-3 border-b border-white/10 hover:text-[#FFD400] ${currentView === "COLLECTION" ? "text-[#FFD400]" : ""}`}>
+              <button onClick={() => { setCurrentRole("OPERATOR"); setCurrentView("COLLECTION"); setMobileMenuOpen(false); }} className={`text-left py-3 border-b border-white/10 hover:text-[#008CFF] ${currentView === "COLLECTION" ? "text-[#008CFF]" : ""}`}>
                 <i className="fa-solid fa-indian-rupee-sign mr-1.5"></i> {L("Collection")}
               </button>
-              <button onClick={() => { setCurrentRole("OPERATOR"); setCurrentView("VEHICLES"); setMobileMenuOpen(false); }} className={`text-left py-3 border-b border-white/10 hover:text-[#FFD400] ${currentView === "VEHICLES" ? "text-[#FFD400]" : ""}`}>
+              <button onClick={() => { setCurrentRole("OPERATOR"); setCurrentView("VEHICLES"); setMobileMenuOpen(false); }} className={`text-left py-3 border-b border-white/10 hover:text-[#008CFF] ${currentView === "VEHICLES" ? "text-[#008CFF]" : ""}`}>
                 <i className="fa-solid fa-van-shuttle mr-1.5"></i> {L("Add Vehicle")}
               </button>
               <button onClick={() => { setCurrentView("SOS"); setMobileMenuOpen(false); }} className={`text-left py-3 border-b border-white/10 font-bold ${currentView === "SOS" ? "text-rose-300" : "text-rose-300"}`}>
                 <i className="fa-solid fa-triangle-exclamation mr-1.5"></i> {t("nav.sos")}
               </button>
-              <button onClick={() => { setCurrentView("SUPPORT"); setMobileMenuOpen(false); }} className={`text-left py-3 hover:text-[#FFD400] ${currentView === "SUPPORT" ? "text-[#FFD400]" : ""}`}>
+              <button onClick={() => { setCurrentView("SUPPORT"); setMobileMenuOpen(false); }} className={`text-left py-3 hover:text-[#008CFF] ${currentView === "SUPPORT" ? "text-[#008CFF]" : ""}`}>
                 <i className="fa-solid fa-circle-question mr-1.5"></i> {t("nav.help")}
               </button>
               </>) : (<>
@@ -5328,7 +5328,7 @@ const downloadTicketPdf = async () => {
                   setCurrentView("HOME");
                   setMobileMenuOpen(false);
                 }}
-                className={`text-left py-3 border-b border-white/10 hover:text-[#FFD400] transition-colors ${currentView === "HOME" || currentView === "SEARCH" ? "text-[#FFD400]" : ""}`}
+                className={`text-left py-3 border-b border-white/10 hover:text-[#008CFF] transition-colors ${currentView === "HOME" || currentView === "SEARCH" ? "text-[#008CFF]" : ""}`}
               >
                 <i className="fa-solid fa-compass mr-1.5"></i>{" "}
                 {t("nav.findTrips")}
@@ -5339,7 +5339,7 @@ const downloadTicketPdf = async () => {
                   else setCurrentView("MY_BOOKINGS");
                   setMobileMenuOpen(false);
                 }}
-                className={`text-left py-3 border-b border-white/10 hover:text-[#FFD400] transition-colors ${currentView === "MY_BOOKINGS" ? "text-[#FFD400]" : ""}`}
+                className={`text-left py-3 border-b border-white/10 hover:text-[#008CFF] transition-colors ${currentView === "MY_BOOKINGS" ? "text-[#008CFF]" : ""}`}
               >
                 <i className="fa-solid fa-ticket mr-1.5"></i>{" "}
                 {t("nav.myBookings")} (
@@ -5363,7 +5363,7 @@ const downloadTicketPdf = async () => {
                   setCurrentView("SUPPORT");
                   setMobileMenuOpen(false);
                 }}
-                className={`text-left py-3 border-b border-white/10 hover:text-[#FFD400] transition-colors ${currentView === "SUPPORT" ? "text-[#FFD400]" : ""}`}
+                className={`text-left py-3 border-b border-white/10 hover:text-[#008CFF] transition-colors ${currentView === "SUPPORT" ? "text-[#008CFF]" : ""}`}
               >
                 <i className="fa-solid fa-circle-question mr-1.5"></i>{" "}
                 {t("nav.help")}
@@ -5373,7 +5373,7 @@ const downloadTicketPdf = async () => {
                   setCurrentView("TRACK");
                   setMobileMenuOpen(false);
                 }}
-                className={`text-left py-3 hover:text-[#FFD400] transition-colors ${currentView === "TRACK" ? "text-[#FFD400]" : ""}`}
+                className={`text-left py-3 hover:text-[#008CFF] transition-colors ${currentView === "TRACK" ? "text-[#008CFF]" : ""}`}
               >
                 <i className="fa-solid fa-location-dot mr-1.5"></i>{" "}
                 {t("nav.trackBus")}
