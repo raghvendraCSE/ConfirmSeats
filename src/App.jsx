@@ -1721,6 +1721,46 @@ function App() {
   };
   const [authError, setAuthError] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
+  // Operator application for an already signed-in account (Google signup
+  // on the Operator tab, or a passenger who wants to become an operator).
+  // The Firebase session stays alive while this form is open so the
+  // application can be submitted for that uid; admin approval is still
+  // required before the operator portal opens.
+  const [pendingOperatorApply, setPendingOperatorApply] = useState(null);
+  const [operatorApplyForm, setOperatorApplyForm] = useState({
+    businessName: "",
+    fullName: "",
+    phone: "",
+    consent: false,
+  });
+  // Google redirect (phones / in-app browsers) reloads the page, so the
+  // Passenger/Operator choice is kept in sessionStorage until the
+  // returning session has been handled — otherwise a new operator came
+  // back silently signed in as a passenger.
+  const GOOGLE_INTENT_KEY = "cs-google-auth-intent";
+  const readGoogleIntent = () => {
+    try {
+      const parsed = JSON.parse(sessionStorage.getItem(GOOGLE_INTENT_KEY) || "null");
+      if (parsed?.purpose === "OPERATOR" || parsed?.purpose === "PASSENGER") return parsed;
+    } catch { /* storage unavailable; treat as no intent */ }
+    return null;
+  };
+  const clearGoogleIntent = () => {
+    try { sessionStorage.removeItem(GOOGLE_INTENT_KEY); } catch { /* ignore */ }
+  };
+  const openOperatorApplyForm = ({ uid, email, fullName, phone, businessName, fromPassenger }) => {
+    setPendingOperatorApply({ uid, email: email || "", fromPassenger: !!fromPassenger });
+    setOperatorApplyForm({
+      businessName: businessName || "",
+      fullName: fullName || "",
+      phone: normalizeIndianMobile(phone || ""),
+      consent: false,
+    });
+    setAuthPurpose("OPERATOR");
+    setAuthMode("signup");
+    setAuthError("");
+    setCurrentView("AUTH");
+  };
   const [emailVerificationPending, setEmailVerificationPending] =
     useState(false);
   const [pendingVerificationEmail, setPendingVerificationEmail] = useState("");
@@ -1748,6 +1788,7 @@ function App() {
 
           try {
             if (!firebaseUser) {
+              clearGoogleIntent();
               setCurrentUser(null);
               setCurrentRole("PASSENGER");
               setCurrentView("HOME");
@@ -1765,6 +1806,7 @@ function App() {
                 (p) => p.providerId === "phone",
               ) || !!firebaseUser.phoneNumber;
             if (!firebaseUser.emailVerified && !isPhoneUser) {
+              clearGoogleIntent();
               setCurrentUser(null);
               setCurrentRole("PASSENGER");
               setAuthMode("login");
@@ -1797,6 +1839,39 @@ function App() {
               operatorApplication = await getOperatorApplication(uid);
             }
 
+            // Google redirect return: honour the tab the user chose
+            // before leaving for Google. A new operator (no application
+            // yet) gets the application form, not a silent passenger
+            // session; an approved operator who chose Passenger is told
+            // to use Operator Login, matching the popup path.
+            const googleIntent = readGoogleIntent();
+            if (!isAdmin && googleIntent?.purpose === "OPERATOR" && !operatorApplication) {
+              let applyProfile = null;
+              try { applyProfile = await loadUserProfile(uid); } catch { /* form still opens */ }
+              openOperatorApplyForm({
+                uid,
+                email,
+                fullName: applyProfile?.fullName || firebaseUser.displayName || email.split("@")[0],
+                phone: applyProfile?.phone || firebaseUser.phoneNumber || "",
+                fromPassenger: false,
+              });
+              return;
+            }
+            if (!isAdmin && googleIntent?.purpose === "PASSENGER" && operatorApplication?.status === "APPROVED") {
+              clearGoogleIntent();
+              await signOut(auth);
+              setCurrentUser(null);
+              setCurrentRole("PASSENGER");
+              setAuthMode("login");
+              setAuthPurpose("PASSENGER");
+              setAuthError(
+                L("This is an operator account. Choose Operator Login to sign in."),
+              );
+              setCurrentView("AUTH");
+              return;
+            }
+            if (operatorApplication?.status !== "PENDING") clearGoogleIntent();
+
             let role = "PASSENGER";
 
             if (isAdmin) {
@@ -1804,13 +1879,17 @@ function App() {
             } else if (operatorApplication?.status === "APPROVED") {
               role = "OPERATOR";
             } else if (operatorApplication?.status === "PENDING") {
+              const pendingPurpose = readGoogleIntent()?.purpose === "PASSENGER" ? "PASSENGER" : "OPERATOR";
+              clearGoogleIntent();
               await signOut(auth);
               setCurrentUser(null);
               setCurrentRole("PASSENGER");
               setAuthMode("login");
-              setAuthPurpose("OPERATOR");
+              setAuthPurpose(pendingPurpose);
               setAuthError(
-                L("Your operator access request is pending admin approval."),
+                pendingPurpose === "PASSENGER"
+                  ? L("Your account is awaiting operator approval. Choose Operator Login to check access status.")
+                  : L("Your operator access request is pending admin approval."),
               );
               setCurrentView("AUTH");
               return;
@@ -1963,6 +2042,91 @@ function App() {
     status: "PENDING_REVIEW",
     submittedAt: new Date().toISOString(),
   });
+
+  // Submit the operator application for the signed-in account shown in
+  // the apply form (Google operator signup / passenger applying). Same
+  // PENDING application and admin review as the email signup form.
+  const handleOperatorApplySubmit = async (e) => {
+    e.preventDefault();
+    if (!pendingOperatorApply || authBusy) return;
+    if (!operatorApplyForm.businessName.trim()) {
+      setAuthError(L("Enter your operator or business name."));
+      return;
+    }
+    if (!operatorApplyForm.fullName.trim()) {
+      setAuthError(L("Enter your full name."));
+      return;
+    }
+    if (!/^\+?[0-9\s-]{10,15}$/.test(operatorApplyForm.phone.trim())) {
+      setAuthError(L("Enter a valid phone number."));
+      return;
+    }
+    if (!operatorApplyForm.consent) {
+      setAuthError(L("Confirm that the details are accurate to submit your request."));
+      return;
+    }
+    setAuthBusy(true);
+    setAuthError("");
+    try {
+      try {
+        await saveUserProfile(pendingOperatorApply.uid, {
+          fullName: operatorApplyForm.fullName.trim(),
+          phone: operatorApplyForm.phone.trim(),
+          photoURL: auth.currentUser?.photoURL || "",
+        });
+      } catch (profileError) {
+        console.warn("Operator applicant profile save failed:", profileError);
+      }
+      await submitOperatorApplication(pendingOperatorApply.uid, {
+        fullName: operatorApplyForm.fullName.trim(),
+        email: pendingOperatorApply.email,
+        phone: operatorApplyForm.phone.trim(),
+        operatorProfile: {
+          businessName: operatorApplyForm.businessName.trim(),
+          status: "PENDING_REVIEW",
+          submittedAt: new Date().toISOString(),
+        },
+      });
+      clearGoogleIntent();
+      setPendingOperatorApply(null);
+      setOperatorApplyForm({ businessName: "", fullName: "", phone: "", consent: false });
+      await signOut(auth).catch(() => {});
+      setCurrentUser(null);
+      setCurrentRole("PASSENGER");
+      setAuthMode("login");
+      setAuthPurpose("OPERATOR");
+      setCurrentView("AUTH");
+      showToast(
+        L("Operator account submitted for admin review. Once approved, log in to the operator portal to add your vehicle and documents."),
+        "info",
+      );
+    } catch (error) {
+      console.error("Operator application submit failed:", error);
+      setAuthError(
+        L(error?.message) || L("Could not submit the operator application. Please try again."),
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleOperatorApplyCancel = async () => {
+    const fromPassenger = pendingOperatorApply?.fromPassenger;
+    clearGoogleIntent();
+    setPendingOperatorApply(null);
+    setAuthError("");
+    if (fromPassenger) {
+      // The passenger session stays signed in.
+      setCurrentView("HOME");
+      return;
+    }
+    await signOut(auth).catch(() => {});
+    setCurrentUser(null);
+    setCurrentRole("PASSENGER");
+    setAuthMode("login");
+    setAuthPurpose("OPERATOR");
+    setCurrentView("AUTH");
+  };
 
 
   const openAuth = (mode = "login", purpose = "PASSENGER") => {
@@ -2209,13 +2373,30 @@ function App() {
       operatorApplication?.status !== "REJECTED" &&
       operatorApplication?.status !== "SUSPENDED"
     ) {
+      // No application yet: this is a new operator (Google signup, or an
+      // email account that never applied). Keep the session and open the
+      // application form instead of signing them out as "not approved".
+      // Firestore rules require a verified email for the application, so
+      // a phone-only account is told to use Google/email instead.
+      if (!operatorApplication && firebaseUser.emailVerified) {
+        openOperatorApplyForm({
+          uid: firebaseUser.uid,
+          email,
+          fullName: firebaseUser.displayName || email.split("@")[0],
+          phone: firebaseUser.phoneNumber || "",
+          fromPassenger: false,
+        });
+        return true;
+      }
       await signOut(auth);
       setAuthError(
         role === "OPERATOR_PENDING"
           ? L("Your operator access request is pending admin approval.")
-          : L("This account is not approved for operator access. Use Passenger Login or request operator access."),
+          : !operatorApplication
+            ? L("Operator application needs a verified email. Please use Google or email signup to apply as an operator.")
+            : L("This account is not approved for operator access. Use Passenger Login or request operator access."),
       );
-      return;
+      return false;
     }
     // REJECTED operators stay signed in as passengers so they can
     // re-apply from the banner; SUSPENDED operators likewise see why.
@@ -2344,9 +2525,10 @@ function App() {
     }
   };
 
-  // Google sign-in (passenger): Firebase popup shows the verified
-  // ConfirmSeats branding on Google's consent screen. Google accounts are
-  // email-verified, so the shared post-login setup runs directly.
+  // Google sign-in (passenger and operator): Firebase popup shows the
+  // verified ConfirmSeats branding on Google's consent screen. Google
+  // accounts are email-verified, so the shared post-login setup runs
+  // directly; a new operator is taken to the application form there.
   //
   // Popups are blocked in in-app browsers (WhatsApp / Instagram) and can
   // get stuck in an installed iOS app, so phones and in-app browsers use
@@ -2389,12 +2571,20 @@ function App() {
 
   // Surface Google redirect sign-in errors after a redirect return.
   // Success needs no handling here: the auth-state listener signs the
-  // user in when the session is restored on page load.
+  // user in when the session is restored on page load, honouring the
+  // stored Passenger/Operator choice.
   useEffect(() => {
     let active = true;
     getRedirectResult(auth).catch((err) => {
       if (!active) return;
       console.error("Google redirect sign-in failed:", err);
+      const intent = readGoogleIntent();
+      clearGoogleIntent();
+      if (intent) {
+        setAuthPurpose(intent.purpose);
+        setAuthMode(intent.mode === "signup" ? "signup" : "login");
+        setCurrentView("AUTH");
+      }
       setAuthError(googleSignInErrorMessage(err));
     });
     return () => {
@@ -2408,16 +2598,26 @@ function App() {
     try {
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
+      // Remember the chosen tab: the redirect path reloads the page and
+      // the returning session is handled from this intent.
+      try {
+        sessionStorage.setItem(
+          GOOGLE_INTENT_KEY,
+          JSON.stringify({ purpose: authPurpose, mode: authMode }),
+        );
+      } catch { /* storage unavailable; popup path still works */ }
       if (shouldUseGoogleRedirect()) {
         await signInWithRedirect(auth, provider);
         return;
       }
       const credential = await signInWithPopup(auth, provider);
-      await completeSignIn(
+      const applyFormOpened = await completeSignIn(
         credential.user,
         (credential.user.email || "").toLowerCase(),
       );
+      if (!applyFormOpened) clearGoogleIntent();
     } catch (err) {
+      clearGoogleIntent();
       console.error("Google sign-in failed:", err);
       setAuthError(googleSignInErrorMessage(err));
     } finally {
@@ -5012,6 +5212,100 @@ const downloadTicketPdf = async () => {
     });
   };
 
+  // Operator application form for an already signed-in account (Google
+  // operator signup, or a passenger applying). Business name, phone and
+  // consent are collected here; the email comes from the signed-in
+  // account and cannot be changed in this form.
+  const renderOperatorApplyForm = () => {
+    const OP_INPUT =
+      "w-full border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/30 transition-shadow";
+    const OP_LABEL = "block text-xs font-bold text-slate-600 mb-1";
+    const setApply = (key, value) =>
+      setOperatorApplyForm((p) => ({ ...p, [key]: value }));
+    return (
+      <form onSubmit={handleOperatorApplySubmit} className="space-y-3" noValidate>
+        <div>
+          <h2 className="text-lg font-extrabold text-brand-navy">
+            {L("Apply as operator")}
+          </h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            {L("You are signed in as {0}. Add your business details to request operator access. An admin will review your application.", pendingOperatorApply?.email || "")}
+          </p>
+        </div>
+        <div>
+          <label className={OP_LABEL}>{L("Operator or business name")}</label>
+          <input
+            autoComplete="organization"
+            value={operatorApplyForm.businessName}
+            onChange={(e) => setApply("businessName", e.target.value)}
+            className={OP_INPUT}
+            placeholder={L("For example, Awadh Royal Express")}
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-2.5">
+          <div>
+            <label className={OP_LABEL}>{L("Full name")}</label>
+            <input
+              autoComplete="name"
+              value={operatorApplyForm.fullName}
+              onChange={(e) => setApply("fullName", e.target.value)}
+              className={OP_INPUT}
+              placeholder={L("Your full name")}
+            />
+          </div>
+          <div>
+            <label className={OP_LABEL}>{L("Phone number")}</label>
+            <input
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              value={operatorApplyForm.phone}
+              onChange={(e) => setApply("phone", e.target.value)}
+              className={OP_INPUT}
+              placeholder="+91 98765 43210"
+            />
+          </div>
+        </div>
+        <label className="flex items-start gap-3 text-xs text-slate-600 leading-relaxed cursor-pointer">
+          <input
+            type="checkbox"
+            checked={operatorApplyForm.consent}
+            onChange={(e) => setApply("consent", e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600"
+          />
+          <span>
+            {L("I confirm these details are mine and accurate. I understand an admin will review my account, and that I will add my vehicle and documents after approval.")}
+          </span>
+        </label>
+        {authError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs p-3"
+          >
+            <i className="fa-solid fa-circle-exclamation mr-1.5"></i>
+            {authError}
+          </div>
+        )}
+        <button
+          disabled={authBusy}
+          type="submit"
+          className="w-full rounded-full bg-brand-teal hover:bg-brand-tealDark disabled:opacity-60 text-white font-extrabold py-2.5 text-sm shadow-md"
+        >
+          {authBusy ? L("Please wait…") : L("Submit for admin review")}
+        </button>
+        <button
+          type="button"
+          disabled={authBusy}
+          onClick={handleOperatorApplyCancel}
+          className="w-full text-xs font-bold text-slate-500 hover:text-brand-teal disabled:opacity-60"
+        >
+          {L("Cancel")}
+        </button>
+        {renderConsentLine()}
+      </form>
+    );
+  };
+
   // Operator signup: a single Account form. Identity, licence, vehicle and
   // documents are collected later — the operator adds their vehicle from
   // the operator portal after admin approval.
@@ -5703,6 +5997,27 @@ const downloadTicketPdf = async () => {
           {L("Your operator access request is pending admin approval.")}
         </div>
       )}
+      {currentUser?.role === "PASSENGER" && !currentUser?.operatorStatus && (
+        <div className="bg-teal-50 border-b border-teal-200 px-4 py-3 text-center text-sm text-teal-900">
+          <span className="font-bold">{L("Want to run trips as an operator?")}</span>{" "}
+          <button
+            type="button"
+            onClick={() =>
+              openOperatorApplyForm({
+                uid: currentUser.id,
+                email: currentUser.email,
+                fullName: currentUser.fullName,
+                phone: currentUser.phone,
+                businessName: currentUser.businessName,
+                fromPassenger: true,
+              })
+            }
+            className="ml-2 bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-1.5 rounded-full"
+          >
+            {L("Apply as operator")}
+          </button>
+        </div>
+      )}
 
       {/* TOAST ALERTS */}
       {toastMsg && (
@@ -5835,6 +6150,8 @@ const downloadTicketPdf = async () => {
                     <PhoneLogin linkMode initialPhone={authForm.phone} onSuccess={finishSignupPhoneLink} L={L} />
                     <button type="button" onClick={finishSignupPhoneLink} className="w-full text-xs font-bold text-slate-500 hover:text-brand-teal">{L("Skip for now")}</button>
                   </section>
+                ) : pendingOperatorApply ? (
+                  renderOperatorApplyForm()
                 ) : emailVerificationPending ? (
                   <section className="space-y-4" aria-live="polite">
                     <div className="w-14 h-14 rounded-2xl bg-teal-50 text-brand-teal flex items-center justify-center mx-auto">
