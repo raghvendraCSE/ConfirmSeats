@@ -123,7 +123,7 @@ function StatusChip({ status, L }) {
 // the oldest loaded message and prepends it.
 function useOlderMessages(chatId, liveMessages) {
   const [older, setOlder] = useState([]);
-  const [hasOlder, setHasOlder] = useState(true);
+  const [hasOlder, setHasOlder] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   useEffect(() => {
     setOlder([]);
@@ -683,7 +683,7 @@ export function AdminLiveChatInbox({ currentUser, language, L, showToast }) {
   const [sending, setSending] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
-  const [inboxOpen, setInboxOpen] = useState(true);
+  const [inboxOpen, setInboxOpen] = useState(false);
   const [online, setOnline] = useState(true);
   const prevUnreadRef = useRef(null);
   const lastTypingRef = useRef(0);
