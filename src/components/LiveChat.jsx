@@ -498,7 +498,7 @@ export function SupportLiveChat({ currentUser, language, L, showToast }) {
           <i className="fa-solid fa-comments text-brand-teal mr-2"></i>
           {L("Live chat with support")}
         </h2>
-        <span className="flex items-center gap-2">
+        <span className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
           {thread?.unreadForUser > 0 && (
             <span className="text-xs font-extrabold rounded-full bg-rose-600 text-white px-2.5 py-1">
               {thread.unreadForUser} {L("new")}
@@ -683,6 +683,7 @@ export function AdminLiveChatInbox({ currentUser, language, L, showToast }) {
   const [sending, setSending] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [inboxOpen, setInboxOpen] = useState(true);
   const [online, setOnline] = useState(true);
   const prevUnreadRef = useRef(null);
   const lastTypingRef = useRef(0);
@@ -789,10 +790,10 @@ export function AdminLiveChatInbox({ currentUser, language, L, showToast }) {
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div onClick={() => setInboxOpen((v) => !v)} className="flex flex-wrap items-center justify-between gap-3 cursor-pointer">
         <h3 className="text-lg font-extrabold text-brand-navy">
           <i className="fa-solid fa-comments text-brand-teal mr-2"></i>
-          {L("Live chat inbox")}
+          {L("Live chat inbox")} <span className="text-slate-400 text-sm">{inboxOpen ? "▲" : "▼"}</span>
           {totalUnread > 0 && (
             <span className="ml-2 text-xs font-extrabold rounded-full bg-rose-600 text-white px-2.5 py-1 align-middle">
               {totalUnread} {L("unread")}
@@ -819,6 +820,7 @@ export function AdminLiveChatInbox({ currentUser, language, L, showToast }) {
         </button>
         </span>
       </div>
+      {inboxOpen && (<>
       <div className="flex flex-wrap gap-2">
         <select
           value={categoryFilter}
@@ -987,6 +989,7 @@ export function AdminLiveChatInbox({ currentUser, language, L, showToast }) {
           </div>
         </div>
       )}
+      </>)}
     </div>
   );
 }
