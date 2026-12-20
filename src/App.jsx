@@ -6037,9 +6037,9 @@ const downloadTicketPdf = async () => {
             {/* Hero Banner — real photo, MMT style */}
             <div className="relative rounded-[2rem] overflow-hidden shadow-xl shadow-slate-900/10">
               <img
-                src="https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=1400&q=70"
-                srcSet="https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=800&q=70 800w, https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=1400&q=70 1400w"
-                sizes="(max-width: 768px) 800px, 1400px"
+                src="https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=1400&q=80"
+                srcSet="https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=800&q=80 800w, https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=1400&q=80 1400w, https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=1920&q=82 1920w, https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=2560&q=82 2560w, https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=3840&q=80 3840w"
+                sizes="(max-width: 768px) 100vw, 1400px"
                 fetchPriority="high"
                 alt={L("Purvanchal Expressway from above")}
                 className="absolute inset-0 w-full h-full object-cover"
