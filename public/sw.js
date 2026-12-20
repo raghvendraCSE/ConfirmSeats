@@ -44,8 +44,8 @@ if (fcmMessaging) {
     const body = payload.notification?.body || "Trip update";
     self.registration.showNotification(title, {
       body,
-      icon: "/icons/icon-192.png?v=2",
-      badge: "/icons/icon-192.png?v=2",
+      icon: "/icons/icon-192.png?v=3",
+      badge: "/icons/icon-192.png?v=3",
       data: payload.data || {},
     });
   });
@@ -56,14 +56,14 @@ if (fcmMessaging) {
   });
 }
 
-const CACHE = 'confirmseat-shell-v3';
+const CACHE = 'confirmseat-shell-v4';
 const SHELL = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/icons/icon-192.png?v=2',
-  '/icons/icon-512.png?v=2',
-  '/icons/apple-touch-icon.png?v=2',
+  '/icons/icon-192.png?v=3',
+  '/icons/icon-512.png?v=3',
+  '/icons/apple-touch-icon.png?v=3',
 ];
 
 self.addEventListener('install', (event) => {
