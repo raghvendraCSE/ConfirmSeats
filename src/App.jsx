@@ -33,6 +33,7 @@ import {
   subscribeCloudCollection,
   subscribeVehicleDocuments,
   moveLegacyVehicleSecrets,
+  moveLegacyTripDriverPhones,
   submitTripRating,
   subscribeTripRatings,
 } from "./lib/cloudData.js";
@@ -743,6 +744,34 @@ function App() {
     }
   };
   const [trips, setTrips] = useState([]);
+  const [driverPhoneMigrationBusy, setDriverPhoneMigrationBusy] = useState(false);
+  // Operator's own trip list: driver numbers live in the private
+  // tripDriverContacts records (never on the public trip doc), so load
+  // them for the operator's own trips that carry no inline number.
+  const [operatorDriverPhones, setOperatorDriverPhones] = useState({});
+  useEffect(() => {
+    if (!currentUser?.id) return undefined;
+    const own = trips.filter(
+      (trip) => trip.operatorId === currentUser.id && trip.driverName && !trip.driverPhone,
+    );
+    if (!own.length) return undefined;
+    let active = true;
+    (async () => {
+      const found = {};
+      await Promise.all(own.map(async (trip) => {
+        try {
+          const snap = await getDoc(doc(db, "tripDriverContacts", String(trip.id)));
+          if (snap.exists() && snap.data().driverPhone) {
+            found[trip.id] = snap.data().driverPhone;
+          }
+        } catch { /* no contact yet — list shows no number */ }
+      }));
+      if (active && Object.keys(found).length) {
+        setOperatorDriverPhones((prev) => ({ ...prev, ...found }));
+      }
+    })();
+    return () => { active = false; };
+  }, [trips, currentUser?.id]);
   // Loading flag is set by the Firestore subscriptions; no UI reads it yet.
   const [firestoreDataLoading, setFirestoreDataLoading] = useState(true);
   const [firestoreDataError, setFirestoreDataError] = useState("");
@@ -4836,6 +4865,44 @@ const downloadTicketPdf = async () => {
       console.error("Legacy vehicle document migration failed:", error);
       showToast(L("Could not move the document links. Please try again."), "error");
     }
+  };
+
+  // One-off admin migration: move legacy driver numbers off the publicly
+  // listable trip docs into private tripDriverContacts records. The first
+  // click only opens the confirmation; nothing changes until confirmed.
+  const handleMoveLegacyTripDriverPhones = () => {
+    if (driverPhoneMigrationBusy) return;
+    askAdminConfirm({
+      title: L("Move old driver numbers to private storage?"),
+      message: L("Driver numbers on old trips will be copied to private storage first, then removed from the public trip. Booked passengers will still see the call button. This cannot be undone from here."),
+      confirmLabel: L("Move driver numbers"),
+      onConfirm: async () => {
+        setDriverPhoneMigrationBusy(true);
+        try {
+          const { cleaned, remaining, failed } =
+            await moveLegacyTripDriverPhones({ role: "ADMIN" });
+          if (!cleaned && !remaining) {
+            showToast(L("No public driver numbers found. Everything is already private."), "success");
+          } else if (!remaining) {
+            showToast(L("Moved driver numbers of {0} trip(s) to private storage.", cleaned), "success");
+          } else {
+            showToast(
+              L("Moved {0} trip(s); {1} still have a public driver number: {2}", cleaned, remaining, failed.map((f) => f.id).join(", ")),
+              "error",
+            );
+          }
+          recordAdminAudit(
+            "DRIVER_PHONE_MIGRATION", "trip", "",
+            `Legacy driver numbers moved to private storage: ${cleaned} cleaned, ${remaining} remaining.`,
+          );
+        } catch (error) {
+          console.error("Legacy driver number migration failed:", error);
+          showToast(L("Could not move the driver numbers. Please try again."), "error");
+        } finally {
+          setDriverPhoneMigrationBusy(false);
+        }
+      },
+    });
   };
 
   // Operator signup: a single Account form. Identity, licence, vehicle and
@@ -9599,10 +9666,10 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                                           {trip.driverName ? (
                                             <>
                                               <span className="font-bold text-slate-800">{trip.driverName}</span>
-                                              {trip.driverPhone && (
+                                              {(trip.driverPhone || operatorDriverPhones[trip.id]) && (
                                                 <>
                                                   {" · "}
-                                                  <a href={`tel:${trip.driverPhone}`} className="font-bold text-[#008CFF] hover:underline">{trip.driverPhone}</a>
+                                                  <a href={`tel:${trip.driverPhone || operatorDriverPhones[trip.id]}`} className="font-bold text-[#008CFF] hover:underline">{trip.driverPhone || operatorDriverPhones[trip.id]}</a>
                                                 </>
                                               )}
                                             </>
@@ -11729,6 +11796,17 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     </button>
                     <p className="mt-1 text-xs text-slate-500">
                       {L("Run this once in a while: it should say no public document links were found. If it moves any, old shared links still work — ask that operator to re-upload the document so the link changes.")}
+                    </p>
+                    <button
+                      type="button"
+                      disabled={driverPhoneMigrationBusy}
+                      onClick={(e) => { e.stopPropagation(); handleMoveLegacyTripDriverPhones(); }}
+                      className="mt-2 rounded-xl bg-white border border-brand-teal text-brand-teal hover:bg-teal-50 disabled:opacity-50 font-bold px-3 py-1.5 text-xs"
+                    >
+                      {driverPhoneMigrationBusy ? L("Please wait…") : L("Move old driver numbers to private storage")}
+                    </button>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {L("Old trips may still carry the driver number on the public trip. This copies it to private storage first, then removes it — booked passengers keep the call button.")}
                     </p>
                   </div>
                 </div>

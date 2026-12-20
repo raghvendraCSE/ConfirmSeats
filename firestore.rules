@@ -530,6 +530,21 @@ service cloud.firestore {
             && request.resource.data.cancelReason.size() <= 300))
         && (request.resource.data.status != 'CANCELLED'
           || request.resource.data.cancelledAt is timestamp);
+      // Admin one-off migration (20 Dec 2026): remove a legacy
+      // driverPhone from the public trip doc — only that field, and
+      // only once the private tripDriverContacts copy holds a number
+      // (copy-before-delete enforced by the rule itself), or when the
+      // legacy field is empty / not a string and holds nothing.
+      allow update: if isAdmin()
+        && 'driverPhone' in resource.data
+        && !('driverPhone' in request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['driverPhone'])
+        && (!(resource.data.driverPhone is string)
+          || resource.data.driverPhone.size() == 0
+          || (exists(/databases/$(database)/documents/tripDriverContacts/$(tripId))
+            && get(/databases/$(database)/documents/tripDriverContacts/$(tripId)).data.driverPhone is string
+            && get(/databases/$(database)/documents/tripDriverContacts/$(tripId)).data.driverPhone.size() > 0));
       allow update: if verifiedUser()
         && resource.data.operatorId == request.auth.uid
         && (
@@ -639,6 +654,40 @@ service cloud.firestore {
         && request.resource.data.driverPhone.size() <= 20
         && (!('passengerIds' in request.resource.data)
           || request.resource.data.passengerIds is list);
+      // Admin one-off migration (20 Dec 2026): create the private
+      // contact for a legacy trip only with the exact number and
+      // operator already on that trip doc, starting with no listed
+      // passengers; or fill a missing number on an existing contact,
+      // touching only driverPhone/driverName — passengerIds can never
+      // be changed by the admin through this path.
+      allow create: if isAdmin()
+        && request.resource.data.tripId == tripId
+        && request.resource.data.keys().hasOnly(['tripId', 'operatorId', 'driverName', 'driverPhone', 'passengerIds'])
+        && request.resource.data.driverPhone is string
+        && request.resource.data.driverPhone.size() > 0
+        && request.resource.data.driverPhone.size() <= 20
+        && (!('driverName' in request.resource.data)
+          || request.resource.data.driverName is string)
+        && request.resource.data.passengerIds is list
+        && request.resource.data.passengerIds.size() == 0
+        && exists(/databases/$(database)/documents/trips/$(tripId))
+        && get(/databases/$(database)/documents/trips/$(tripId)).data.operatorId
+          == request.resource.data.operatorId
+        && get(/databases/$(database)/documents/trips/$(tripId)).data.driverPhone
+          == request.resource.data.driverPhone;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['driverPhone', 'driverName'])
+        && request.resource.data.driverPhone is string
+        && request.resource.data.driverPhone.size() > 0
+        && request.resource.data.driverPhone.size() <= 20
+        && (!('driverName' in request.resource.data)
+          || request.resource.data.driverName is string)
+        && exists(/databases/$(database)/documents/trips/$(tripId))
+        && get(/databases/$(database)/documents/trips/$(tripId)).data.operatorId
+          == resource.data.operatorId
+        && get(/databases/$(database)/documents/trips/$(tripId)).data.driverPhone
+          == request.resource.data.driverPhone;
       // Booked passenger self-registration: adds ONLY their own uid
       // to passengerIds, naming a live booking of theirs on this trip.
       allow update: if verifiedUser()

@@ -20,6 +20,7 @@ import {
   Timestamp,
   arrayUnion,
   deleteDoc,
+  deleteField,
   doc,
   collection,
   getDoc,
@@ -1441,6 +1442,78 @@ describe("audit batch 1 — driver phone, restore guard (20 Dec 2026)", () => {
     });
     await assertFails(updateDoc(doc(aDb, "trips", "TRIP1"), {
       status: "SCHEDULED", adminHidden: false, adminHiddenReason: "",
+    }));
+  });
+});
+
+describe("legacy driver phone migration (20 Dec 2026)", () => {
+  it("admin copies the exact number private first, then may delete the public field", async () => {
+    const aDb = testEnv.authenticatedContext(ADMIN.sub, ADMIN).firestore();
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "trips", "TRIP-LEGACY"), {
+        ...TRIP, id: "TRIP-LEGACY", driverName: "Driver One",
+        driverPhone: "9812345678",
+      });
+    });
+    // Delete before the private copy exists: refused.
+    await assertFails(updateDoc(doc(aDb, "trips", "TRIP-LEGACY"), {
+      driverPhone: deleteField(),
+    }));
+    // Wrong number or wrong operator on create: refused.
+    await assertFails(setDoc(doc(aDb, "tripDriverContacts", "TRIP-LEGACY"), {
+      tripId: "TRIP-LEGACY", operatorId: "op1", driverName: "Driver One",
+      driverPhone: "9000000000", passengerIds: [],
+    }));
+    await assertFails(setDoc(doc(aDb, "tripDriverContacts", "TRIP-LEGACY"), {
+      tripId: "TRIP-LEGACY", operatorId: "op2", driverName: "Driver One",
+      driverPhone: "9812345678", passengerIds: [],
+    }));
+    // Exact copy: allowed, then the public field may be removed.
+    await assertSucceeds(setDoc(doc(aDb, "tripDriverContacts", "TRIP-LEGACY"), {
+      tripId: "TRIP-LEGACY", operatorId: "op1", driverName: "Driver One",
+      driverPhone: "9812345678", passengerIds: [],
+    }));
+    await assertSucceeds(updateDoc(doc(aDb, "trips", "TRIP-LEGACY"), {
+      driverPhone: deleteField(),
+    }));
+  });
+
+  it("admin fills a missing number without touching passengerIds", async () => {
+    const aDb = testEnv.authenticatedContext(ADMIN.sub, ADMIN).firestore();
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, "trips", "TRIP-LEGACY2"), {
+        ...TRIP, id: "TRIP-LEGACY2", driverName: "Driver One",
+        driverPhone: "9812345678",
+      });
+      await setDoc(doc(db, "tripDriverContacts", "TRIP-LEGACY2"), {
+        tripId: "TRIP-LEGACY2", operatorId: "op1", driverName: "",
+        driverPhone: "", passengerIds: ["passenger1"],
+      });
+    });
+    // Admin can never rewrite passengerIds through the migration path.
+    await assertFails(updateDoc(doc(aDb, "tripDriverContacts", "TRIP-LEGACY2"), {
+      passengerIds: [],
+    }));
+    await assertSucceeds(updateDoc(doc(aDb, "tripDriverContacts", "TRIP-LEGACY2"), {
+      driverPhone: "9812345678", driverName: "Driver One",
+    }));
+    const snap = await getDoc(doc(aDb, "tripDriverContacts", "TRIP-LEGACY2"));
+    assert.deepEqual(snap.data().passengerIds, ["passenger1"]);
+    await assertSucceeds(updateDoc(doc(aDb, "trips", "TRIP-LEGACY2"), {
+      driverPhone: deleteField(),
+    }));
+  });
+
+  it("empty legacy field can be removed with no private copy", async () => {
+    const aDb = testEnv.authenticatedContext(ADMIN.sub, ADMIN).firestore();
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "trips", "TRIP-LEGACY3"), {
+        ...TRIP, id: "TRIP-LEGACY3", driverPhone: "",
+      });
+    });
+    await assertSucceeds(updateDoc(doc(aDb, "trips", "TRIP-LEGACY3"), {
+      driverPhone: deleteField(),
     }));
   });
 });
