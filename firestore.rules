@@ -147,26 +147,12 @@ service cloud.firestore {
     // src/functions/payments.js — a unit test compares all three and
     // fails CI if they drift. Unknown/legacy ids return -1.
     function stopSeq(id) {
-      return id == 'LKO' ? 0
-        : id == 'AYD' ? 1
-        : id == 'AZM' ? 2
-        : id == 'GKP' ? 3
-        : id == 'MAU' ? 4
-        : id == 'VNS' ? 5
-        : id == 'GZP' ? 6
-        : id == 'BUI' ? 7
-        : -1;
+      return {'LKO': 0, 'AYD': 1, 'AZM': 2, 'GKP': 3,
+        'MAU': 4, 'VNS': 5, 'GZP': 6, 'BUI': 7}.get(id, -1);
     }
     function stopKm(id) {
-      return id == 'LKO' ? 0
-        : id == 'AYD' ? 135
-        : id == 'AZM' ? 270
-        : id == 'GKP' ? 275
-        : id == 'MAU' ? 320
-        : id == 'VNS' ? 320
-        : id == 'GZP' ? 340
-        : id == 'BUI' ? 380
-        : -1;
+      return {'LKO': 0, 'AYD': 135, 'AZM': 270, 'GKP': 275,
+        'MAU': 320, 'VNS': 320, 'GZP': 340, 'BUI': 380}.get(id, -1);
     }
     // The operator fare for a booking, recomputed from the TRIP doc —
     // same formula as calculateFare() in bookingLogic.js: segment

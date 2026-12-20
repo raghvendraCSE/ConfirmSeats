@@ -425,11 +425,11 @@ test("stops: seedData, payments.js and firestore.rules agree", () => {
       `payments.js STOPS missing/mismatched ${stop.id}`,
     );
     assert.ok(
-      rules.includes(`id == '${stop.id}' ? ${stop.sequence}`),
+      rules.includes(`'${stop.id}': ${stop.sequence}`),
       `firestore.rules stopSeq missing/mismatched ${stop.id}`,
     );
     assert.ok(
-      rules.includes(`id == '${stop.id}' ? ${stop.km}`),
+      rules.includes(`'${stop.id}': ${stop.km}`),
       `firestore.rules stopKm missing/mismatched ${stop.id}`,
     );
   }
