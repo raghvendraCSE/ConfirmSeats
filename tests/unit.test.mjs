@@ -456,3 +456,27 @@ test("calculateFare: segment, reverse and whole-car amounts", () => {
   // Whole car = per-seat fare x every seat, no special price.
   assert.equal(calculateFare(trip, "LKO", "GZP") * 4, 1840);
 });
+
+test("authDomain is the site domain, not firebaseapp.com (phone Google redirect)", () => {
+  // Phone Google sign-in uses signInWithRedirect; its helper lives on
+  // authDomain. A different site there gets storage-partitioned by phone
+  // browsers and the return dies with "missing initial state". Hosting
+  // serves /__/auth/* on confirmseats.in itself, so no rewrite is needed.
+  const firebaseJs = readFileSync(
+    new URL("../src/lib/firebase.js", import.meta.url),
+    "utf8",
+  );
+  assert.ok(
+    firebaseJs.includes('VITE_FIREBASE_AUTH_DOMAIN || "confirmseats.in"'),
+    "firebase.js authDomain fallback must be confirmseats.in",
+  );
+  assert.ok(
+    !firebaseJs.includes('|| "confirmseat-e39a8.firebaseapp.com"'),
+    "firebase.js must not fall back to the firebaseapp.com authDomain",
+  );
+  const sw = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
+  assert.ok(
+    sw.includes('authDomain: "confirmseats.in"'),
+    "sw.js config copy must match firebase.js authDomain",
+  );
+});
