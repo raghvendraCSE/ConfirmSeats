@@ -5108,18 +5108,6 @@ const downloadTicketPdf = async () => {
           </div>
         </div>
       )}
-      {/* TOP ANNOUNCEMENT & PILOT BANNER */}
-      <div className="bg-white text-slate-600 text-xs py-1.5 px-4 sm:px-6 2xl:px-8 border-b border-slate-200">
-        <div className="w-full max-w-[1440px] mx-auto flex flex-wrap items-center gap-2">
-          <span className="bg-[#EAF4FF] text-[#0066CC] font-bold px-2 py-0.5 rounded text-xs tracking-wide border border-[#BFE0FF]">
-            {L("PURVANCHAL EXPRESSWAY PILOT")}
-          </span>
-          <span className="hidden sm:inline">
-            {L("Approved Interchanges & Toll Plazas Only • Zero Unlawful Ramp Boarding")}
-          </span>
-        </div>
-      </div>
-
       {/* MAIN APP HEADER */}
       <header className="cs4d-header sticky top-0 z-40 bg-[#0A2E4F] border-b border-white/10 shadow-lg shadow-slate-900/20">
         <div className="w-full mx-auto px-3 sm:px-4 xl:px-4 2xl:px-8 min-[1800px]:px-12 min-h-16 2xl:min-h-[72px] py-2 xl:py-0 flex flex-wrap items-center gap-x-2 2xl:gap-x-3 min-[1800px]:gap-x-4 gap-y-2">
