@@ -338,11 +338,18 @@ describe("bookings (verified passenger)", () => {
   });
 
   it("reverse-direction booking (seq already min/max) succeeds", async () => {
+    // A wapsi booking rides a wapsi trip (Ghazipur -> Lucknow);
+    // originSeq/destSeq are stored min/max (0..6), so the claim units
+    // are 0..5 exactly like the outward trip.
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "trips", "TRIP-REV"), {
+        ...TRIP, id: "TRIP-REV", originId: "GZP", destinationId: "LKO",
+      });
+    });
     const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    // Ghazipur -> Lucknow: originSeq/destSeq are stored min/max (0..6),
-    // so the claim units are 0..5 exactly like the outward trip.
     await assertSucceeds(createBookingTx(db, validBooking({
-      id: "CS-REV1", seats: [3], originId: "GZP", destinationId: "LKO",
+      id: "CS-REV1", tripId: "TRIP-REV", seats: [3],
+      originId: "GZP", destinationId: "LKO",
       originSeq: 0, destSeq: 6,
     })));
   });

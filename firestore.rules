@@ -190,11 +190,9 @@ service cloud.firestore {
     // ids predate the 8-stop list (SLN/TND/AMH...) skip this check —
     // they are not offered in search, and blocking them here would
     // only break old data; the fare check above still applies.
-    function bookingSegmentOnTrip(b, trip) {
+    function bookingSegmentOnTrip(bFrom, bTo, trip) {
       let tFrom = stopSeq(trip.get('originId', ''));
       let tTo = stopSeq(trip.get('destinationId', ''));
-      let bFrom = stopSeq(b.originId);
-      let bTo = stopSeq(b.destinationId);
       return tFrom < 0 || tTo < 0 || tFrom == tTo
         || (tFrom < tTo && bFrom >= tFrom && bTo <= tTo && bFrom < bTo)
         || (tFrom > tTo && bFrom <= tFrom && bTo >= tTo && bFrom > bTo);
@@ -215,6 +213,8 @@ service cloud.firestore {
       let b = request.resource.data;
       let trip = get(/databases/$(database)/documents/trips/$(b.tripId)).data;
       let seatMap = getAfter(/databases/$(database)/documents/seatMaps/$(b.tripId)).data;
+      let oSeq = stopSeq(b.originId);
+      let dSeq = stopSeq(b.destinationId);
       let firstKey = string(b.seats[0]) + '_' + string(b.originSeq);
       let lastKey = string(b.seats[b.seats.size() - 1]) + '_' + string(b.destSeq - 1);
       return b.keys().hasAll(bookingFields())
@@ -253,14 +253,12 @@ service cloud.firestore {
         // — a hand-crafted client can no longer write totalFare 0
         // and leave the operator unpaid at boarding. operatorFare /
         // balanceDue / totalPayable are pinned to it below.
-        && stopSeq(b.originId) >= 0
-        && stopSeq(b.destinationId) >= 0
+        && oSeq >= 0
+        && dSeq >= 0
         && b.originId != b.destinationId
-        && b.originSeq == (stopSeq(b.originId) < stopSeq(b.destinationId)
-          ? stopSeq(b.originId) : stopSeq(b.destinationId))
-        && b.destSeq == (stopSeq(b.originId) > stopSeq(b.destinationId)
-          ? stopSeq(b.originId) : stopSeq(b.destinationId))
-        && bookingSegmentOnTrip(b, trip)
+        && b.originSeq == (oSeq < dSeq ? oSeq : dSeq)
+        && b.destSeq == (oSeq > dSeq ? oSeq : dSeq)
+        && bookingSegmentOnTrip(oSeq, dSeq, trip)
         && b.totalFare is number
         && b.totalFare == expectedTotalFare(b, trip)
         && b.operatorFare == b.totalFare
