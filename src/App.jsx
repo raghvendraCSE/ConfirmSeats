@@ -447,6 +447,16 @@ function tripCompletedMillis(trip) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+
+// Auto-expire (21 Dec 2026): a SCHEDULED trip that never started within
+// 5 hours after its departure time counts as Expired everywhere —
+// hidden from search/booking, shown in operator Past Trips.
+function isTripAutoExpired(trip) {
+  if (!trip || trip.status !== "SCHEDULED" || !trip.date || !trip.departureTime) return false;
+  const dep = new Date(`${trip.date}T${trip.departureTime}`);
+  return Number.isFinite(dep.getTime()) && Date.now() > dep.getTime() + 5 * 60 * 60 * 1000;
+}
+
 // Stop photos (Unsplash / Pexels / CloudFront — all verified HTTP 200 + viewed).
 // Short stop label for narrow screens: "Lucknow (Transport Nagar / Chander Nagar)"
 // -> "Lucknow". Cities are unique on this corridor, so the city part is enough.
@@ -3175,7 +3185,7 @@ const downloadTicketPdf = async () => {
       // not crossed yet (14 Dec 2026): e.g. car at Faizabad, passenger
       // can still book Azamgarh -> Mau. The operator marks the current
       // stop on the trip; unmarked running trips remain bookable.
-      .filter((t) => t.status === "SCHEDULED" || t.status === "IN_PROGRESS")
+      .filter((t) => (t.status === "SCHEDULED" && !isTripAutoExpired(t)) || t.status === "IN_PROGRESS")
       // Route + direction filter (14 Dec 2026): the car must actually
       // serve the searched From -> To on its own route, in that
       // direction. Boarding at an intermediate stop is allowed; the
@@ -10057,7 +10067,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                           (trip) => trip.operatorId === currentUser?.id,
                         );
                         const upcomingTrips = operatorTrips.filter(
-                          (trip) => trip.status === "SCHEDULED",
+                          (trip) => trip.status === "SCHEDULED" && !isTripAutoExpired(trip),
                         );
                         const activeTrips = operatorTrips.filter(
                           (trip) => trip.status === "IN_PROGRESS",
@@ -10067,7 +10077,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                           .filter((trip) =>
                             ["AWAITING_COMPLETION", "COMPLETED", "EXPIRED"].includes(
                               trip.status,
-                            ),
+                            ) || isTripAutoExpired(trip),
                           )
                           .sort((a, b) => {
                             const byDate = String(b.date || "").localeCompare(
@@ -10151,7 +10161,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                                               ? L("In progress")
                                               : trip.status === "COMPLETED"
                                                 ? L("Completed")
-                                                : trip.status === "EXPIRED"
+                                                : trip.status === "EXPIRED" || isTripAutoExpired(trip)
                                                   ? L("Expired · Never started")
                                                   : L("Scheduled")}
                                         </div>
