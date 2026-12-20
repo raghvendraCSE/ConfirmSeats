@@ -11,6 +11,7 @@
 - Cancellation/refund: cancelling more than 2 hours before departure refunds the ₹20 platform fee minus a ₹10 processing fee; cancelling within 2 hours or not showing up makes the platform fee non-refundable; if the operator cancels or the vehicle breaks down, the platform fee is refunded 100% by ConfirmSeats. Refunds go to the original payment method within 7 working days.
 - Help: Help & Support live chat on the site works without login; guests give name and phone number.
 - Languages: English and Hindi.
+- Route pages: 11 route pages plus the Purvanchal Expressway hub are listed below.
 
 ## Pages
 
