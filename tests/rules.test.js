@@ -484,20 +484,27 @@ describe("bookings (verified passenger)", () => {
     })));
   });
 
-  it("segment fare, whole-car fare and seq/id mismatch", async () => {
+  it("segment fare succeeds (Ayodhya -> Ghazipur on a Lucknow trip)", async () => {
     const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    // Segment only: Ayodhya -> Ghazipur on the Lucknow -> Ghazipur trip.
     // 205 km x 1.2 + 50 = 296 -> 300.
     await assertSucceeds(createBookingTx(db, validBooking({
       id: "CS-SEG1", originId: "AYD", originSeq: 1,
       totalFare: 300, operatorFare: 300, balanceDue: 300, totalPayable: 320,
     })));
+  });
+
+  it("whole-car fare succeeds (every seat at the per-seat fare)", async () => {
+    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
     // Whole car = every seat at the normal per-seat fare (4 x 460).
     await assertSucceeds(createBookingTx(db, validBooking({
-      id: "CS-WHOLE1", seats: [2, 3, 4, 5], groupSize: 4,
+      id: "CS-WHOLE1", seats: [1, 2, 3, 4], groupSize: 4,
       totalFare: 1840, operatorFare: 1840, balanceDue: 1840,
       advancePaid: 80, platformFee: 80, totalPayable: 1920,
     })));
+  });
+
+  it("seq/id mismatch, unknown stop, wrong direction, beyond trip", async () => {
+    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
     // Seq numbers that do not match the stop ids are refused.
     await assertFails(createBookingTx(db, validBooking({
       id: "CS-BADSEQ", seats: [6], originSeq: 0, destSeq: 3,
