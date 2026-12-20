@@ -567,3 +567,47 @@ footer {
   line-height: 1.15;
   box-shadow: 0 2px 10px rgba(2, 6, 23, 0.35), inset 0 0 0 1px rgba(15, 23, 42, 0.08);
 }
+
+/* Hero route strip: Boarding Point -> Destination, arrow travels the line
+   (owner, 20 Dec 2026). Glass/gold-blue to match the 4D hero. */
+.cs-route-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 64px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(0, 140, 255, 0.35), rgba(251, 191, 36, 0.9));
+  box-shadow: 0 1px 8px rgba(4, 24, 48, 0.45);
+}
+.cs-route-track::before,
+.cs-route-track::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+}
+.cs-route-track::before { left: 0; background: #fff; box-shadow: 0 0 0 3px rgba(0, 140, 255, 0.45); }
+.cs-route-track::after { left: 100%; background: #fbbf24; box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.4), 0 0 12px rgba(251, 191, 36, 0.8); }
+.cs-route-arrow {
+  position: absolute;
+  top: 50%;
+  left: 2%;
+  transform: translate(-50%, -50%);
+  color: #fbbf24;
+  font-size: 15px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 6px rgba(4, 24, 48, 0.65));
+  animation: cs-route-move 2.6s ease-in-out infinite;
+}
+@keyframes cs-route-move {
+  0% { left: 2%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: 98%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-route-arrow { animation: none; left: 50%; opacity: 1; }
+}

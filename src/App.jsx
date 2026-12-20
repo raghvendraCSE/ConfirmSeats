@@ -6178,6 +6178,15 @@ const downloadTicketPdf = async () => {
                   {t("hero.subtagline")}
                 </motion.p>
 
+                {/* Animated route strip: Boarding Point -> Destination (owner, 20 Dec 2026) */}
+                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.26, ease: [0.22, 1, 0.36, 1] }} className="mt-5 ml-[42px] flex max-w-md items-center gap-3" aria-hidden="true">
+                  <span className="shrink-0 text-xs sm:text-sm font-extrabold tracking-wide text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]">{t("hero.routeFrom")}</span>
+                  <span className="cs-route-track">
+                    <span className="cs-route-arrow"><i className="fa-solid fa-arrow-right"></i></span>
+                  </span>
+                  <span className="shrink-0 text-xs sm:text-sm font-extrabold tracking-wide text-[#FBBF24] [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]">{t("hero.routeTo")}</span>
+                </motion.div>
+
                 {/* Hero CTAs */}
                 <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                   <motion.button
