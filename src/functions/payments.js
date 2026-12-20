@@ -36,27 +36,38 @@ const SECRETS = [KEY_ID, KEY_SECRET];
 // There is no operator activation/publish fee.
 const PLATFORM_FEE_PER_SEAT = 20; // rupees
 
-// Keep identical to AUTHORIZED_STOPS in src/data/seedData.js.
+// Authorized stops: MUST stay identical to AUTHORIZED_STOPS in
+// src/data/seedData.js and stopSeq/stopKm in firestore.rules — a unit
+// test compares all three and fails CI if they drift. (The functions
+// codebase deploys only src/functions, so it cannot import seedData;
+// the test is what keeps this copy honest.)
 const STOPS = {
-  LKO: { km: 0, seq: 0 }, BBK: { km: 38, seq: 1 }, AMH: { km: 82, seq: 2 },
-  SLN: { km: 124, seq: 3 }, AYD: { km: 168, seq: 4 }, AKB: { km: 215, seq: 5 },
-  AZM: { km: 278, seq: 6 }, MAU: { km: 312, seq: 7 }, GZP: { km: 341, seq: 8 },
-  TND: { km: 341, seq: 9 },
+  LKO: { km: 0, seq: 0 }, AYD: { km: 135, seq: 1 }, AZM: { km: 270, seq: 2 },
+  GKP: { km: 275, seq: 3 }, MAU: { km: 320, seq: 4 }, VNS: { km: 320, seq: 5 },
+  GZP: { km: 340, seq: 6 }, BUI: { km: 380, seq: 7 },
 };
 
-// Same formula as calculateFare() in bookingLogic.js.
+// Same formula as calculateFare() in bookingLogic.js. Both directions
+// are valid (Ghazipur->Lucknow wapsi included); only a same-stop or
+// unknown-stop route is rejected.
 function perSeatFare(trip, originId, destId) {
   const o = STOPS[originId];
   const d = STOPS[destId];
-  if (!o || !d || d.seq <= o.seq) throw new HttpsError("invalid-argument", "Invalid route.");
+  if (!o || !d || d.seq === o.seq) throw new HttpsError("invalid-argument", "Invalid route.");
   const raw = Math.abs(d.km - o.km) * (Number(trip.farePerKm) || 1.2) + (Number(trip.baseFare) || 50);
   return Math.round(raw / 10) * 10;
 }
 
+// Same verified definition as verifiedUser() in firestore.rules: a
+// phone-OTP sign-in counts as verified (the OTP is the verification),
+// so phone passengers can pay too — not only verified-email users.
 function requireVerified(request) {
   if (!request.auth) throw new HttpsError("unauthenticated", "Please sign in.");
-  if (request.auth.token.email_verified !== true) {
-    throw new HttpsError("permission-denied", "Verified email is required.");
+  const token = request.auth.token || {};
+  const verified = token.email_verified === true
+    || token.firebase?.sign_in_provider === "phone";
+  if (!verified) {
+    throw new HttpsError("permission-denied", "Verified email or phone is required.");
   }
   return request.auth.uid;
 }
@@ -119,6 +130,19 @@ exports.createPaymentOrder = onCall(
         throw new HttpsError("invalid-argument", "Seat number exceeds vehicle capacity.");
       }
       perSeatFare(trip, d.originId, d.destinationId); // validates the route
+      // The segment must lie inside the trip's own route, in the
+      // trip's direction — same check as bookingSegmentOnTrip() in
+      // firestore.rules (legacy trip stop ids skip it).
+      const tFrom = STOPS[trip.originId]?.seq;
+      const tTo = STOPS[trip.destinationId]?.seq;
+      const bFrom = STOPS[d.originId].seq;
+      const bTo = STOPS[d.destinationId].seq;
+      const segmentOnTrip = tFrom === undefined || tTo === undefined || tFrom === tTo
+        || (tFrom < tTo && bFrom >= tFrom && bTo <= tTo && bFrom < bTo)
+        || (tFrom > tTo && bFrom <= tFrom && bTo >= tTo && bFrom > bTo);
+      if (!segmentOnTrip) {
+        throw new HttpsError("invalid-argument", "This trip does not serve that route.");
+      }
       amountRupees = PLATFORM_FEE_PER_SEAT * seats.length;
       Object.assign(record, {
         tripId: tripSnap.id, seats, originId: d.originId, destinationId: d.destinationId,
@@ -176,8 +200,11 @@ exports.confirmPayment = onCall(
       const mapRef = db.doc(`seatMaps/${order.tripId}`);
       const [tripSnap, mapSnap] = await Promise.all([tx.get(tripRef), tx.get(mapRef)]);
       const trip = tripSnap.data();
-      const fromSeq = STOPS[order.originId].seq;
-      const toSeq = STOPS[order.destinationId].seq;
+      // Seat-claim units and originSeq/destSeq live in min/max
+      // sequence space (same as the client and firestore.rules), so
+      // a reverse-direction booking claims the same units.
+      const fromSeq = Math.min(STOPS[order.originId].seq, STOPS[order.destinationId].seq);
+      const toSeq = Math.max(STOPS[order.originId].seq, STOPS[order.destinationId].seq);
       const keys = [];
       order.seats.forEach((s) => { for (let u = fromSeq; u < toSeq; u += 1) keys.push(`${s}_${u}`); });
       const claims = mapSnap.exists ? mapSnap.data().claims || {} : {};

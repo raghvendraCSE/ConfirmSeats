@@ -59,6 +59,7 @@ import {
   isRescheduleCandidate,
   rescheduleSeatCapacity,
 } from "../features/booking/rescheduleLogic.js";
+import { AUTHORIZED_STOPS } from "../data/seedData.js";
 
 function newBookingId() {
   return "CS-" + Math.floor(100000 + Math.random() * 900000);
@@ -217,8 +218,17 @@ export default function RescheduleFlow({
         seats: selectedSeats,
         originId: booking.originId,
         destinationId: booking.destinationId,
-        originSeq: booking.originSeq,
-        destSeq: booking.destSeq,
+        // Derive seq from the stop ids, not the old booking: bookings
+        // made before the stop renumbering carry old seq numbers, and
+        // the rules now check seq against the ids (fare integrity).
+        originSeq: Math.min(
+          AUTHORIZED_STOPS.find((s) => s.id === booking.originId)?.sequence ?? booking.originSeq,
+          AUTHORIZED_STOPS.find((s) => s.id === booking.destinationId)?.sequence ?? booking.destSeq,
+        ),
+        destSeq: Math.max(
+          AUTHORIZED_STOPS.find((s) => s.id === booking.originId)?.sequence ?? booking.originSeq,
+          AUTHORIZED_STOPS.find((s) => s.id === booking.destinationId)?.sequence ?? booking.destSeq,
+        ),
         totalFare: newTotalFare,
         operatorFare: newTotalFare,
         advancePaid: 20 * selectedSeats.length,

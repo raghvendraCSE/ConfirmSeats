@@ -3472,7 +3472,12 @@ const downloadTicketPdf = async () => {
             ? error.message === "UTR_ALREADY_USED"
               ? L("This UTR was already used for another booking. Please check the UTR and try again.")
               : L("Please enter a valid UTR (6-64 letters or digits, as shown in your UPI app).")
-            : `${saveFailedToast} (${error?.code || error?.message || L("unknown error")})`,
+            : error?.code === "permission-denied"
+              // Rules recompute the fare from the trip doc; if the
+              // operator changed the fare after search, the booking
+              // is refused — say so instead of a bare error code.
+              ? `${saveFailedToast} ${L("The fare or trip details may have changed — please refresh and try again.")}`
+              : `${saveFailedToast} (${error?.code || error?.message || L("unknown error")})`,
         "error",
       );
       return false;
@@ -6231,15 +6236,6 @@ const downloadTicketPdf = async () => {
                 <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.22, ease: [0.22, 1, 0.36, 1] }} className="mt-2 ml-[42px] text-sm sm:text-base font-medium text-white/85 [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]">
                   {t("hero.subtagline")}
                 </motion.p>
-
-                {/* Animated route strip: Boarding Point -> Destination (owner, 20 Dec 2026) */}
-                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.26, ease: [0.22, 1, 0.36, 1] }} className="mt-5 ml-[42px] flex max-w-md items-center gap-3" aria-hidden="true">
-                  <span className="shrink-0 text-xs sm:text-sm font-extrabold tracking-wide text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]">{t("hero.routeFrom")}</span>
-                  <span className="cs-route-track">
-                    <span className="cs-route-arrow"><i className="fa-solid fa-arrow-right"></i></span>
-                  </span>
-                  <span className="shrink-0 text-xs sm:text-sm font-extrabold tracking-wide text-[#FBBF24] [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]">{t("hero.routeTo")}</span>
-                </motion.div>
 
                 {/* Hero CTAs */}
                 <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">

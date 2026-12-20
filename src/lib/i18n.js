@@ -1763,6 +1763,7 @@ export const HI_TEXT = {
   "Those seats were just taken by another passenger. Payment {0} will need a refund — please contact support.": "वे सीटें अभी किसी अन्य यात्री द्वारा ले ली गईं। भुगतान {0} को रिफंड की आवश्यकता होगी — कृपया सहायता से संपर्क करें।",
   "Those seats were just taken by another passenger. Please contact the operator with your UTR for a refund.": "वे सीटें अभी-अभी किसी अन्य यात्री ने ले लीं। कृपया रिफंड के लिए अपने यूटीआर के साथ ऑपरेटर से संपर्क करें।",
   "Those seats were just taken on the new trip. Your old booking is still active — please pick different seats.": "वे सीटें नई यात्रा पर अभी-अभी ले ली गईं। आपकी पुरानी बुकिंग अभी भी चालू है — कृपया अलग सीटें चुनें।",
+  "The fare or trip details may have changed — please refresh and try again.": "किराया या यात्रा की जानकारी बदल गई हो सकती है — कृपया पेज रीफ्रेश करके फिर से कोशिश करें।",
   "Tickets are saved to the cloud and sync between phones and browsers. The admin reviews and replies from the support dashboard.": "टिकट क्लाउड में सहेजे जाते हैं और फ़ोन व ब्राउज़र के बीच सिंक होते हैं। एडमिन सहायता डैशबोर्ड से समीक्षा करता है और जवाब देता है।",
   "Time not set": "समय निर्धारित नहीं है",
   "Tip: swipe outside the map to scroll this page.": "सुझाव: इस पृष्ठ को स्क्रॉल करने के लिए मानचित्र के बाहर स्वाइप करें।",
