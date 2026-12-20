@@ -5065,7 +5065,7 @@ const downloadTicketPdf = async () => {
             <img src="/confirmseats-logo.svg" alt={L("ConfirmSeats logo")} className="w-10 h-10 2xl:w-11 2xl:h-11 min-[1800px]:w-12 min-[1800px]:h-12 shrink-0 rounded-xl shadow-lg shadow-slate-900/20 group-hover:scale-105 transition-transform" />
             <div>
               <div className="font-extrabold text-base sm:text-lg 2xl:text-xl min-[1800px]:text-[22px] tracking-tight text-white flex items-center whitespace-nowrap">
-                Confirm<span className="text-[#FFD400]">Seats</span><span className="text-white">.in</span>
+                Confirm<span className="text-[#008CFF]">Seats</span><span className="text-white">.in</span>
               </div>
               <div className="text-xs text-white/60 font-medium -mt-0.5 tracking-wide hidden min-[1600px]:block whitespace-nowrap">
                 {isOperatorAccount
@@ -5277,7 +5277,7 @@ const downloadTicketPdf = async () => {
                 </button>
                 <button
                   onClick={() => openAuth("signup", "PASSENGER")}
-                  className="text-[13px] 2xl:text-sm min-[1800px]:text-[15px] font-extrabold text-[#0A2E4F] bg-[#FFD400] hover:bg-[#F5C400] rounded-lg px-3 2xl:px-4 min-[1800px]:px-5 py-2.5 flex items-center gap-1.5 whitespace-nowrap"
+                  className="text-[13px] 2xl:text-sm min-[1800px]:text-[15px] font-extrabold text-white bg-[#008CFF] hover:bg-[#0066CC] rounded-lg px-3 2xl:px-4 min-[1800px]:px-5 py-2.5 flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <i className="fa-solid fa-user-plus"></i> {t("nav.signUp")}
                 </button>
@@ -5473,7 +5473,7 @@ const downloadTicketPdf = async () => {
                       openAuth("login", "PASSENGER");
                       setMobileMenuOpen(false);
                     }}
-                    className="text-xs font-extrabold text-[#0A2E4F] bg-[#FFD400] rounded-lg px-4 py-2"
+                    className="text-xs font-extrabold text-white bg-[#008CFF] hover:bg-[#0066CC] rounded-lg px-4 py-2"
                   >
                     {L("Sign in / Sign up")}
                   </button>
