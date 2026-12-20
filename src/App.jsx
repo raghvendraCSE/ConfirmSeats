@@ -5054,7 +5054,7 @@ const downloadTicketPdf = async () => {
       </div>
 
       {/* MAIN APP HEADER */}
-      <header className="sticky top-0 z-40 bg-[#0A2E4F] border-b border-white/10 shadow-lg shadow-slate-900/20">
+      <header className="cs4d-header sticky top-0 z-40 bg-[#0A2E4F] border-b border-white/10 shadow-lg shadow-slate-900/20">
         <div className="w-full mx-auto px-3 sm:px-4 xl:px-4 2xl:px-8 min-[1800px]:px-12 min-h-16 2xl:min-h-[72px] py-2 xl:py-0 flex flex-wrap items-center gap-x-2 2xl:gap-x-3 min-[1800px]:gap-x-4 gap-y-2">
           {/* Brand Logo & Tagline */}
           <motion.div
@@ -6035,14 +6035,14 @@ const downloadTicketPdf = async () => {
         {(currentView === "HOME" || currentView === "SEARCH") && (
           <div className="space-y-8">
             {/* Hero Banner — real photo, MMT style */}
-            <div className="relative rounded-[2rem] overflow-hidden shadow-xl shadow-slate-900/10">
+            <div className="cs4d-hero relative rounded-[2rem] overflow-hidden shadow-xl shadow-slate-900/10">
               <img
                 src="https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=1400&q=80"
                 srcSet="https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=800&q=80 800w, https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=1400&q=80 1400w, https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=1920&q=82 1920w, https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=2560&q=82 2560w, https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=3840&q=80 3840w"
                 sizes="(max-width: 768px) 100vw, 1400px"
                 fetchPriority="high"
                 alt={L("Purvanchal Expressway from above")}
-                className="absolute inset-0 w-full h-full object-cover"
+                className="cs4d-hero-img absolute inset-0 w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-[#062A4D]/85 via-[#062A4D]/45 to-transparent"></div>
               <div className="absolute inset-0 bg-gradient-to-t from-[#062A4D]/55 via-transparent to-transparent"></div>
@@ -6103,7 +6103,7 @@ const downloadTicketPdf = async () => {
             </div>
 
             {/* TRIP SEARCH CARD */}
-            <motion.div id="search-card" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }} className="bg-white rounded-[1.75rem] border border-slate-200/80 p-5 sm:p-7 -mt-10 sm:-mt-14 relative z-20 shadow-2xl shadow-slate-900/15 ring-1 ring-slate-900/5">
+            <motion.div id="search-card" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }} className="cs4d-search bg-white rounded-[1.75rem] border border-slate-200/80 p-5 sm:p-7 -mt-10 sm:-mt-14 relative z-20 shadow-2xl shadow-slate-900/15 ring-1 ring-slate-900/5">
               <div className="flex items-center justify-between gap-3 mb-5">
                 <h2 className="sr-only">{t("search.title")}</h2>
                 <div className="flex items-center gap-2" role="group" aria-label={t("search.title")}>
