@@ -109,14 +109,14 @@ export default function UpdateBanner() {
       role="status"
       className="fixed left-3 right-3 bottom-20 z-50 mx-auto max-w-md rounded-2xl bg-[#0F172A] text-white shadow-2xl px-4 py-3 flex items-center gap-3"
     >
-      <i className="fa-solid fa-rotate text-[#F59E0B] text-lg shrink-0"></i>
+      <i className="fa-solid fa-rotate text-[#EAB308] text-lg shrink-0"></i>
       <p className="flex-1 text-sm font-semibold leading-snug">
         {t('update.title')}
       </p>
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="shrink-0 bg-[#F59E0B] hover:bg-[#D97706] text-[#0F172A] text-sm font-extrabold px-4 py-2 rounded-xl"
+        className="shrink-0 bg-[#EAB308] hover:bg-[#CA8A04] text-[#0F172A] text-sm font-extrabold px-4 py-2 rounded-xl"
       >
         {t('update.reload')}
       </button>

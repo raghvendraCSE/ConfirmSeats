@@ -169,14 +169,14 @@ function RatingStar({ filled, size = 44, outline = false }) {
     >
       <defs>
         <linearGradient id="csGold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFD84D" />
-          <stop offset="1" stopColor="#F5A300" />
+          <stop offset="0" stopColor="#FACC15" />
+          <stop offset="1" stopColor="#EAB308" />
         </linearGradient>
       </defs>
       <path
         d="M12 2.5l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.5l-5.88 3.09 1.12-6.55L2.48 9.42l6.58-.96L12 2.5z"
         fill={filled ? "url(#csGold)" : emptyFill}
-        stroke={filled ? "#D99200" : emptyStroke}
+        stroke={filled ? "#CA8A04" : emptyStroke}
         strokeWidth="1"
         strokeLinejoin="round"
       />
@@ -5166,7 +5166,7 @@ const downloadTicketPdf = async () => {
   // fallback so this cannot hang.
   if (authInitializing && splashDone) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[radial-gradient(640px_340px_at_50%_32%,#123A6B,#050B1F_68%)] text-white px-6 text-center">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[radial-gradient(640px_340px_at_50%_32%,#12305F,#08142B_68%)] text-white px-6 text-center">
         <img src="/confirmseats-logo.svg" alt={L("ConfirmSeats logo")} className="w-20 h-20 rounded-[1.4rem] bg-white shadow-2xl" />
         <div className="text-2xl font-black tracking-tight">
           <span className="cs-brand-pill"><span className="cs-brand-confirm">Confirm</span><span className="text-[#008CFF]">Seats</span></span>
@@ -5190,10 +5190,10 @@ const downloadTicketPdf = async () => {
     (isAdminVerified && !adminCheckLoading);
   return (
     <Suspense fallback={null}>
-    <div className="min-h-screen flex flex-col bg-[linear-gradient(180deg,#050B1F_0%,#0A1F44_340px,#DCEBFF_720px,#EAF4FF_100%)] text-brand-navy pb-20 md:pb-0">
+    <div className="min-h-screen flex flex-col bg-[linear-gradient(180deg,#08142B_0%,#0B1F3F_340px,#EBF0F7_720px,#EAF4FF_100%)] text-brand-navy pb-20 md:pb-0">
       {!splashDone && (
         <div
-          className="cs-splash fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[radial-gradient(640px_340px_at_50%_32%,#123A6B,#050B1F_68%)]"
+          className="cs-splash fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[radial-gradient(640px_340px_at_50%_32%,#12305F,#08142B_68%)]"
           onClick={() => {
             sessionStorage.setItem("cs-splash-seen", "1");
             setSplashDone(true);
@@ -5201,7 +5201,7 @@ const downloadTicketPdf = async () => {
         >
           <div className="relative">
             <span className="cs-splash-ring absolute inset-0 rounded-[34px] border-2 border-[#38BDF8]" />
-            <span className="cs-splash-ring absolute inset-0 rounded-[34px] border border-[#F59E0B]" style={{ animationDelay: "0.7s" }} />
+            <span className="cs-splash-ring absolute inset-0 rounded-[34px] border border-[#EAB308]" style={{ animationDelay: "0.7s" }} />
             <div className="cs-splash-logo relative w-32 h-32 rounded-[34px] overflow-hidden bg-white shadow-[0_28px_70px_rgba(0,140,255,0.5)]">
               <img src="/confirmseats-logo.svg" alt={L("ConfirmSeats logo")} className="w-full h-full object-cover" />
               <span className="cs-splash-shine absolute inset-y-0 w-1/3 bg-white/35" />
@@ -5216,7 +5216,7 @@ const downloadTicketPdf = async () => {
         </div>
       )}
       {/* MAIN APP HEADER */}
-      <header className="cs4d-header sticky top-0 z-40 bg-[#0A2E4F] border-b border-white/10 shadow-lg shadow-slate-900/20">
+      <header className="cs4d-header sticky top-0 z-40 bg-[#0B1F3F] border-b border-white/10 shadow-lg shadow-slate-900/20">
         <div className="w-full mx-auto px-3 sm:px-4 xl:px-4 2xl:px-8 min-[1800px]:px-12 min-h-16 2xl:min-h-[72px] py-2 xl:py-0 flex flex-wrap items-center gap-x-2 2xl:gap-x-3 min-[1800px]:gap-x-4 gap-y-2">
           {/* Brand Logo & Tagline */}
           <motion.div
@@ -5466,7 +5466,7 @@ const downloadTicketPdf = async () => {
             (see styles.css `@media (max-width: 767px)`), which would hide
             the panel's links. */}
         {mobileMenuOpen && (
-          <div className="xl:hidden border-t border-white/10 bg-[#0A2E4F]">
+          <div className="xl:hidden border-t border-white/10 bg-[#0B1F3F]">
             <div className="px-4 py-2 flex flex-col text-sm font-semibold text-white">
               {isOperatorAccount ? (<>
               <button onClick={() => { setCurrentRole("OPERATOR"); setCurrentView("OPERATOR_DASH"); setMobileMenuOpen(false); }} className={`text-left py-3 border-b border-white/10 hover:text-[#008CFF] ${currentView === "OPERATOR_DASH" ? "text-[#008CFF]" : ""}`}>
@@ -6122,7 +6122,7 @@ const downloadTicketPdf = async () => {
                           onClick={handleGoogleSignIn}
                           className="w-full mt-4 rounded-xl border border-slate-300 bg-white hover:border-brand-teal disabled:opacity-60 text-slate-700 font-extrabold py-3.5 text-sm flex items-center justify-center gap-2.5"
                         >
-                          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+                          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FACC15" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#B91C1C" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
                           {L("Continue with Google")}
                         </button>
                         {authMode === "login" && (
@@ -6206,8 +6206,8 @@ const downloadTicketPdf = async () => {
                 alt={L("Purvanchal Expressway from above")}
                 className="cs4d-hero-img absolute inset-0 w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#062A4D]/85 via-[#062A4D]/45 to-transparent"></div>
-              <div className="absolute inset-0 bg-gradient-to-t from-[#062A4D]/55 via-transparent to-transparent"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0B1F3F]/85 via-[#0B1F3F]/45 to-transparent"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F3F]/55 via-transparent to-transparent"></div>
 
               <div className="cs4d-hero-copy relative z-10 p-6 sm:p-10 lg:p-14 max-w-3xl">
                 <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }} className="text-3xl sm:text-6xl font-extrabold tracking-tight leading-[1.05] text-white">
@@ -6231,7 +6231,7 @@ const downloadTicketPdf = async () => {
                   <span className="cs-route-track">
                     <span className="cs-route-arrow"><i className="fa-solid fa-arrow-right"></i></span>
                   </span>
-                  <span className="shrink-0 text-xs sm:text-sm font-extrabold tracking-wide text-[#FBBF24] [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]">{t("hero.routeTo")}</span>
+                  <span className="shrink-0 text-xs sm:text-sm font-extrabold tracking-wide text-[#FACC15] [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]">{t("hero.routeTo")}</span>
                 </motion.div>
 
                 {/* Hero CTAs */}
@@ -6250,7 +6250,7 @@ const downloadTicketPdf = async () => {
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.96 }}
                     transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                    className="cs4d-cta-glass bg-[#062A4D]/40 backdrop-blur-md border border-white/60 text-white font-extrabold px-7 py-3.5 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2 w-full sm:w-auto order-2"
+                    className="cs4d-cta-glass bg-[#0B1F3F]/40 backdrop-blur-md border border-white/60 text-white font-extrabold px-7 py-3.5 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2 w-full sm:w-auto order-2"
                   >
                     <i className="fa-solid fa-location-dot"></i> {t("hero.track")}
                   </motion.button>
@@ -6282,7 +6282,7 @@ const downloadTicketPdf = async () => {
                     type="button"
                     aria-pressed={searchVehicleTab === "BUS"}
                     onClick={() => setSearchVehicleTab((v) => (v === "BUS" ? "ALL" : "BUS"))}
-                    className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold transition-colors ${searchVehicleTab === "BUS" ? "bg-[#D6EFFF] text-[#0A2E4F]" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
+                    className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold transition-colors ${searchVehicleTab === "BUS" ? "bg-[#D6EFFF] text-[#0B1F3F]" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
                   >
                     <i className="fa-solid fa-bus"></i> {t("search.busTab")}
                   </button>
@@ -6290,7 +6290,7 @@ const downloadTicketPdf = async () => {
                     type="button"
                     aria-pressed={searchVehicleTab === "CAR"}
                     onClick={() => setSearchVehicleTab((v) => (v === "CAR" ? "ALL" : "CAR"))}
-                    className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold transition-colors ${searchVehicleTab === "CAR" ? "bg-[#D6EFFF] text-[#0A2E4F]" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
+                    className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold transition-colors ${searchVehicleTab === "CAR" ? "bg-[#D6EFFF] text-[#0B1F3F]" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
                   >
                     <i className="fa-solid fa-car"></i> {t("search.carTab")}
                   </button>
@@ -6948,7 +6948,7 @@ const downloadTicketPdf = async () => {
                               isOccupied
                                 ? "bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-300 line-through"
                                 : isSelected
-                                  ? "seat-glow bg-[#008CFF] text-white shadow-lg ring-2 ring-[#66B8FF]"
+                                  ? "seat-glow bg-[#008CFF] text-white shadow-lg ring-2 ring-[#5CB3FF]"
                                   : "bg-white hover:bg-[#EAF4FF] text-slate-700 border border-slate-300 hover:border-[#008CFF] hover:shadow-md shadow-sm"
                             }`}
                           >
@@ -8578,13 +8578,13 @@ const downloadTicketPdf = async () => {
                                 x.strokeStyle = "#E2E8F0"; x.lineWidth = 2; x.stroke();
                                 // Navy header
                                 x.save(); rr(24, 24, 952, 1372, 36); x.clip();
-                                x.fillStyle = "#0B1F3A"; x.fillRect(24, 24, 952, 76);
+                                x.fillStyle = "#0B1F3F"; x.fillRect(24, 24, 952, 76);
                                 x.fillStyle = "#fff"; x.textAlign = "center";
                                 x.fillText(clip("ConfirmSeats", 900, 36, 900), 500, 74);
                                 // Green / amber banner
-                                x.fillStyle = pending ? "#F59E0B" : "#059669"; x.fillRect(24, 100, 952, 238);
+                                x.fillStyle = pending ? "#EAB308" : "#047857"; x.fillRect(24, 100, 952, 238);
                                 x.fillStyle = "#fff"; x.beginPath(); x.arc(500, 168, 38, 0, Math.PI * 2); x.fill();
-                                x.strokeStyle = pending ? "#D97706" : "#059669"; x.lineWidth = 8; x.lineCap = "round"; x.lineJoin = "round";
+                                x.strokeStyle = pending ? "#CA8A04" : "#047857"; x.lineWidth = 8; x.lineCap = "round"; x.lineJoin = "round";
                                 x.beginPath(); x.moveTo(482, 168); x.lineTo(495, 182); x.lineTo(520, 152); x.stroke();
                                 x.fillStyle = "#fff";
                                 x.fillText(clip(pending ? "Payment sent — waiting for confirmation" : "Your Seat is Confirmed!", 900, 46, 900), 500, 262);
@@ -8594,9 +8594,9 @@ const downloadTicketPdf = async () => {
                                 // Operator left, QR right
                                 x.fillStyle = "#F0FDFA"; rr(64, 560, 480, 44, 8); x.fill();
                                 x.strokeStyle = "#99F6E4"; x.lineWidth = 2; x.stroke();
-                                x.fillStyle = "#0D9488"; x.textAlign = "center";
+                                x.fillStyle = "#047857"; x.textAlign = "center";
                                 x.fillText(clip("AUTHORIZED EXPRESSWAY MANIFEST ENTRY", 460, 21, 800), 304, 589);
-                                x.textAlign = "left"; x.fillStyle = "#0B1F3A";
+                                x.textAlign = "left"; x.fillStyle = "#0B1F3F";
                                 x.fillText(clip(trip?.operatorName || "ConfirmSeats", 470, 42, 900), 64, 656);
                                 x.fillStyle = "#64748B";
                                 x.fillText(clip("Vehicle Reg: " + (vehicle?.registrationNumber || vehicle?.regNo || trip?.regNo || ""), 470, 26), 64, 700);
@@ -8614,7 +8614,7 @@ const downloadTicketPdf = async () => {
                                 field("From:", orig?.name || bkg.originId || "", 96, 896);
                                 field("To:", dest?.name || bkg.destinationId || "", 520, 896);
                                 field("Passenger Name:", bkg.passengerName || "", 96, 986, "#1E293B", 28);
-                                field("Confirmed Seat Numbers:", (bkg.seats || []).join(", "), 520, 986, "#0D9488", 34, 900);
+                                field("Confirmed Seat Numbers:", (bkg.seats || []).join(", "), 520, 986, "#047857", 34, 900);
                                 x.fillStyle = "#475569";
                                 x.fillText(clip("Boarding: " + (bkgBoardingPoint || "") + "  ·  Drop: " + (bkgDropPoint || ""), 810, 26, 600), 96, 1062);
                                 x.fillStyle = "#94A3B8"; x.fillText(clip("Date & Time:", 400, 24, 600), 96, 1100);
@@ -8627,13 +8627,13 @@ const downloadTicketPdf = async () => {
                                 const payAtBoarding = Number(bkg.balanceDue ?? operatorFare) || 0;
                                 x.fillStyle = "#FFFBEB"; rr(64, 1168, 872, 204, 20); x.fill();
                                 x.strokeStyle = "#FDE68A"; x.stroke();
-                                const fareRow = (label, value, y, color = "#92400E", weight = 600, size = 27) => { x.fillStyle = "#92400E"; x.fillText(clip(label, 640, size, weight), 96, y); x.fillStyle = color; x.textAlign = "right"; x.fillText(clip(value, 170, size, 800), 904, y); x.textAlign = "left"; };
+                                const fareRow = (label, value, y, color = "#854D0E", weight = 600, size = 27) => { x.fillStyle = "#854D0E"; x.fillText(clip(label, 640, size, weight), 96, y); x.fillStyle = color; x.textAlign = "right"; x.fillText(clip(value, 170, size, 800), 904, y); x.textAlign = "left"; };
                                 fareRow("Operator Fare:", "₹" + operatorFare, 1214);
-                                fareRow((bkg.paymentMode === "UPI_MANUAL" ? "ConfirmSeats fee paid via UPI (awaiting confirmation):" : "ConfirmSeats Fee Paid Online:") + " (₹20 × " + ((bkg.seats || []).length || 1) + ")", "₹" + fee, 1254, "#059669");
+                                fareRow((bkg.paymentMode === "UPI_MANUAL" ? "ConfirmSeats fee paid via UPI (awaiting confirmation):" : "ConfirmSeats Fee Paid Online:") + " (₹20 × " + ((bkg.seats || []).length || 1) + ")", "₹" + fee, 1254, "#047857");
                                 fareRow("Total:", "₹" + totalPayable, 1294);
                                 x.strokeStyle = "#FDE68A"; x.beginPath(); x.moveTo(96, 1310); x.lineTo(904, 1310); x.stroke();
-                                fareRow("Operator Full Fare Due on Boarding:", "₹" + payAtBoarding, 1342, "#92400E", 900, 29);
-                                if (bkg.utr) { x.fillStyle = "#92400E"; x.fillText(clip("UTR: " + bkg.utr, 810, 24), 96, 1374); }
+                                fareRow("Operator Full Fare Due on Boarding:", "₹" + payAtBoarding, 1342, "#854D0E", 900, 29);
+                                if (bkg.utr) { x.fillStyle = "#854D0E"; x.fillText(clip("UTR: " + bkg.utr, 810, 24), 96, 1374); }
                                 x.restore();
 const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = bkg.id + "-ticket.png"; a.click();
                               }}>{L("Download ticket")}</button>
@@ -8692,7 +8692,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                                       showToast(L("Could not send the backup request."), "error");
                                     }
                                   }}
-                                  className="rounded-xl bg-[#008CFF] hover:bg-[#0070D1] text-white font-bold px-3 py-2"
+                                  className="rounded-xl bg-[#008CFF] hover:bg-[#0072E6] text-white font-bold px-3 py-2"
                                 >
                                   {L("Request backup car")}
                                 </button>
@@ -9118,7 +9118,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); setCurrentRole("OPERATOR"); setCurrentView("VEHICLES"); }}
-                    className="text-sm font-bold bg-[#008CFF] hover:bg-[#0070D1] text-white px-4 py-2.5 rounded-full shadow-sm"
+                    className="text-sm font-bold bg-[#008CFF] hover:bg-[#0072E6] text-white px-4 py-2.5 rounded-full shadow-sm"
                   >
                     <i className="fa-solid fa-van-shuttle mr-1.5"></i>
                     {L("Add Vehicle")} ▾
@@ -9405,7 +9405,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); setAddTripOpen((v) => !v); }}
-                        className="text-sm font-bold bg-[#008CFF] hover:bg-[#0070D1] text-white px-4 py-2.5 rounded-full shadow-sm"
+                        className="text-sm font-bold bg-[#008CFF] hover:bg-[#0072E6] text-white px-4 py-2.5 rounded-full shadow-sm"
                         aria-expanded={addTripOpen}
                       >
                         <i className="fa-solid fa-plus mr-1.5"></i>
@@ -9684,7 +9684,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                           <i className="fa-solid fa-route text-brand-teal mr-2"></i>
                           {L("My Trips")}
                         </h3>
-                        <button type="button" onClick={(e) => { e.stopPropagation(); setMyTripsOpen((v) => !v); }} className="sm:hidden text-sm font-bold bg-[#008CFF] hover:bg-[#0070D1] text-white px-4 py-2.5 rounded-full shadow-sm" aria-expanded={myTripsOpen}>
+                        <button type="button" onClick={(e) => { e.stopPropagation(); setMyTripsOpen((v) => !v); }} className="sm:hidden text-sm font-bold bg-[#008CFF] hover:bg-[#0072E6] text-white px-4 py-2.5 rounded-full shadow-sm" aria-expanded={myTripsOpen}>
                           {L("My Trips")} {myTripsOpen ? "▴" : "▾"}
                         </button>
                       </div>
@@ -9733,7 +9733,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                                 <h4 className="text-sm font-bold text-slate-700">
                                   {title} ({items.length})
                                 </h4>
-                                <button type="button" onClick={(e) => { e.stopPropagation(); setPastTripsOpen((v) => !v); }} className="hidden sm:inline-block text-sm font-bold bg-[#008CFF] hover:bg-[#0070D1] text-white px-4 py-2.5 rounded-full shadow-sm" aria-expanded={pastTripsOpen}>
+                                <button type="button" onClick={(e) => { e.stopPropagation(); setPastTripsOpen((v) => !v); }} className="hidden sm:inline-block text-sm font-bold bg-[#008CFF] hover:bg-[#0072E6] text-white px-4 py-2.5 rounded-full shadow-sm" aria-expanded={pastTripsOpen}>
                                   {L("Past Trips")} {pastTripsOpen ? "▴" : "▾"}
                                 </button>
                               </div>
@@ -10161,7 +10161,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     <button
                       type="button"
                       onClick={() => setManifestOpen((v) => !v)}
-                      className="text-sm font-bold bg-[#008CFF] hover:bg-[#0070D1] text-white px-4 py-2.5 rounded-full shadow-sm"
+                      className="text-sm font-bold bg-[#008CFF] hover:bg-[#0072E6] text-white px-4 py-2.5 rounded-full shadow-sm"
                       aria-expanded={manifestOpen}
                     >
                       {L("Manifest")} {manifestOpen ? "▴" : "▾"}
@@ -10625,7 +10625,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                         <h3 className="text-lg font-bold text-brand-navy">{L("Collection")}</h3>
                         <p className="text-xs text-slate-500">{L("Collected, pending, cash / UPI / online — trip-wise collection with download.")}</p>
                       </div>
-                      <button type="button" aria-expanded={collectionOpen} className="self-start sm:self-center bg-[#008CFF] hover:bg-[#0070D1] text-white text-sm font-bold px-4 py-2.5 rounded-full shadow-sm">
+                      <button type="button" aria-expanded={collectionOpen} className="self-start sm:self-center bg-[#008CFF] hover:bg-[#0072E6] text-white text-sm font-bold px-4 py-2.5 rounded-full shadow-sm">
                         {L("Collection")}
                       </button>
                     </div>
@@ -10848,7 +10848,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                   <button
                     type="button"
                     
-                    className="text-sm font-bold bg-[#008CFF] hover:bg-[#0070D1] text-white px-4 py-2.5 rounded-full shadow-sm"
+                    className="text-sm font-bold bg-[#008CFF] hover:bg-[#0072E6] text-white px-4 py-2.5 rounded-full shadow-sm"
                     aria-expanded={vehiclesOpen}
                   >
                     <i className="fa-solid fa-van-shuttle mr-1.5"></i>
@@ -11470,7 +11470,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
               <button
                 type="button"
                 disabled={driverSubmitting}
-                className="bg-[#008CFF] hover:bg-[#0070D1] disabled:opacity-60 text-white text-sm font-bold px-5 py-2.5 rounded-full shadow-sm"
+                className="bg-[#008CFF] hover:bg-[#0072E6] disabled:opacity-60 text-white text-sm font-bold px-5 py-2.5 rounded-full shadow-sm"
                 onClick={async () => {
                   if (driverSubmitting) return;
                   if (!driverForm.name.trim() || !driverForm.phone.trim()) { showToast(L("Driver name and phone are required."), "error"); return; }
