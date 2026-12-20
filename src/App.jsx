@@ -5054,7 +5054,7 @@ const downloadTicketPdf = async () => {
       </div>
 
       {/* MAIN APP HEADER */}
-      <header className="sticky top-0 z-40 bg-[#0A2E4F] border-b border-white/10 shadow-lg shadow-slate-900/20">
+      <header className="sticky top-0 z-40 bg-[#008CFF] border-b border-white/10 shadow-lg shadow-blue-900/20">
         <div className="w-full mx-auto px-3 sm:px-4 xl:px-4 2xl:px-8 min-[1800px]:px-12 min-h-16 2xl:min-h-[72px] py-2 xl:py-0 flex flex-wrap items-center gap-x-2 2xl:gap-x-3 min-[1800px]:gap-x-4 gap-y-2">
           {/* Brand Logo & Tagline */}
           <motion.div
@@ -5067,7 +5067,7 @@ const downloadTicketPdf = async () => {
               <div className="font-extrabold text-base sm:text-lg 2xl:text-xl min-[1800px]:text-[22px] tracking-tight text-white flex items-center whitespace-nowrap">
                 Confirm<span className="text-[#FFD400]">Seats</span><span className="text-white">.in</span>
               </div>
-              <div className="text-xs text-white/60 font-medium -mt-0.5 tracking-wide hidden min-[1600px]:block whitespace-nowrap">
+              <div className="text-xs text-white/85 font-medium -mt-0.5 tracking-wide hidden min-[1600px]:block whitespace-nowrap">
                 {isOperatorAccount
                   ? currentUser?.businessName || L("Operator Portal")
                   : L("Your Journey. Your Seat. Confirmed.")}
@@ -5136,7 +5136,7 @@ const downloadTicketPdf = async () => {
             )}
             <button
               onClick={() => setCurrentView("SOS")}
-              className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full font-bold transition-colors ${currentView === "SOS" ? "text-rose-300" : "text-rose-300 hover:text-rose-200"}`}
+              className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full font-bold transition-colors ${currentView === "SOS" ? "text-[#FFD400]" : "text-white hover:text-[#FFD400]"}`}
             >
               <i className="fa-solid fa-triangle-exclamation w-4 shrink-0 text-center"></i> {t("nav.sos")}
             </button>
@@ -5258,7 +5258,7 @@ const downloadTicketPdf = async () => {
                   }}
                   className="text-xs font-bold text-white border border-white/50 rounded-lg px-2.5 py-2 hover:bg-white/10 whitespace-nowrap"
                 >
-                  <span className="w-6 h-6 rounded-full bg-[#008CFF] text-white text-[11px] font-extrabold inline-flex items-center justify-center mr-1.5 align-middle">{(currentUser.fullName || "U").charAt(0).toUpperCase()}</span><span className="max-w-14 2xl:max-w-20 min-[1800px]:max-w-28 truncate inline-block align-middle">{currentUser.fullName || "Profile"}</span>
+                  <span className="w-6 h-6 rounded-full bg-[#0A2E4F] text-white text-[11px] font-extrabold inline-flex items-center justify-center mr-1.5 align-middle">{(currentUser.fullName || "U").charAt(0).toUpperCase()}</span><span className="max-w-14 2xl:max-w-20 min-[1800px]:max-w-28 truncate inline-block align-middle">{currentUser.fullName || "Profile"}</span>
                 </button>
                 <button
                   onClick={handleLogout}
@@ -5304,7 +5304,7 @@ const downloadTicketPdf = async () => {
             (see styles.css `@media (max-width: 767px)`), which would hide
             the panel's links. */}
         {mobileMenuOpen && (
-          <div className="xl:hidden border-t border-white/10 bg-[#0A2E4F]">
+          <div className="cs-header-mobile-panel xl:hidden border-t border-white/10 bg-[#008CFF]">
             <div className="px-4 py-2 flex flex-col text-sm font-semibold text-white">
               {isOperatorAccount ? (<>
               <button onClick={() => { setCurrentRole("OPERATOR"); setCurrentView("OPERATOR_DASH"); setMobileMenuOpen(false); }} className={`text-left py-3 border-b border-white/10 hover:text-[#FFD400] ${currentView === "OPERATOR_DASH" ? "text-[#FFD400]" : ""}`}>
@@ -5316,7 +5316,7 @@ const downloadTicketPdf = async () => {
               <button onClick={() => { setCurrentRole("OPERATOR"); setCurrentView("VEHICLES"); setMobileMenuOpen(false); }} className={`text-left py-3 border-b border-white/10 hover:text-[#FFD400] ${currentView === "VEHICLES" ? "text-[#FFD400]" : ""}`}>
                 <i className="fa-solid fa-van-shuttle mr-1.5"></i> {L("Add Vehicle")}
               </button>
-              <button onClick={() => { setCurrentView("SOS"); setMobileMenuOpen(false); }} className={`text-left py-3 border-b border-white/10 font-bold ${currentView === "SOS" ? "text-rose-300" : "text-rose-300"}`}>
+              <button onClick={() => { setCurrentView("SOS"); setMobileMenuOpen(false); }} className={`text-left py-3 border-b border-white/10 font-bold ${currentView === "SOS" ? "text-[#FFD400]" : "text-white"}`}>
                 <i className="fa-solid fa-triangle-exclamation mr-1.5"></i> {t("nav.sos")}
               </button>
               <button onClick={() => { setCurrentView("SUPPORT"); setMobileMenuOpen(false); }} className={`text-left py-3 hover:text-[#FFD400] ${currentView === "SUPPORT" ? "text-[#FFD400]" : ""}`}>
@@ -5353,7 +5353,7 @@ const downloadTicketPdf = async () => {
                   setCurrentView("SOS");
                   setMobileMenuOpen(false);
                 }}
-                className={`text-left py-3 border-b border-white/10 font-bold transition-colors ${currentView === "SOS" ? "text-rose-300" : "text-rose-300 hover:text-rose-200"}`}
+                className={`text-left py-3 border-b border-white/10 font-bold transition-colors ${currentView === "SOS" ? "text-[#FFD400]" : "text-white hover:text-[#FFD400]"}`}
               >
                 <i className="fa-solid fa-triangle-exclamation mr-1.5"></i>{" "}
                 {t("nav.sos")}
