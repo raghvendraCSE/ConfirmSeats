@@ -296,17 +296,46 @@ service cloud.firestore {
     // needed before a payment gateway goes live, for payment
     // verification — not for seat claims any more.)
     function seatClaimUnitOk(bk, claims, bookingId, seat, offset) {
-      return offset >= bk.destSeq - bk.originSeq
-        || claims.get(
-             string(seat) + '_' + string(bk.originSeq + offset), ''
-           ) == bookingId;
+      return claims.get(
+        string(seat) + '_' + string(bk.originSeq + offset), ''
+      ) == bookingId;
     }
+    // Dispatch on the exact span / seat count so a typical 1-seat,
+    // 1-segment booking evaluates one key check, not 12 x 7 — the
+    // rules expression budget is shared across the whole transaction.
     function seatClaimRowOk(bk, claims, bookingId, i) {
-      // Ternary guard: never index past the end of the seats list.
-      let seat = i < bk.seats.size() ? bk.seats[i] : 0;
-      return i >= bk.seats.size()
-        || (seat is int && seat >= 1
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 0)
+      let seat = bk.seats[i];
+      let span = bk.destSeq - bk.originSeq;
+      return seat is int && seat >= 1
+        && (span == 1
+          ? seatClaimUnitOk(bk, claims, bookingId, seat, 0)
+          : span == 2
+          ? seatClaimUnitOk(bk, claims, bookingId, seat, 0)
+            && seatClaimUnitOk(bk, claims, bookingId, seat, 1)
+          : span == 3
+          ? seatClaimUnitOk(bk, claims, bookingId, seat, 0)
+            && seatClaimUnitOk(bk, claims, bookingId, seat, 1)
+            && seatClaimUnitOk(bk, claims, bookingId, seat, 2)
+          : span == 4
+          ? seatClaimUnitOk(bk, claims, bookingId, seat, 0)
+            && seatClaimUnitOk(bk, claims, bookingId, seat, 1)
+            && seatClaimUnitOk(bk, claims, bookingId, seat, 2)
+            && seatClaimUnitOk(bk, claims, bookingId, seat, 3)
+          : span == 5
+          ? seatClaimUnitOk(bk, claims, bookingId, seat, 0)
+            && seatClaimUnitOk(bk, claims, bookingId, seat, 1)
+            && seatClaimUnitOk(bk, claims, bookingId, seat, 2)
+            && seatClaimUnitOk(bk, claims, bookingId, seat, 3)
+            && seatClaimUnitOk(bk, claims, bookingId, seat, 4)
+          : span == 6
+          ? seatClaimUnitOk(bk, claims, bookingId, seat, 0)
+            && seatClaimUnitOk(bk, claims, bookingId, seat, 1)
+            && seatClaimUnitOk(bk, claims, bookingId, seat, 2)
+            && seatClaimUnitOk(bk, claims, bookingId, seat, 3)
+            && seatClaimUnitOk(bk, claims, bookingId, seat, 4)
+            && seatClaimUnitOk(bk, claims, bookingId, seat, 5)
+          : span == 7
+          && seatClaimUnitOk(bk, claims, bookingId, seat, 0)
             && seatClaimUnitOk(bk, claims, bookingId, seat, 1)
             && seatClaimUnitOk(bk, claims, bookingId, seat, 2)
             && seatClaimUnitOk(bk, claims, bookingId, seat, 3)
@@ -315,18 +344,34 @@ service cloud.firestore {
             && seatClaimUnitOk(bk, claims, bookingId, seat, 6));
     }
     function seatClaimKeysOk(bk, claims, bookingId) {
-      return seatClaimRowOk(bk, claims, bookingId, 0)
-        && seatClaimRowOk(bk, claims, bookingId, 1)
-        && seatClaimRowOk(bk, claims, bookingId, 2)
-        && seatClaimRowOk(bk, claims, bookingId, 3)
-        && seatClaimRowOk(bk, claims, bookingId, 4)
-        && seatClaimRowOk(bk, claims, bookingId, 5)
-        && seatClaimRowOk(bk, claims, bookingId, 6)
-        && seatClaimRowOk(bk, claims, bookingId, 7)
-        && seatClaimRowOk(bk, claims, bookingId, 8)
-        && seatClaimRowOk(bk, claims, bookingId, 9)
-        && seatClaimRowOk(bk, claims, bookingId, 10)
-        && seatClaimRowOk(bk, claims, bookingId, 11);
+      let n = bk.seats.size();
+      return n == 1
+        ? seatClaimRowOk(bk, claims, bookingId, 0)
+        : n == 2
+        ? seatClaimRowOk(bk, claims, bookingId, 0)
+          && seatClaimRowOk(bk, claims, bookingId, 1)
+        : n == 3
+        ? seatClaimRowOk(bk, claims, bookingId, 0)
+          && seatClaimRowOk(bk, claims, bookingId, 1)
+          && seatClaimRowOk(bk, claims, bookingId, 2)
+        : n == 4
+        ? seatClaimRowOk(bk, claims, bookingId, 0)
+          && seatClaimRowOk(bk, claims, bookingId, 1)
+          && seatClaimRowOk(bk, claims, bookingId, 2)
+          && seatClaimRowOk(bk, claims, bookingId, 3)
+        : n >= 5 && n <= 12
+        && seatClaimRowOk(bk, claims, bookingId, 0)
+          && seatClaimRowOk(bk, claims, bookingId, 1)
+          && seatClaimRowOk(bk, claims, bookingId, 2)
+          && seatClaimRowOk(bk, claims, bookingId, 3)
+          && seatClaimRowOk(bk, claims, bookingId, 4)
+          && (n < 6 || seatClaimRowOk(bk, claims, bookingId, 5))
+          && (n < 7 || seatClaimRowOk(bk, claims, bookingId, 6))
+          && (n < 8 || seatClaimRowOk(bk, claims, bookingId, 7))
+          && (n < 9 || seatClaimRowOk(bk, claims, bookingId, 8))
+          && (n < 10 || seatClaimRowOk(bk, claims, bookingId, 9))
+          && (n < 11 || seatClaimRowOk(bk, claims, bookingId, 10))
+          && (n < 12 || seatClaimRowOk(bk, claims, bookingId, 11));
     }
     function validSeatMapWrite(tripId) {
       let after = request.resource.data;
