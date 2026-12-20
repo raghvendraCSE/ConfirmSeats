@@ -1179,6 +1179,7 @@ export const HI_TEXT = {
   "Ghazipur Terminal": "गाज़ीपुर टर्मिनल",
   "Ghazipur Terminal (Haidaria Final Exit)": "गाज़ीपुर टर्मिनल (हैदरिया अंतिम निकास)",
   "Google sign-in is not enabled yet. Please use email or phone OTP login.": "गूगल साइन-इन अभी चालू नहीं है। कृपया ईमेल या फ़ोन ओटीपी लॉगिन उपयोग करें।",
+  "Google sign-in could not be completed in this browser. Please try again, or continue with email or phone OTP.": "इस ब्राउज़र में गूगल साइन-इन पूरा नहीं हो सका। कृपया फिर प्रयास करें, या ईमेल या फ़ोन ओटीपी से आगे बढ़ें।",
   "Google sign-in was cancelled. Please try again.": "गूगल साइन-इन रद्द कर दिया गया। कृपया फिर प्रयास करें।",
   "Governing law": "लागू कानून",
   "Haidaria Purvanchal Terminus": "हैदरिया पूर्वांचल टर्मिनस",
