@@ -12394,7 +12394,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
 
               {/* Vehicle Verification Queue */}
               <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4 overflow-hidden">
-                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 cursor-pointer" onClick={() => setManifestOpen((v) => !v)}>
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 cursor-pointer" onClick={() => setAdminSectionOpen((p) => ({ ...p, vehicles: !p.vehicles }))}>
                   <div>
                     <h3 className="text-lg font-bold text-brand-navy">
                       {L("Vehicle Fleet Document Verification Queue")} <span className="text-slate-400 text-sm">{adminSectionOpen.vehicles ? "▲" : "▼"}</span>
