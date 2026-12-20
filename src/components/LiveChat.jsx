@@ -377,7 +377,9 @@ export function SupportLiveChat({ currentUser, language, L, showToast }) {
       lastSentRef.current = Date.now();
     } catch (error) {
       console.error("Chat photo failed:", error);
-      const msg = L("Photo could not be sent. Check your connection and try again.");
+      const msg = error?.message === "chat-rate-limit"
+        ? L("You are sending messages too quickly. Please wait a minute and try again.")
+        : L("Photo could not be sent. Check your connection and try again.");
       setSendError(msg);
       showToast(msg, "error");
     } finally {
@@ -469,7 +471,9 @@ export function SupportLiveChat({ currentUser, language, L, showToast }) {
     } catch (error) {
       console.error("Live chat send failed:", error);
       const msg =
-        error?.code === "permission-denied" && !currentUser && !started
+        error?.message === "chat-rate-limit"
+          ? L("You are sending messages too quickly. Please wait a minute and try again.")
+          : error?.code === "permission-denied" && !currentUser && !started
           ? L("Please wait a minute before sending another request from this phone number.")
           : L("Message could not be sent. Check your connection and try again.");
       setSendError(msg);

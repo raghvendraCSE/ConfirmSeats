@@ -798,6 +798,8 @@ export const HI_TEXT = {
   "Booking cancelled and seats released.": "बुकिंग रद्द हो गई और सीटें खाली हो गईं।",
   "Could not submit. Please try again.": "भेजा नहीं जा सका। फिर कोशिश करें।",
   "Please wait a few seconds and try again.": "कुछ सेकंड रुककर फिर कोशिश करें।",
+  "You are sending messages too quickly. Please wait a minute and try again.": "आप बहुत तेज़ी से संदेश भेज रहे हैं। कृपया एक मिनट रुककर फिर कोशिश करें।",
+  "The action was saved, but the audit log could not be written. Please note this down.": "कार्रवाई सेव हो गई, लेकिन ऑडिट लॉग नहीं लिखा जा सका। कृपया इसे नोट कर लें।",
   "Too many requests from this device. Please wait and try again later, or log in.": "इस डिवाइस से बहुत ज़्यादा अनुरोध हो गए हैं। कुछ देर बाद कोशिश करें, या लॉगिन करें।",
   "Please wait a minute before sending another request from this phone number.": "इस फोन नंबर से दूसरा अनुरोध भेजने से पहले एक मिनट रुकें।",
   "Could not submit. Please check your connection and try again.": "भेजा नहीं जा सका। अपना कनेक्शन जाँचकर फिर कोशिश करें।",

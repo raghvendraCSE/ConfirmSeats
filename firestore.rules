@@ -1297,7 +1297,8 @@ service cloud.firestore {
           'FREE_PUBLISHING_ON', 'FREE_PUBLISHING_OFF', 'TRIAL_RESET',
           'TRIP_HIDDEN', 'TRIP_RESTORED', 'TRIP_CANCELLED_BY_ADMIN',
           'BOOKING_CANCELLED_BY_ADMIN',
-          'PASSENGER_BLOCKED', 'PASSENGER_UNBLOCKED'
+          'PASSENGER_BLOCKED', 'PASSENGER_UNBLOCKED',
+          'DRIVER_PHONE_MIGRATION'
         ]
         && request.resource.data.targetType is string
         && request.resource.data.targetType.size() < 50
@@ -1347,7 +1348,8 @@ service cloud.firestore {
           'status', 'lastMessage', 'lastMessageAt', 'lastSender',
           'unreadForAdmin', 'unreadForUser', 'typingUserAt',
           'typingAdminAt', 'createdAt', 'updatedAt',
-          'rating', 'ratingComment', 'ratingAt'
+          'rating', 'ratingComment', 'ratingAt',
+          'rateWindowStart', 'rateCount'
         ]);
       }
       function validChatSummary() {
@@ -1388,7 +1390,45 @@ service cloud.firestore {
                 && request.resource.data.rating <= 5))
           && (!('ratingComment' in request.resource.data)
               || (request.resource.data.ratingComment is string
-                && request.resource.data.ratingComment.size() <= 300));
+                && request.resource.data.ratingComment.size() <= 300))
+          // User-message rate limit window (security batch 4): at most
+          // 10 user messages per 60s window per thread, enforced by
+          // userRateOk() on update below. Optional on the doc so
+          // pre-existing threads keep working; the first message after
+          // this rules version stamps the window.
+          && (!('rateCount' in request.resource.data)
+              || (request.resource.data.rateCount is int
+                && request.resource.data.rateCount >= 1
+                && request.resource.data.rateCount <= 10))
+          && (!('rateWindowStart' in request.resource.data)
+              || request.resource.data.rateWindowStart is timestamp);
+      }
+      function rateUnchanged() {
+        return request.resource.data.get('rateCount', 0)
+            == resource.data.get('rateCount', 0)
+          && request.resource.data.get('rateWindowStart', timestamp.date(1970, 1, 1))
+            == resource.data.get('rateWindowStart', timestamp.date(1970, 1, 1));
+      }
+      // A user message moves lastMessageAt; that write must either open
+      // a fresh 60s window (count 1) or increment the count inside the
+      // current window, capped at 10. Non-message updates (typing,
+      // read receipts, rating) must leave the window untouched, so the
+      // window cannot be reset early to dodge the cap. Admin replies
+      // are not rate-limited (rateUnchanged on the admin branch).
+      function userRateOk() {
+        return request.resource.data.lastMessageAt == resource.data.lastMessageAt
+          ? rateUnchanged()
+          : request.resource.data.lastSender == 'USER'
+            && ((!('rateWindowStart' in resource.data)
+                  || resource.data.rateWindowStart
+                    < request.time - duration.value(60, 's'))
+              ? (request.resource.data.rateWindowStart == request.time
+                  && request.resource.data.rateCount == 1)
+              : (request.resource.data.rateWindowStart
+                    == resource.data.rateWindowStart
+                  && request.resource.data.rateCount
+                    == resource.data.get('rateCount', 0) + 1
+                  && request.resource.data.rateCount <= 10));
       }
       allow get: if isAdmin()
         || (signedIn() && resource.data.userId == request.auth.uid)
@@ -1403,6 +1443,10 @@ service cloud.firestore {
         && request.resource.data.lastMessageAt == request.time
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
+        && (!('rateCount' in request.resource.data)
+            || request.resource.data.rateCount == 1)
+        && (!('rateWindowStart' in request.resource.data)
+            || request.resource.data.rateWindowStart == request.time)
         && ((signedIn() && request.auth.uid == request.resource.data.userId
               && chatId == 'user_' + request.auth.uid)
             || (request.resource.data.userId == 'guest'
@@ -1421,28 +1465,32 @@ service cloud.firestore {
         && request.resource.data.userPhone == resource.data.userPhone
         && request.resource.data.userEmail == resource.data.userEmail
         && request.resource.data.userRole == resource.data.userRole
-        && (isAdmin()
+        && ((isAdmin() && rateUnchanged())
           || (resource.data.userId == 'guest'
               && (request.resource.data.lastSender == resource.data.lastSender
                 || request.resource.data.lastSender != 'ADMIN')
               && (request.resource.data.status == resource.data.status
                 || request.resource.data.status == 'OPEN')
+              && userRateOk()
               && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
                 'status', 'category', 'priority', 'lastMessage',
                 'lastMessageAt', 'lastSender', 'unreadForAdmin',
                 'unreadForUser', 'typingUserAt', 'updatedAt',
-                'rating', 'ratingComment', 'ratingAt'
+                'rating', 'ratingComment', 'ratingAt',
+                'rateWindowStart', 'rateCount'
               ]))
           || (signedIn() && resource.data.userId == request.auth.uid
               && (request.resource.data.lastSender == resource.data.lastSender
                 || request.resource.data.lastSender != 'ADMIN')
               && (request.resource.data.status == resource.data.status
                 || request.resource.data.status == 'OPEN')
+              && userRateOk()
               && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
                 'status', 'category', 'priority', 'lastMessage',
                 'lastMessageAt', 'lastSender', 'unreadForAdmin',
                 'unreadForUser', 'typingUserAt', 'updatedAt',
-                'rating', 'ratingComment', 'ratingAt'
+                'rating', 'ratingComment', 'ratingAt',
+                'rateWindowStart', 'rateCount'
               ])));
       allow delete: if false;
 
@@ -1467,6 +1515,8 @@ service cloud.firestore {
           && request.resource.data.createdAt == request.time
           // Thread summary must move in the same batch (unread/last).
           && getAfter(/databases/$(database)/documents/supportChats/$(chatId)).data.lastMessageAt == request.time
+          && (request.resource.data.senderRole == 'ADMIN'
+              || getAfter(/databases/$(database)/documents/supportChats/$(chatId)).data.get('rateCount', 1) <= 10)
           && ((request.resource.data.senderRole == 'ADMIN'
                 && isAdmin()
                 && request.resource.data.senderId == request.auth.uid)

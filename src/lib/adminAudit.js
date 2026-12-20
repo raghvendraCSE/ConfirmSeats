@@ -35,26 +35,33 @@ export const ADMIN_AUDIT_ACTIONS = [
   "BOOKING_CANCELLED_BY_ADMIN",
   "PASSENGER_BLOCKED",
   "PASSENGER_UNBLOCKED",
+  "DRIVER_PHONE_MIGRATION",
 ];
 
-// Fire-and-forget from the caller's point of view: the admin action itself
-// has already been saved, so a failed audit write must not roll it back or
-// show a false failure. It is logged to the console for diagnosis.
-export async function logAdminAction({ actorId, action, targetType, targetId, message }) {
-  if (!actorId || !action) return;
-  try {
-    await addDoc(collection(db, "adminAuditLog"), {
-      actorId,
-      actorRole: "ADMIN",
-      action,
-      targetType: String(targetType || ""),
-      targetId: String(targetId || ""),
-      message: String(message || "").slice(0, 500),
-      createdAt: serverTimestamp(),
-    });
-  } catch (error) {
-    console.error("Admin audit log write failed:", error);
+// Audit entry data, shared by logAdminAction and by callers that put
+// the entry in the SAME write batch as the admin action itself
+// (vehicle/driver/SOS decisions), so action and audit land together
+// or not at all.
+export function adminAuditEntryData({ actorId, action, targetType, targetId, message }) {
+  return {
+    actorId,
+    actorRole: "ADMIN",
+    action,
+    targetType: String(targetType || ""),
+    targetId: String(targetId || ""),
+    message: String(message || "").slice(0, 500),
+    createdAt: serverTimestamp(),
+  };
+}
+
+// Awaited by the caller (security batch 4): a failed audit write now
+// throws instead of vanishing into the console, so the admin sees an
+// honest error instead of a success toast with no trail behind it.
+export async function logAdminAction(entry) {
+  if (!entry?.actorId || !entry?.action) {
+    throw new Error("audit entry needs actorId and action");
   }
+  await addDoc(collection(db, "adminAuditLog"), adminAuditEntryData(entry));
 }
 
 export function subscribeAdminAuditLog(onData, onError) {

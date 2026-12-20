@@ -1023,6 +1023,10 @@ describe("admin batch 3 — permanent audit log (17 Dec 2026)", () => {
     await assertFails(setDoc(doc(adminDb, "adminAuditLog", "LOG-3"), entry({ actorId: "someone-else" })));
     await assertFails(setDoc(doc(adminDb, "adminAuditLog", "LOG-4"), entry({ action: "MADE_UP" })));
     await assertSucceeds(setDoc(doc(adminDb, "adminAuditLog", "LOG-5"), entry()));
+    // DRIVER_PHONE_MIGRATION is a real action (was missing from the
+    // allowlist, so that entry silently failed — security batch 4).
+    await assertSucceeds(setDoc(doc(adminDb, "adminAuditLog", "LOG-6"),
+      entry({ action: "DRIVER_PHONE_MIGRATION", targetType: "trip", targetId: "" })));
     await assertFails(updateDoc(doc(adminDb, "adminAuditLog", "LOG-5"), { message: "edited" }));
     await assertFails(deleteDoc(doc(adminDb, "adminAuditLog", "LOG-5")));
   });
@@ -1133,6 +1137,7 @@ describe("live chat (17 Dec 2026)", () => {
     category: "Booking problem", priority: "Normal",
     status: "OPEN", lastMessage: "hello", lastMessageAt: serverTimestamp(),
     lastSender: "USER", unreadForAdmin: 1, unreadForUser: 0,
+    rateWindowStart: serverTimestamp(), rateCount: 1,
     createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     ...overrides,
   });
@@ -1237,6 +1242,7 @@ it("unified support: category/priority required and validated on create", async 
       status: "OPEN", category: "Payment problem", priority: "High",
       lastMessage: "any update", lastMessageAt: serverTimestamp(),
       lastSender: "USER", unreadForAdmin: 1, unreadForUser: 0,
+      rateCount: 2,
       updatedAt: serverTimestamp(),
     });
     await assertSucceeds(follow.commit());
@@ -1280,6 +1286,7 @@ it("unified support: category/priority required and validated on create", async 
     photo.update(doc(pDb, "supportChats", "user_passenger1"), {
       status: "OPEN", lastMessage: "Photo", lastMessageAt: serverTimestamp(),
       lastSender: "USER", unreadForAdmin: 1, unreadForUser: 0,
+      rateCount: 2,
       updatedAt: serverTimestamp(),
     });
     await assertSucceeds(photo.commit());
@@ -1345,6 +1352,57 @@ it("unified support: category/priority required and validated on create", async 
     await assertSucceeds(updateDoc(doc(pDb, "supportChats", "user_passenger1"), {
       status: "OPEN", updatedAt: serverTimestamp(),
     }));
+  });
+
+  it("user message rate limit: 10 per 60s window, admin exempt (security batch 4)", async () => {
+    // Window already full: 10 user messages in the current window.
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "supportChats", "user_passenger1"),
+        thread({ rateCount: 10 }));
+    });
+    const pDb = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
+    const aDb = testEnv.authenticatedContext(ADMIN.sub, ADMIN).firestore();
+    const sendAs = (db, senderId, senderRole, summary) => {
+      const batch = writeBatch(db);
+      batch.set(doc(db, "supportChats", "user_passenger1", "messages", "mx" + Math.random()),
+        msg({ senderId, senderRole, text: "spam" }));
+      batch.update(doc(db, "supportChats", "user_passenger1"), summary);
+      return batch.commit();
+    };
+    const userSummary = (overrides = {}) => ({
+      status: "OPEN", lastMessage: "spam", lastMessageAt: serverTimestamp(),
+      lastSender: "USER", unreadForAdmin: 1, unreadForUser: 0,
+      updatedAt: serverTimestamp(), ...overrides,
+    });
+    // 11th message in the window refused, however it is stamped.
+    await assertFails(sendAs(pDb, "passenger1", "USER", userSummary({ rateCount: 11 })));
+    await assertFails(sendAs(pDb, "passenger1", "USER",
+      userSummary({ rateWindowStart: serverTimestamp(), rateCount: 1 })));
+    await assertFails(sendAs(pDb, "passenger1", "USER", userSummary()));
+    // Typing/read updates still work and cannot reset the window.
+    await assertSucceeds(updateDoc(doc(pDb, "supportChats", "user_passenger1"), {
+      typingUserAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    }));
+    await assertFails(updateDoc(doc(pDb, "supportChats", "user_passenger1"), {
+      rateCount: 1, updatedAt: serverTimestamp(),
+    }));
+    // Admin reply is not rate-limited and leaves the window untouched.
+    await assertSucceeds(sendAs(aDb, "admin1", "ADMIN", {
+      status: "IN_PROGRESS", lastMessage: "namaste",
+      lastMessageAt: serverTimestamp(), lastSender: "ADMIN",
+      unreadForUser: 1, unreadForAdmin: 0, updatedAt: serverTimestamp(),
+    }));
+    // Window expired: next user message opens a fresh window at 1.
+    const { Timestamp } = await import("firebase/firestore");
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "supportChats", "user_passenger1"),
+        thread({
+          rateCount: 10,
+          rateWindowStart: Timestamp.fromMillis(Date.now() - 120000),
+        }));
+    });
+    await assertSucceeds(sendAs(pDb, "passenger1", "USER",
+      userSummary({ rateWindowStart: serverTimestamp(), rateCount: 1 })));
   });
 });
 
