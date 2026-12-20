@@ -142,6 +142,51 @@ service cloud.firestore {
       ];
     }
 
+    // Authorized stops (20 Dec 2026): MUST stay identical to
+    // AUTHORIZED_STOPS in src/data/seedData.js and STOPS in
+    // src/functions/payments.js — a unit test compares all three and
+    // fails CI if they drift. Unknown/legacy ids return -1.
+    function stopInfo(id) {
+      return id == 'LKO' ? [0, 0]
+        : id == 'AYD' ? [1, 135]
+        : id == 'AZM' ? [2, 270]
+        : id == 'GKP' ? [3, 275]
+        : id == 'MAU' ? [4, 320]
+        : id == 'VNS' ? [5, 320]
+        : id == 'GZP' ? [6, 340]
+        : id == 'BUI' ? [7, 380]
+        : [-1, -1];
+    }
+    // The operator fare for a booking, recomputed from the TRIP doc —
+    // same formula as calculateFare() in bookingLogic.js: segment
+    // distance x farePerKm + baseFare, rounded to the nearest ₹10,
+    // times the seat count (whole-car is every seat at the normal
+    // per-seat fare; there is no whole-car price or coupon discount
+    // in the fare flow). Defaults mirror the client (`|| 1.2` / `|| 50`).
+    // math.floor(x + 0.5) is Math.round for the values involved.
+    function expectedTotalFare(b, trip, oKm, dKm) {
+      let dist = math.abs(dKm - oKm);
+      let fpkRaw = trip.get('farePerKm', 0);
+      let fpk = fpkRaw is number && fpkRaw != 0 ? fpkRaw : 1.2;
+      let baseRaw = trip.get('baseFare', 0);
+      let base = baseRaw is number && baseRaw != 0 ? baseRaw : 50;
+      let perSeat = math.floor((dist * fpk + base) / 10 + 0.5) * 10;
+      return perSeat * b.seats.size();
+    }
+    // The booking segment must lie inside the trip's own route, in the
+    // trip's direction (a Lucknow->Ghazipur booking cannot ride a
+    // Ghazipur->Lucknow trip). Legacy trips whose origin/destination
+    // ids predate the 8-stop list (SLN/TND/AMH...) skip this check —
+    // they are not offered in search, and blocking them here would
+    // only break old data; the fare check above still applies.
+    function bookingSegmentOnTrip(bFrom, bTo, trip) {
+      let tFrom = stopInfo(trip.get('originId', ''))[0];
+      let tTo = stopInfo(trip.get('destinationId', ''))[0];
+      return tFrom < 0 || tTo < 0 || tFrom == tTo
+        || (tFrom < tTo && bFrom >= tFrom && bTo <= tTo && bFrom < bTo)
+        || (tFrom > tTo && bFrom <= tFrom && bTo >= tTo && bFrom > bTo);
+    }
+
     // New booking: allowlisted fields only, payment proof, valid trip and
     // active operator, and seat claims written in the SAME transaction/batch
     // (seatMaps/{tripId} must, after the write, hold this booking's first and
@@ -157,10 +202,15 @@ service cloud.firestore {
       let b = request.resource.data;
       let trip = get(/databases/$(database)/documents/trips/$(b.tripId)).data;
       let seatMap = getAfter(/databases/$(database)/documents/seatMaps/$(b.tripId)).data;
+      let oInfo = stopInfo(b.originId);
+      let dInfo = stopInfo(b.destinationId);
+      let oSeq = oInfo[0];
+      let dSeq = dInfo[0];
+      let fields = bookingFields();
       let firstKey = string(b.seats[0]) + '_' + string(b.originSeq);
       let lastKey = string(b.seats[b.seats.size() - 1]) + '_' + string(b.destSeq - 1);
-      return b.keys().hasAll(bookingFields())
-        && b.keys().hasOnly(bookingFields().concat(['id', 'updatedAt', 'luggage', 'pickupLat', 'pickupLng', 'passengerGender', 'boardingPoint', 'dropPoint']))
+      return b.keys().hasAll(fields)
+        && b.keys().hasOnly(fields.concat(['id', 'updatedAt', 'luggage', 'pickupLat', 'pickupLng', 'passengerGender', 'boardingPoint', 'dropPoint']))
         && (!('boardingPoint' in b) || (b.boardingPoint is string && b.boardingPoint.size() <= 120))
         && (!('dropPoint' in b) || (b.dropPoint is string && b.dropPoint.size() <= 120))
         && (!('luggage' in b) || b.luggage is string)
@@ -188,8 +238,21 @@ service cloud.firestore {
         && b.groupSize == b.seats.size()
         && b.advancePaid == 20 * b.seats.size()
         && b.platformFee == b.advancePaid
+        // Fare integrity (20 Dec 2026): origin/destination must be
+        // authorized stops, originSeq/destSeq their min/max sequences
+        // (reverse bookings store min/max, like the client), and
+        // totalFare must equal the fare recomputed from the trip doc
+        // — a hand-crafted client can no longer write totalFare 0
+        // and leave the operator unpaid at boarding. operatorFare /
+        // balanceDue / totalPayable are pinned to it below.
+        && oSeq >= 0
+        && dSeq >= 0
+        && b.originId != b.destinationId
+        && b.originSeq == (oSeq < dSeq ? oSeq : dSeq)
+        && b.destSeq == (oSeq > dSeq ? oSeq : dSeq)
+        && bookingSegmentOnTrip(oSeq, dSeq, trip)
         && b.totalFare is number
-        && b.totalFare >= 0
+        && b.totalFare == expectedTotalFare(b, trip, oInfo[1], dInfo[1])
         && b.operatorFare == b.totalFare
         && b.balanceDue == b.totalFare
         && b.totalPayable == b.totalFare + b.platformFee
@@ -295,10 +358,8 @@ service cloud.firestore {
     // its seat-taken message. (A server booking function is still
     // needed before a payment gateway goes live, for payment
     // verification — not for seat claims any more.)
-    function seatClaimUnitOk(bk, claims, bookingId, seat, offset, present) {
-      return (claims.get(
-        string(seat) + '_' + string(bk.originSeq + offset), ''
-      ) == bookingId) == present;
+    function seatClaimUnitOk(claims, bookingId, prefix, unit, present) {
+      return (claims.get(prefix + string(unit), '') == bookingId) == present;
     }
     // Dispatch on the exact span / seat count so a typical 1-seat,
     // 1-segment booking evaluates one key check, not 12 x 7 — the
@@ -306,42 +367,16 @@ service cloud.firestore {
     function seatClaimRowOk(bk, claims, bookingId, i, present) {
       let seat = bk.seats[i];
       let span = bk.destSeq - bk.originSeq;
+      let prefix = string(seat) + '_';
+      let from = bk.originSeq;
       return seat is int && seat >= 1
-        && (span == 1
-          ? seatClaimUnitOk(bk, claims, bookingId, seat, 0, present)
-          : span == 2
-          ? seatClaimUnitOk(bk, claims, bookingId, seat, 0, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 1, present)
-          : span == 3
-          ? seatClaimUnitOk(bk, claims, bookingId, seat, 0, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 1, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 2, present)
-          : span == 4
-          ? seatClaimUnitOk(bk, claims, bookingId, seat, 0, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 1, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 2, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 3, present)
-          : span == 5
-          ? seatClaimUnitOk(bk, claims, bookingId, seat, 0, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 1, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 2, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 3, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 4, present)
-          : span == 6
-          ? seatClaimUnitOk(bk, claims, bookingId, seat, 0, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 1, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 2, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 3, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 4, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 5, present)
-          : span == 7
-          && seatClaimUnitOk(bk, claims, bookingId, seat, 0, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 1, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 2, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 3, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 4, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 5, present)
-            && seatClaimUnitOk(bk, claims, bookingId, seat, 6, present));
+        && seatClaimUnitOk(claims, bookingId, prefix, from, present)
+        && (span < 2 || seatClaimUnitOk(claims, bookingId, prefix, from + 1, present))
+        && (span < 3 || seatClaimUnitOk(claims, bookingId, prefix, from + 2, present))
+        && (span < 4 || seatClaimUnitOk(claims, bookingId, prefix, from + 3, present))
+        && (span < 5 || seatClaimUnitOk(claims, bookingId, prefix, from + 4, present))
+        && (span < 6 || seatClaimUnitOk(claims, bookingId, prefix, from + 5, present))
+        && (span < 7 || seatClaimUnitOk(claims, bookingId, prefix, from + 6, present));
     }
     function seatClaimKeysOk(bk, claims, bookingId, present) {
       let n = bk.seats.size();
@@ -397,7 +432,12 @@ service cloud.firestore {
             && bk.seats.size() <= 12
             && delta.affectedKeys() == delta.addedKeys()
             && delta.addedKeys().size() == expected
-            && seatClaimKeysOk(bk, claimsBefore(), after.lastBookingId, false)
+            // After-state check only: added-only + exact added count +
+            // every expected key present afterwards already proves no
+            // existing claim was overwritten (a changed key would not
+            // be in addedKeys). Checking the before-state too doubled
+            // the expression cost and whole-car bookings (4+ seats x
+            // 6 segments) blew the rules budget (20 Dec 2026).
             && seatClaimKeysOk(bk, after.claims, after.lastBookingId, true)
           ) || (
             exists(bookingPath)
@@ -414,7 +454,9 @@ service cloud.firestore {
             && bk.seats.size() <= 12
             && delta.affectedKeys() == delta.removedKeys()
             && delta.removedKeys().size() == expected
-            && seatClaimKeysOk(bk, claimsBefore(), after.lastBookingId, true)
+            // After-state check only, same budget reason as ADD above:
+            // removed-only + exact removed count + every expected key
+            // absent afterwards means exactly its own keys were freed.
             && seatClaimKeysOk(bk, after.claims, after.lastBookingId, false)
           ) || (
             // Admin release (batch 4): cancelling a booking/trip frees

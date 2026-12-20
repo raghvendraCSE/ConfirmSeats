@@ -405,3 +405,54 @@ test("calculateFare: unknown/legacy stop id falls back, never crashes", () => {
   assert.equal(calculateFare(trip, "XXX", "GZP"), calculateFare(trip, "LKO", "GZP"));
   assert.ok(calculateFare(trip, "LKO", "GZP") > calculateFare(trip, "LKO", "AYD"));
 });
+
+// --- Fare integrity + stops single source (20 Dec 2026) ---
+// AUTHORIZED_STOPS (seedData) is the canonical stop list. The server
+// copy in src/functions/payments.js and stopInfo in
+// firestore.rules cannot import it (functions deploy only
+// src/functions; rules are not code), so this test compares all three
+// and fails if any drifts — that is what keeps one source of truth.
+test("stops: seedData, payments.js and firestore.rules agree", () => {
+  const payments = readFileSync(
+    new URL("../src/functions/payments.js", import.meta.url), "utf8",
+  );
+  const rules = readFileSync(
+    new URL("../firestore.rules", import.meta.url), "utf8",
+  );
+  for (const stop of AUTHORIZED_STOPS) {
+    assert.ok(
+      payments.includes(`${stop.id}: { km: ${stop.km}, seq: ${stop.sequence} }`),
+      `payments.js STOPS missing/mismatched ${stop.id}`,
+    );
+    assert.ok(
+      rules.includes(`id == '${stop.id}' ? [${stop.sequence}, ${stop.km}]`),
+      `firestore.rules stopInfo missing/mismatched ${stop.id}`,
+    );
+  }
+  // No legacy stops left on the server.
+  for (const legacy of ["BBK", "AMH", "SLN", "AKB", "TND"]) {
+    assert.ok(!payments.includes(`${legacy}: {`), `payments.js still has ${legacy}`);
+  }
+  // Reverse route allowed and phone-OTP counts as verified server-side,
+  // matching verifiedUser() in firestore.rules.
+  assert.ok(payments.includes("d.seq === o.seq"), "reverse route must be allowed");
+  assert.ok(!payments.includes("d.seq <= o.seq"), "reverse route still rejected");
+  assert.ok(
+    payments.includes('sign_in_provider === "phone"'),
+    "phone-OTP must count as verified in payments.js",
+  );
+  // Rules recompute the fare from the trip doc.
+  assert.ok(rules.includes("expectedTotalFare(b, trip,"), "rules fare check missing");
+});
+
+test("calculateFare: segment, reverse and whole-car amounts", () => {
+  const trip = { farePerKm: 1.2, baseFare: 50 };
+  assert.equal(calculateFare(trip, "LKO", "GZP"), 460); // 340x1.2+50=458->460
+  assert.equal(calculateFare(trip, "GZP", "LKO"), 460); // wapsi, same fare
+  assert.equal(calculateFare(trip, "AYD", "GZP"), 300); // segment 205 km
+  assert.equal(calculateFare(trip, "LKO", "GKP"), 380); // Gorakhpur exists
+  assert.equal(calculateFare(trip, "LKO", "BUI"), 510); // Ballia exists
+  assert.equal(calculateFare(trip, "AZM", "VNS"), 110); // Varanasi segment
+  // Whole car = per-seat fare x every seat, no special price.
+  assert.equal(calculateFare(trip, "LKO", "GZP") * 4, 1840);
+});

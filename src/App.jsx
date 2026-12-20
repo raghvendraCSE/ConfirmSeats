@@ -3472,7 +3472,12 @@ const downloadTicketPdf = async () => {
             ? error.message === "UTR_ALREADY_USED"
               ? L("This UTR was already used for another booking. Please check the UTR and try again.")
               : L("Please enter a valid UTR (6-64 letters or digits, as shown in your UPI app).")
-            : `${saveFailedToast} (${error?.code || error?.message || L("unknown error")})`,
+            : error?.code === "permission-denied"
+              // Rules recompute the fare from the trip doc; if the
+              // operator changed the fare after search, the booking
+              // is refused — say so instead of a bare error code.
+              ? `${saveFailedToast} ${L("The fare or trip details may have changed — please refresh and try again.")}`
+              : `${saveFailedToast} (${error?.code || error?.message || L("unknown error")})`,
         "error",
       );
       return false;
