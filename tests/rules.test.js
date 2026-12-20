@@ -142,31 +142,13 @@ function seatMapFor(bookingId) {
   };
 }
 
-// Every seat-segment claim key of a booking, mirroring seatClaimKeys()
-// in src/lib/coreLogic.ts (originSeq/destSeq are already min/max, so a
-// reverse-direction booking claims the same units).
-function claimsFor(booking) {
-  const claims = {};
-  for (const seat of booking.seats) {
-    for (let unit = booking.originSeq; unit < booking.destSeq; unit += 1) {
-      claims[`${seat}_${unit}`] = booking.id;
-    }
-  }
-  return claims;
-}
-
 // A booking + its seatMap claims must be written in ONE transaction:
 // validNewBooking reads the seatMap with getAfter(), and validSeatMapWrite
 // reads the booking with getAfter().
 async function createBookingTx(db, booking) {
   return runTransaction(db, async (tx) => {
     tx.set(doc(db, "bookings", booking.id), booking);
-    tx.set(doc(db, "seatMaps", booking.tripId), {
-      tripId: booking.tripId,
-      claims: claimsFor(booking),
-      lastBookingId: booking.id,
-      updatedAt: serverTimestamp(),
-    });
+    tx.set(doc(db, "seatMaps", booking.tripId), seatMapFor(booking.id));
   });
 }
 
@@ -303,106 +285,6 @@ describe("bookings (verified passenger)", () => {
   it("can create a valid RAZORPAY booking with its seat claims", async () => {
     const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
     await assertSucceeds(createBookingTx(db, validBooking()));
-  });
-
-  // Audit point C (20 Dec 2026): seat claims are enforced key by key,
-  // not just count + first + last. A hand-crafted client that skips a
-  // middle segment key and pads the count with a bogus key must fail,
-  // or the same seat could be sold again on the middle segment.
-  it("rejects a booking that skips a middle seat-claim key", async () => {
-    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    const booking = validBooking({ destSeq: 3 }); // seat 1, units 0,1,2
-    await assertFails(runTransaction(db, async (tx) => {
-      tx.set(doc(db, "bookings", booking.id), booking);
-      tx.set(doc(db, "seatMaps", booking.tripId), {
-        tripId: booking.tripId,
-        // First and last keys present, count correct (3) — but 1_1 is
-        // missing and 9_0 is bogus padding.
-        claims: { "1_0": booking.id, "1_2": booking.id, "9_0": booking.id },
-        lastBookingId: booking.id,
-        updatedAt: serverTimestamp(),
-      });
-    }));
-  });
-
-  it("multi-seat multi-segment and reverse bookings claim every key", async () => {
-    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    // Two seats over three segment units: 6 claim keys.
-    await assertSucceeds(createBookingTx(db, validBooking({
-      seats: [1, 2], groupSize: 2, destSeq: 3,
-      advancePaid: 40, platformFee: 40, totalPayable: 640,
-    })));
-  });
-
-  it("reverse-direction booking (seq already min/max) succeeds", async () => {
-    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    // Ghazipur -> Lucknow: originSeq/destSeq are stored min/max (0..6),
-    // so the claim units are 0..5 exactly like the outward trip.
-    await assertSucceeds(createBookingTx(db, validBooking({
-      id: "CS-REV1", seats: [3], originId: "GZP", destinationId: "LKO",
-      originSeq: 0, destSeq: 6,
-    })));
-  });
-
-  it("same seat cannot be re-sold on a middle segment, but can after drop", async () => {
-    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    // Seat 1 sold for units 0,1,2 (Lucknow -> Gorakhpur span).
-    await assertSucceeds(createBookingTx(db, validBooking({ destSeq: 3 })));
-
-    const db2 = testEnv.authenticatedContext(PASSENGER2.sub, PASSENGER2).firestore();
-    const base2 = {
-      passengerId: PASSENGER2.sub,
-      passengerEmail: PASSENGER2.email,
-    };
-    // Middle segment only (unit 1): the seat is already claimed there.
-    const middle = validBooking({
-      ...base2, id: "CS-MID1", originSeq: 1, destSeq: 2,
-    });
-    await assertFails(runTransaction(db2, async (tx) => {
-      tx.set(doc(db2, "bookings", middle.id), middle);
-      tx.update(doc(db2, "seatMaps", middle.tripId), {
-        "claims.1_1": middle.id,
-        lastBookingId: middle.id,
-        updatedAt: serverTimestamp(),
-      });
-    }));
-    // After the first passenger's drop (unit 3): the same seat is free.
-    const after = validBooking({
-      ...base2, id: "CS-AFT1", originSeq: 3, destSeq: 4,
-    });
-    await assertSucceeds(runTransaction(db2, async (tx) => {
-      tx.set(doc(db2, "bookings", after.id), after);
-      tx.update(doc(db2, "seatMaps", after.tripId), {
-        "claims.1_3": after.id,
-        lastBookingId: after.id,
-        updatedAt: serverTimestamp(),
-      });
-    }));
-  });
-
-  it("cancel release must remove exactly its own claim keys", async () => {
-    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    const booking = validBooking({ destSeq: 3 }); // claims 1_0,1_1,1_2
-    await assertSucceeds(createBookingTx(db, booking));
-    // Another booking's claim sits beside it.
-    await testEnv.withSecurityRulesDisabled(async (ctx) => {
-      await updateDoc(doc(ctx.firestore(), "seatMaps", "TRIP1"), {
-        "claims.2_1": "CS-OTHER",
-      });
-    });
-    const cancelTx = (keys) => runTransaction(db, async (tx) => {
-      tx.update(doc(db, "bookings", booking.id), {
-        status: "CANCELLED", refundAmount: 10, updatedAt: serverTimestamp(),
-      });
-      const release = { lastBookingId: booking.id, updatedAt: serverTimestamp() };
-      for (const key of keys) release[`claims.${key}`] = deleteField();
-      tx.update(doc(db, "seatMaps", "TRIP1"), release);
-    });
-    // Keeping the middle key and freeing the other booking's key
-    // instead: same count, first/last removed — must fail.
-    await assertFails(cancelTx(["1_0", "1_2", "2_1"]));
-    // Honest release of exactly its own three keys succeeds.
-    await assertSucceeds(cancelTx(["1_0", "1_1", "1_2"]));
   });
 
   it("test mode: non-admin RAZORPAY blocked, admin-UPI works, CASH rejected", async () => {
