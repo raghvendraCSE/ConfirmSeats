@@ -965,6 +965,15 @@ function App() {
   const [vehiclesOpen] = useState(true);
   const [addTripOpen, setAddTripOpen] = useState(false);
   const [manifestOpen, setManifestOpen] = useState(false);
+  const [expandedOperatorId, setExpandedOperatorId] = useState(null);
+  const [expandedTripId, setExpandedTripId] = useState(null);
+  const [adminSectionOpen, setAdminSectionOpen] = useState({ operators: true, trips: true, passengers: true, bookings: true, sos: true, legacy: true, drivers: true, driverApproval: true, suspendedDrivers: true, operatorRequests: true, vehicles: true });
+  const [expandedPassengerId, setExpandedPassengerId] = useState(null);
+  const [expandedBookingId, setExpandedBookingId] = useState(null);
+  const [expandedSosId, setExpandedSosId] = useState(null);
+  const [expandedTicketId, setExpandedTicketId] = useState(null);
+  const [expandedDriverId, setExpandedDriverId] = useState(null);
+  const [expandedVehicleId, setExpandedVehicleId] = useState(null);
   const [collectionOpen] = useState(true);
   const [collectionRange, setCollectionRange] = useState("TODAY");
   const [collectionFrom, setCollectionFrom] = useState("");
@@ -4639,6 +4648,29 @@ const downloadTicketPdf = async () => {
 
   // Admin Action: approve or reject a driver application. The write is
   // awaited and failures are shown — never a false success toast.
+  const handleDriverSuspend = async (driver, suspend, reason = "") => {
+    try {
+      const batch = writeBatch(db);
+      batch.update(doc(db, "driverApplications", driver.id), {
+        status: suspend ? "SUSPENDED" : "APPROVED",
+        identityApproved: !suspend,
+        suspensionReason: suspend ? reason : "",
+      });
+      batch.set(doc(collection(db, "adminAuditLog")), adminAuditEntryData({
+        actorId: currentUser.id,
+        action: suspend ? "DRIVER_SUSPENDED" : "DRIVER_UNSUSPENDED",
+        targetType: "driver",
+        targetId: driver.id,
+        message: "Driver " + (driver.name || driver.id) + " " + (suspend ? "SUSPENDED" : "UNSUSPENDED") + (reason ? ": " + reason : "."),
+      }));
+      await batch.commit();
+      showToast(L(suspend ? "Driver suspended." : "Driver unsuspended."), "success");
+    } catch (error) {
+      console.error("Driver suspension could not be saved:", error);
+      showToast(L("Could not save. Please try again."), "error");
+    }
+  };
+
   const handleDriverDecision = async (driver, approved, reason = "") => {
     const busyKey = "driver:" + driver.id;
     if (adminActionBusyRef.current.has(busyKey)) return;
@@ -10498,7 +10530,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                 };
                 return (
               <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4 overflow-hidden">
-                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 cursor-pointer" onClick={() => setManifestOpen((v) => !v)}>
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 cursor-pointer" onClick={() => setAdminSectionOpen((v) => ({ ...v, vehicles: !v.vehicles }))}>
                   <div>
                     <h3 className="text-lg font-bold text-brand-navy">
                       {L("Live Passenger Manifest & On-Board Check-In")}
@@ -11914,9 +11946,11 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                 </div>
               </div>
               <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <h3 className="text-lg font-extrabold text-brand-navy">{L("Driver approval")}</h3>
+                <div onClick={() => setAdminSectionOpen((v) => ({ ...v, driverApproval: !v.driverApproval }))} className="cursor-pointer">
+                <h3 className="text-lg font-extrabold text-brand-navy">{L("Driver approval")} <span className="text-slate-400 text-sm">{adminSectionOpen.driverApproval ? "▲" : "▼"}</span></h3>
                 <p className="text-xs text-slate-500 mt-1 mb-4">{L("Check licence front, licence back and driver photo, then approve or reject.")}</p>
-                {driverApplications.filter((d) => d.status === "PENDING").length === 0 ? (
+                </div>
+                {!adminSectionOpen.driverApproval ? null : driverApplications.filter((d) => d.status === "PENDING").length === 0 ? (
                   <p className="text-sm text-slate-500">{L("No pending driver applications.")}</p>
                 ) : (
                   <div className="space-y-4">
@@ -11951,13 +11985,15 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                 )}
               </div>
               <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div onClick={() => setAdminSectionOpen((v) => ({ ...v, operatorRequests: !v.operatorRequests }))} className="cursor-pointer">
                 <h3 className="text-lg font-extrabold text-brand-navy">
-                  {L("Operator Access Requests")}
+                  {L("Operator Access Requests")} <span className="text-slate-400 text-sm">{adminSectionOpen.operatorRequests ? "▲" : "▼"}</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1 mb-4">
                   {L("Review submitted operator details before approving. Applications are stored securely in the cloud.")}
                 </p>
-                {(() => {
+                </div>
+                {adminSectionOpen.operatorRequests && (() => {
                   const mergedRequests = [...firestoreOperatorRequests];
                   const pending = mergedRequests.filter(
                     (u) => u.role === "OPERATOR_PENDING",
@@ -12130,13 +12166,15 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
 
               {/* Approved operators — admin can suspend */}
               <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div onClick={() => setAdminSectionOpen((v) => ({ ...v, operators: !v.operators }))} className="cursor-pointer">
                 <h3 className="text-lg font-extrabold text-brand-navy">
-                  {L("Approved operators")}
+                  {L("Approved operators")} <span className="text-slate-400 text-sm">{adminSectionOpen.operators ? "▲" : "▼"}</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-1 mb-4">
                   {L("Suspend an operator to stop publishing and hide their scheduled trips.")}
                 </p>
-                {(() => {
+                </div>
+                {adminSectionOpen.operators && (() => {
                   const approved = firestoreOperatorRequests.filter(
                     (r) => r.status === "APPROVED",
                   );
@@ -12156,28 +12194,72 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                           operatorStatusMap[operatorId]?.businessName ||
                           r.fullName ||
                           operatorId;
+                        const expanded = expandedOperatorId === operatorId;
+                        const opVehicles = vehicles.filter((v) => v.operatorId === operatorId);
+                        const opTrips = trips.filter((t2) => t2.operatorId === operatorId);
+                        const opBookings = bookings.filter((b) => b.operatorId === operatorId);
+                        const opDrivers = driverApplications.filter((d) => d.operatorId === operatorId);
                         return (
+                          <div key={operatorId} className="border border-slate-200 rounded-xl">
                           <div
-                            key={operatorId}
-                            className="flex flex-wrap items-center justify-between gap-3 border border-slate-200 rounded-xl p-4"
+                            onClick={() => setExpandedOperatorId(expanded ? null : operatorId)}
+                            className="flex flex-wrap items-center justify-between gap-3 p-4 cursor-pointer"
                           >
-                            <div>
-                              <div className="font-bold text-sm text-slate-800">{name}</div>
+                            <div className="flex items-center gap-3">
+                              {(r.profilePhoto || r.photoURL || r.operatorProfile?.profilePhoto || r.operatorProfile?.photo) && <img src={r.profilePhoto || r.photoURL || r.operatorProfile?.profilePhoto || r.operatorProfile?.photo} alt={name} className="w-10 h-10 rounded-full object-cover" />}
+                              <div>
+                              <div className="font-bold text-sm text-slate-800">{name} <span className="text-slate-400">{expanded ? "▲" : "▼"}</span></div>
+                              <div className="text-xs text-slate-500">{L("Tap to view details")}</div>
+                              </div>
                             </div>
                             <button
                               type="button"
-                              onClick={() => askAdminConfirm({
+                              onClick={(e) => { e.stopPropagation(); askAdminConfirm({
                                 title: L("Suspend this operator?"),
                                 message: L("{0} will not be able to publish trips and their scheduled trips will be hidden from passengers.", name),
                                 confirmLabel: L("Suspend operator"),
                                 reasonLabel: L("Reason for suspending this operator (shown to the operator):"),
                                 reasonRequired: true,
                                 onConfirm: (reason) => handleOperatorSuspension(r, true, reason),
-                              })}
+                              }); }}
                               className="rounded-full font-bold text-xs px-4 py-2.5 text-white bg-rose-600 hover:bg-rose-700"
                             >
                               {L("Suspend operator")}
                             </button>
+                          </div>
+                          {expanded && (
+                            <div className="border-t border-slate-100 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
+                              <div><span className="text-slate-400">{L("Owner:")}</span> <strong>{r.fullName || "—"}</strong></div>
+                              <div><span className="text-slate-400">{L("Email:")}</span> <strong>{r.email || "—"}</strong></div>
+                              <div><span className="text-slate-400">{L("Phone:")}</span> <strong>{r.phone || r.operatorProfile?.phone || "—"}</strong></div>
+                              <div><span className="text-slate-400">{L("Operator ID:")}</span> <strong className="break-all">{operatorId}</strong></div>
+                              <div><span className="text-slate-400">{L("Vehicles:")}</span> <strong>{opVehicles.length}</strong>{opVehicles.length ? " — " + opVehicles.map((v) => v.regNo || v.registrationNumber || v.id).join(", ") : ""}</div>
+                              <div><span className="text-slate-400">{L("Drivers:")}</span> <strong>{opDrivers.length}</strong>{opDrivers.length ? " — " + opDrivers.map((d) => d.name || d.driverName || d.id).join(", ") : ""}</div>
+                              <div><span className="text-slate-400">{L("Trips:")}</span> <strong>{opTrips.length}</strong> ({opTrips.filter((t2) => t2.status === "SCHEDULED").length} {L("scheduled")}, {opTrips.filter((t2) => t2.status === "IN_PROGRESS").length} {L("running")}, {opTrips.filter((t2) => t2.status === "COMPLETED").length} {L("completed")})</div>
+                              <div><span className="text-slate-400">{L("Bookings:")}</span> <strong>{opBookings.length}</strong> ({opBookings.filter((b) => b.status === "CONFIRMED").length} {L("confirmed")})</div>
+                              {(() => {
+                                const photos = [];
+                                const opPhoto = r.profilePhoto || r.photoURL || r.operatorProfile?.profilePhoto || r.operatorProfile?.photo;
+                                if (opPhoto) photos.push({ url: opPhoto, label: L("Operator photo") });
+                                opVehicles.forEach((v) => { const u = v.vehiclePhotoUrl || v.photoUrl || v.photo; if (u) photos.push({ url: u, label: (v.regNo || v.registrationNumber || L("Vehicle")) + " " + L("photo") }); });
+                                opDrivers.forEach((d) => { if (d.photo) photos.push({ url: d.photo, label: (d.name || L("Driver")) + " " + L("photo") }); if (d.dlFrontUrl) photos.push({ url: d.dlFrontUrl, label: (d.name || L("Driver")) + " " + L("Licence front") }); if (d.dlBackUrl) photos.push({ url: d.dlBackUrl, label: (d.name || L("Driver")) + " " + L("Licence back") }); });
+                                if (!photos.length) return null;
+                                return (
+                                  <div className="sm:col-span-2">
+                                    <span className="text-slate-400">{L("Uploaded photos:")}</span>
+                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-2">
+                                      {photos.map((ph, i) => (
+                                        <a key={i} href={ph.url} target="_blank" rel="noreferrer">
+                                          <img src={ph.url} alt={ph.label} className="w-full h-28 object-cover rounded-xl border border-slate-200" />
+                                          <span className="text-xs font-bold text-[#008CFF]">{ph.label}</span>
+                                        </a>
+                                      ))}
+                                    </div>
+                                  </div>
+                                );
+                              })()}
+                            </div>
+                          )}
                           </div>
                         );
                       })}
@@ -12185,6 +12267,103 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                   );
                 })()}
               </div>
+
+              {/* Approved drivers */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div onClick={() => setAdminSectionOpen((v) => ({ ...v, drivers: !v.drivers }))} className="cursor-pointer">
+                  <h3 className="text-lg font-extrabold text-brand-navy">
+                    {L("Approved drivers")} <span className="text-slate-400 text-sm">{adminSectionOpen.drivers ? "▲" : "▼"}</span>
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 mb-4">
+                    {L("Drivers whose identity is approved. Tap a driver to view details.")}
+                  </p>
+                </div>
+                {adminSectionOpen.drivers && (() => {
+                  const approvedDrivers = driverApplications.filter((d) => d.status === "APPROVED" && d.identityApproved === true);
+                  if (approvedDrivers.length === 0) return <p className="text-sm text-slate-500">{L("No approved drivers yet.")}</p>;
+                  return (
+                    <div className="space-y-3">
+                      {approvedDrivers.map((d) => {
+                        const expanded = expandedDriverId === d.id;
+                        const driverTrips = trips.filter((t2) => t2.driverId === d.id || t2.driverName === d.name);
+                        return (
+                          <div key={d.id} className="border border-slate-200 rounded-xl">
+                            <div onClick={() => setExpandedDriverId(expanded ? null : d.id)} className="flex flex-wrap items-center justify-between gap-3 p-4 cursor-pointer">
+                              <div className="flex items-center gap-3">
+                                {d.photo && <img src={d.photo} alt={d.name} className="w-10 h-10 rounded-full object-cover" />}
+                                <div>
+                                  <div className="font-bold text-sm text-slate-800">{d.name || d.id} <span className="text-slate-400">{expanded ? "▲" : "▼"}</span></div>
+                                  <div className="text-xs text-slate-500">{L("Tap to view details")}</div>
+                                </div>
+                              </div>
+                              <span className="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">{L("Identity approved")}</span>
+                            </div>
+                            {expanded && (
+                              <div className="border-t border-slate-100 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
+                                <div><span className="text-slate-400">{L("Phone:")}</span> <strong>{d.phone || "—"}</strong></div>
+                                <div><span className="text-slate-400">{L("Operator:")}</span> <strong>{d.operatorName || d.operatorId || "—"}</strong></div>
+                                <div><span className="text-slate-400">{L("Licence:")}</span> <strong>{d.licenceNo || "—"}</strong> · {d.dlType || ""}</div>
+                                <div><span className="text-slate-400">{L("Valid until:")}</span> <strong>{d.dlValidUpto || "—"}</strong></div>
+                                <div><span className="text-slate-400">{L("Name on licence:")}</span> <strong>{d.dlName || "—"}</strong></div>
+                                <div><span className="text-slate-400">{L("Issuing RTO:")}</span> <strong>{d.dlRto || "—"}</strong></div>
+                                <div><span className="text-slate-400">DOB:</span> <strong>{d.dob || "—"}</strong></div>
+                                <div><span className="text-slate-400">PSV:</span> <strong>{d.psvBadge || "—"}</strong></div>
+                                <div><span className="text-slate-400">{L("Experience:")}</span> <strong>{d.experienceYears ?? d.experience ?? "—"}</strong></div>
+                                <div><span className="text-slate-400">{L("Trips:")}</span> <strong>{driverTrips.length}</strong></div>
+                                <div className="sm:col-span-2 flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
+                                  <button type="button" className="rounded-full font-bold text-xs px-4 py-2 text-white bg-amber-600 hover:bg-amber-700" onClick={() => askAdminConfirm({
+                                    title: L("Suspend this driver?"),
+                                    message: L("{0} will be removed from approved drivers and cannot be selected for trips. You can unsuspend later.", d.name || d.id),
+                                    confirmLabel: L("Suspend driver"),
+                                    reasonLabel: L("Reason for suspending this driver:"),
+                                    reasonRequired: true,
+                                    onConfirm: (reason) => handleDriverSuspend(d, true, reason),
+                                  })}>{L("Suspend driver")}</button>
+                                  <button type="button" className="rounded-full font-bold text-xs px-4 py-2 text-white bg-rose-600 hover:bg-rose-700" onClick={() => askAdminConfirm({
+                                    title: L("Remove this driver?"),
+                                    message: L("{0} will lose approval permanently and must apply again to return.", d.name || d.id),
+                                    confirmLabel: L("Remove driver"),
+                                    reasonLabel: L("Reason (optional):"),
+                                    onConfirm: (reason) => handleDriverDecision(d, false, reason),
+                                  })}>{L("Remove driver")}</button>
+                                </div>
+                                {(d.dlFrontUrl || d.dlBackUrl) && (
+                                  <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    {d.dlFrontUrl && <a href={d.dlFrontUrl} target="_blank" rel="noreferrer"><img src={d.dlFrontUrl} alt={L("Licence front")} className="w-full rounded-xl border border-slate-200" /><span className="text-xs font-bold text-[#008CFF]">{L("Licence front")}</span></a>}
+                                    {d.dlBackUrl && <a href={d.dlBackUrl} target="_blank" rel="noreferrer"><img src={d.dlBackUrl} alt={L("Licence back")} className="w-full rounded-xl border border-slate-200" /><span className="text-xs font-bold text-[#008CFF]">{L("Licence back")}</span></a>}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {driverApplications.some((d) => d.status === "SUSPENDED") && (
+                <div className="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm">
+                  <div onClick={() => setAdminSectionOpen((v) => ({ ...v, suspendedDrivers: !v.suspendedDrivers }))} className="cursor-pointer">
+                  <h3 className="text-lg font-extrabold text-amber-700">{L("Suspended drivers")} <span className="text-slate-400 text-sm">{adminSectionOpen.suspendedDrivers ? "▲" : "▼"}</span></h3>
+                  <p className="text-xs text-slate-500 mt-1 mb-4">{L("Suspended drivers cannot be selected for trips.")}</p>
+                  </div>
+                  {adminSectionOpen.suspendedDrivers && (
+                  <div className="space-y-3">
+                    {driverApplications.filter((d) => d.status === "SUSPENDED").map((d) => (
+                      <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 border border-amber-100 rounded-xl p-4">
+                        <div>
+                          <div className="font-bold text-sm text-slate-800">{d.name || d.id}</div>
+                          <div className="text-xs text-slate-500">{d.phone} · {d.operatorName || ""}{d.suspensionReason ? ` · ${d.suspensionReason}` : ""}</div>
+                        </div>
+                        <button type="button" className="rounded-full font-bold text-xs px-4 py-2.5 text-white bg-emerald-600 hover:bg-emerald-700" onClick={() => handleDriverSuspend(d, false)}>{L("Unsuspend driver")}</button>
+                      </div>
+                    ))}
+                  </div>
+                  )}
+                </div>
+              )}
 
               {/* Suspended operators */}
               {firestoreOperatorRequests.some((r) => r.status === "SUSPENDED") && (
@@ -12236,14 +12415,14 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 cursor-pointer" onClick={() => setManifestOpen((v) => !v)}>
                   <div>
                     <h3 className="text-lg font-bold text-brand-navy">
-                      {L("Vehicle Fleet Document Verification Queue")}
+                      {L("Vehicle Fleet Document Verification Queue")} <span className="text-slate-400 text-sm">{adminSectionOpen.vehicles ? "▲" : "▼"}</span>
                     </h3>
                     <p className="text-xs text-slate-500">
                       {L("Only vehicles with verified RC, Fitness, and Permit may be published.")}
                     </p>
                     <button
                       type="button"
-                      onClick={handleMoveLegacyVehicleSecrets}
+                      onClick={(e) => { e.stopPropagation(); handleMoveLegacyVehicleSecrets(); }}
                       className="mt-2 rounded-xl bg-white border border-brand-teal text-brand-teal hover:bg-teal-50 font-bold px-3 py-1.5 text-xs"
                     >
                       {L("Move old public document links to private storage")}
@@ -12276,6 +12455,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                   </div>
                 </div>
 
+                {adminSectionOpen.vehicles && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {vehicles.map((veh, vehIndex) => (
                     <ErrorBoundary
@@ -12286,11 +12466,12 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     <div
                       className="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3"
                     >
-                      <div className="flex justify-between items-start">
+                      <div onClick={() => setExpandedVehicleId(expandedVehicleId === veh?.id ? null : veh?.id)} className="flex justify-between items-start cursor-pointer">
                         <div>
                           <div className="font-extrabold text-sm text-brand-navy">
-                            {veh?.regNo || "—"}
+                            {veh?.regNo || "—"} <span className="text-slate-400">{expandedVehicleId === veh?.id ? "▲" : "▼"}</span>
                           </div>
+                          <div className="text-xs text-slate-400">{L("Tap to view details")}</div>
                           <div className="text-xs text-slate-600">
                             {veh?.operatorName || "—"}
                           </div>
@@ -12306,6 +12487,32 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                         </span>
                       </div>
 
+                      {expandedVehicleId === veh?.id && (<>
+                      {(() => {
+                        const record = vehicleDocumentRecords[veh.id] || {};
+                        const legacy = splitVehicleDocuments(veh.documents);
+                        const photos = [];
+                        const vp = veh?.vehiclePhotoUrl || veh?.photoUrl || veh?.photo;
+                        if (vp) photos.push({ url: vp, label: L("Vehicle photo") });
+                        VEHICLE_DOCUMENT_KEYS.forEach((key) => {
+                          const url = record.documentUrls?.[key] || legacy.urls[key] || "";
+                          if (url && !/\.pdf(\?|$)/i.test(url)) photos.push({ url, label: { rc: L("RC photo"), fitness: L("Fitness photo"), permit: L("Permit photo"), insurance: L("Insurance photo") }[key] });
+                        });
+                        if (!photos.length) return <p className="text-xs text-slate-400">{L("No photo uploaded.")}</p>;
+                        return (
+                          <div>
+                            <span className="text-xs text-slate-400">{L("Uploaded photos:")}</span>
+                            <div className="grid grid-cols-2 gap-2 mt-1">
+                              {photos.map((ph, i) => (
+                                <a key={i} href={ph.url} target="_blank" rel="noreferrer">
+                                  <img src={ph.url} alt={ph.label} className="w-full h-28 object-cover rounded-xl border border-slate-200" loading="lazy" />
+                                  <span className="text-xs font-bold text-[#008CFF]">{ph.label}</span>
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })()}
                       <div className="text-xs text-slate-500 space-y-1">
                         <div>
                           {L("Model:")} <strong>{veh?.model || "—"}</strong>
@@ -12487,19 +12694,21 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                       ) : (
                         <p className="pt-2 text-xs font-bold text-rose-700">{L("Rejected — operator must submit the vehicle again.")}</p>
                       )}
+                      </>)}
                     </div>
                     </ErrorBoundary>
                   ))}
                 </div>
+                )}
               </div>
 
               {/* Trip control (batch 4): search, hide/restore, cancel. */}
               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div onClick={() => setAdminSectionOpen((v) => ({ ...v, trips: !v.trips }))} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer">
                   <div>
                     <h3 className="text-lg font-extrabold text-brand-navy">
                       <i className="fa-solid fa-route text-brand-teal mr-2"></i>
-                      {L("Trip Control")}
+                      {L("Trip Control")} <span className="text-slate-400 text-sm">{adminSectionOpen.trips ? "▲" : "▼"}</span>
                     </h3>
                     <p className="text-xs text-slate-500 mt-1">
                       {L("Hide a trip from passengers, restore it, or cancel it with its bookings.")}
@@ -12508,11 +12717,12 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                   <input
                     value={adminTripSearch}
                     onChange={(e) => setAdminTripSearch(e.target.value)}
+                    onClick={(e) => e.stopPropagation()}
                     placeholder={L("Search trip, operator, vehicle…")}
                     className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   />
                 </div>
-                {(() => {
+                {adminSectionOpen.trips && (() => {
                   const q = adminTripSearch.trim().toLowerCase();
                   const list = trips
                     .filter((tr) => !q || [tr.id, tr.operatorName, tr.regNo, tr.vehicleModel, tr.originId, tr.destinationId, tr.date, tr.status].join(" ").toLowerCase().includes(q))
@@ -12522,18 +12732,21 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     <div className="space-y-2">
                       {list.map((tr) => {
                         const liveBookings = bookings.filter((b) => b.tripId === tr.id && ["CONFIRMED", "PENDING_VERIFICATION"].includes(b.status)).length;
+                        const expanded = expandedTripId === tr.id;
+                        const tripBookings = bookings.filter((b) => b.tripId === tr.id);
                         return (
-                          <div key={tr.id} className="border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div key={tr.id} className="border border-slate-200 rounded-xl">
+                          <div onClick={() => setExpandedTripId(expanded ? null : tr.id)} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer">
                             <div className="text-xs">
                               <span className="font-mono font-bold">{tr.id}</span>{" "}
                               <span className="font-bold">{tr.originId} → {tr.destinationId}</span>{" "}
                               {tr.date} {tr.departureTime}
                               <div className="text-slate-500">
                                 {tr.operatorName || tr.operatorId} · {tr.regNo} · {L(tr.status || "UNKNOWN")} · {liveBookings} {L("live booking(s)")}
-                                {tr.adminHidden ? ` · ${L("Hidden by admin")}` : ""}
+                                {tr.adminHidden ? ` · ${L("Hidden by admin")}` : ""} <span className="text-slate-400">{expanded ? "▲" : "▼"} {L("Tap to view details")}</span>
                               </div>
                             </div>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
                               {tr.status === "SCHEDULED" && (
                                 <button type="button" className="rounded-lg border border-amber-300 px-3 py-1.5 text-xs font-bold text-amber-800" onClick={() => askAdminConfirm({
                                   title: L("Hide this trip?"),
@@ -12558,6 +12771,29 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                               )}
                             </div>
                           </div>
+                          {expanded && (
+                            <div className="border-t border-slate-100 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600">
+                              <div><span className="text-slate-400">{L("Route:")}</span> <strong>{tr.originId} → {tr.destinationId}</strong></div>
+                              <div><span className="text-slate-400">{L("Date & time:")}</span> <strong>{tr.date} {tr.departureTime}{tr.estimatedArrivalTime ? " → " + tr.estimatedArrivalTime : ""}</strong></div>
+                              <div><span className="text-slate-400">{L("Operator:")}</span> <strong>{tr.operatorName || tr.operatorId || "—"}</strong></div>
+                              <div><span className="text-slate-400">{L("Vehicle:")}</span> <strong>{tr.regNo || "—"}{tr.vehicleModel ? " · " + tr.vehicleModel : ""}</strong></div>
+                              <div><span className="text-slate-400">{L("Driver:")}</span> <strong>{tr.driverName || "—"}</strong></div>
+                              <div><span className="text-slate-400">{L("Fare:")}</span> <strong>₹{tr.fare ?? tr.baseFare ?? "—"}</strong></div>
+                              <div><span className="text-slate-400">{L("Status:")}</span> <strong>{L(tr.status || "UNKNOWN")}</strong>{tr.delayMinutes ? " · " + L("Delayed {0} min", tr.delayMinutes) : ""}</div>
+                              <div><span className="text-slate-400">{L("Bookings:")}</span> <strong>{tripBookings.length}</strong> ({liveBookings} {L("live")})</div>
+                              {tripBookings.length > 0 && (
+                                <div className="sm:col-span-2">
+                                  <span className="text-slate-400">{L("Passengers:")}</span>
+                                  <ul className="mt-1 space-y-1">
+                                    {tripBookings.map((b) => (
+                                      <li key={b.id}><strong>{b.passengerName || b.id}</strong> · {L("Seats")} {(b.seats || []).join(", ")} · {b.originId} → {b.destinationId} · {L(b.status || "")}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                          </div>
                         );
                       })}
                     </div>
@@ -12567,11 +12803,11 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
 
               {/* Passenger management (batch 4): block / unblock. */}
               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div onClick={() => setAdminSectionOpen((v) => ({ ...v, passengers: !v.passengers }))} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer">
                   <div>
                     <h3 className="text-lg font-extrabold text-brand-navy">
                       <i className="fa-solid fa-user-slash text-brand-teal mr-2"></i>
-                      {L("Passenger Management")}
+                      {L("Passenger Management")} <span className="text-slate-400 text-sm">{adminSectionOpen.passengers ? "▲" : "▼"}</span>
                     </h3>
                     <p className="text-xs text-slate-500 mt-1">
                       {L("Blocked passengers cannot make new bookings.")}
@@ -12580,11 +12816,12 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                   <input
                     value={adminPassengerSearch}
                     onChange={(e) => setAdminPassengerSearch(e.target.value)}
+                    onClick={(e) => e.stopPropagation()}
                     placeholder={L("Search name, phone, email…")}
                     className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   />
                 </div>
-                {(() => {
+                {adminSectionOpen.passengers && (() => {
                   const byId = new Map();
                   for (const u of adminUsers) {
                     if (u?.id) byId.set(u.id, { id: u.id, name: u.fullName || "", phone: u.phone || "", email: u.email || "" });
@@ -12609,10 +12846,13 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     <div className="space-y-2">
                       {list.map((u) => {
                         const blocked = blockedUsersMap[u.id]?.blocked === true;
+                        const expanded = expandedPassengerId === u.id;
+                        const pBookings = bookings.filter((b) => b.passengerId === u.id);
                         return (
-                          <div key={u.id} className="border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div key={u.id} className="border border-slate-200 rounded-xl">
+                          <div onClick={() => setExpandedPassengerId(expanded ? null : u.id)} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer">
                             <div className="text-xs">
-                              <span className="font-bold">{u.name || u.id}</span>
+                              <span className="font-bold">{u.name || u.id}</span> <span className="text-slate-400">{expanded ? "▲" : "▼"} {L("Tap to view details")}</span>
                               {blocked && <span className="ml-2 bg-rose-100 text-rose-800 font-bold px-2 py-0.5 rounded-full">{L("Blocked")}</span>}
                               <div className="text-slate-500">{u.phone}{u.email ? ` · ${u.email}` : ""}</div>
                               {blocked && blockedUsersMap[u.id]?.reason && (
@@ -12620,22 +12860,43 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                               )}
                             </div>
                             {blocked ? (
-                              <button type="button" className="rounded-lg border border-emerald-300 px-3 py-1.5 text-xs font-bold text-emerald-800" onClick={() => askAdminConfirm({
+                              <button type="button" className="rounded-lg border border-emerald-300 px-3 py-1.5 text-xs font-bold text-emerald-800" onClick={(e) => { e.stopPropagation(); askAdminConfirm({
                                 title: L("Unblock this passenger?"),
                                 message: L("{0} will be able to book again.", u.name || u.id),
                                 confirmLabel: L("Unblock"),
                                 onConfirm: () => handlePassengerBlock(u, false, ""),
-                              })}>{L("Unblock")}</button>
+                              }); }}>{L("Unblock")}</button>
                             ) : (
-                              <button type="button" className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white" onClick={() => askAdminConfirm({
+                              <button type="button" className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white" onClick={(e) => { e.stopPropagation(); askAdminConfirm({
                                 title: L("Block this passenger?"),
                                 message: L("{0} will not be able to make new bookings.", u.name || u.id),
                                 confirmLabel: L("Block passenger"),
                                 reasonLabel: L("Reason (shown to the passenger):"),
                                 reasonRequired: true,
                                 onConfirm: (reason) => handlePassengerBlock(u, true, reason),
-                              })}>{L("Block passenger")}</button>
+                              }); }}>{L("Block passenger")}</button>
                             )}
+                          </div>
+                          {expanded && (
+                            <div className="border-t border-slate-100 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600">
+                              <div><span className="text-slate-400">{L("Name:")}</span> <strong>{u.name || "—"}</strong></div>
+                              <div><span className="text-slate-400">{L("Phone:")}</span> <strong>{u.phone || "—"}</strong></div>
+                              <div><span className="text-slate-400">{L("Email:")}</span> <strong>{u.email || "—"}</strong></div>
+                              <div><span className="text-slate-400">{L("Passenger ID:")}</span> <strong className="break-all">{u.id}</strong></div>
+                              <div><span className="text-slate-400">{L("Status:")}</span> <strong>{blocked ? L("Blocked") : L("Active")}</strong></div>
+                              <div><span className="text-slate-400">{L("Bookings:")}</span> <strong>{pBookings.length}</strong> ({pBookings.filter((b) => b.status === "CONFIRMED").length} {L("confirmed")}, {pBookings.filter((b) => b.status === "CANCELLED").length} {L("cancelled")})</div>
+                              {pBookings.length > 0 && (
+                                <div className="sm:col-span-2">
+                                  <span className="text-slate-400">{L("Booking history:")}</span>
+                                  <ul className="mt-1 space-y-1">
+                                    {pBookings.slice(0, 10).map((b) => (
+                                      <li key={b.id}><strong>{b.id}</strong> · {b.originId} → {b.destinationId} · {L("Seats")} {(b.seats || []).join(", ")} · {L(b.status || "")}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+                            </div>
+                          )}
                           </div>
                         );
                       })}
@@ -12686,10 +12947,10 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
 
               {/* Booking overview for support and reconciliation; payment status is still demo-only. */}
               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
-                <div>
+                <div onClick={() => setAdminSectionOpen((v) => ({ ...v, bookings: !v.bookings }))} className="cursor-pointer">
                   <h3 className="text-lg font-extrabold text-brand-navy">
                     <i className="fa-solid fa-ticket text-brand-teal mr-2"></i>
-                    {L("Booking Overview")}
+                    {L("Booking Overview")} <span className="text-slate-400 text-sm">{adminSectionOpen.bookings ? "▲" : "▼"}</span>
                   </h3>
                   <p className="text-xs text-slate-500 mt-1">
                     {L("Review bookings recorded in the cloud.")}
@@ -12697,11 +12958,12 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                   <input
                     value={adminBookingSearch}
                     onChange={(e) => setAdminBookingSearch(e.target.value)}
+                    onClick={(e) => e.stopPropagation()}
                     placeholder={L("Search booking, passenger, phone, trip…")}
                     className="mt-2 rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   />
                 </div>
-                {bookings.length === 0 ? (
+                {!adminSectionOpen.bookings ? null : bookings.length === 0 ? (
                   <p className="text-sm text-slate-500">
                     {L("No bookings recorded.")}
                   </p>
@@ -12727,8 +12989,9 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                           })
                           .slice(0, 50)
                           .map((b) => (
-                          <tr key={b.id}>
-                            <td className="p-2 font-mono font-bold">{b.id}</td>
+                          <React.Fragment key={b.id}>
+                          <tr onClick={() => setExpandedBookingId(expandedBookingId === b.id ? null : b.id)} className="cursor-pointer hover:bg-slate-50">
+                            <td className="p-2 font-mono font-bold">{b.id} <span className="text-slate-400">{expandedBookingId === b.id ? "▲" : "▼"}</span></td>
                             <td className="p-2">
                               {b.passengerName}
                               <div className="text-slate-400">
@@ -12743,17 +13006,25 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                             <td className="p-2">{L(b.status || "UNKNOWN")}</td>
                             <td className="p-2">
                               {["CONFIRMED", "PENDING_VERIFICATION"].includes(b.status) && (
-                                <button type="button" className="rounded-lg bg-rose-600 px-2 py-1 text-[11px] font-bold text-white" onClick={() => askAdminConfirm({
+                                <button type="button" className="rounded-lg bg-rose-600 px-2 py-1 text-[11px] font-bold text-white" onClick={(e) => { e.stopPropagation(); askAdminConfirm({
                                   title: L("Cancel this booking?"),
                                   message: L("Booking {0} for {1} will be cancelled and seats released.", b.id, b.passengerName || ""),
                                   confirmLabel: L("Cancel booking"),
                                   reasonLabel: L("Reason (shown to the passenger):"),
                                   reasonRequired: true,
                                   onConfirm: (reason) => handleAdminBookingCancel(b, reason),
-                                })}>{L("Cancel booking")}</button>
+                                }); }}>{L("Cancel booking")}</button>
                               )}
                             </td>
                           </tr>
+                          {expandedBookingId === b.id && (
+                            <tr><td colSpan={7} className="p-3 bg-slate-50 text-xs text-slate-600">
+                              {L("Passenger:")} <strong>{b.passengerName || "—"}</strong> · {b.passengerPhone || ""} {b.passengerEmail || ""}<br/>
+                              {L("Route:")} <strong>{b.originId} → {b.destinationId}</strong> · {L("Trip:")} {b.tripId} · {L("Operator:")} {b.operatorName || b.operatorId || "—"}<br/>
+                              {L("Seats")} {(b.seats || []).join(", ")} · {L("Fare")} ₹{b.totalFare ?? "—"} · {L("Advance paid")} ₹{b.advancePaid ?? "—"} · {L("Balance due")} ₹{b.balanceDue ?? "—"} · {L("Payment:")} {b.paymentMode || "—"}{b.utr ? " · UTR " + b.utr : ""} · {L("Status:")} {L(b.status || "UNKNOWN")}
+                            </td></tr>
+                          )}
+                          </React.Fragment>
                         ))}
                       </tbody>
                     </table>
@@ -12763,11 +13034,11 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
 
               {/* SOS Incident Management */}
               <div className="bg-white rounded-2xl border border-rose-200 p-6 shadow-sm space-y-4">
-                <div className="flex items-center justify-between gap-3">
+                <div onClick={() => setAdminSectionOpen((v) => ({ ...v, sos: !v.sos }))} className="flex items-center justify-between gap-3 cursor-pointer">
                   <div>
                     <h3 className="text-lg font-extrabold text-rose-700">
                       <i className="fa-solid fa-triangle-exclamation mr-2"></i>
-                      {L("SOS & Safety Incidents")}
+                      {L("SOS & Safety Incidents")} <span className="text-slate-400 text-sm">{adminSectionOpen.sos ? "▲" : "▼"}</span>
                     </h3>
                     <p className="text-xs text-slate-500 mt-1">
                       {L("Review incident reports and update their status. Reports are saved to the cloud and the admin can review them from any device.")}
@@ -12781,7 +13052,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                         : L("Loading SOS incidents…")}
                   </span>
                 </div>
-                {adminSosState === "error" ? (
+                {!adminSectionOpen.sos ? null : adminSosState === "error" ? (
                   <p className="rounded-xl bg-rose-50 p-6 text-center text-sm font-bold text-rose-700">
                     {L("SOS incidents could not be loaded. Check your connection and refresh — do not assume there are none.")}
                   </p>
@@ -12798,7 +13069,8 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     {adminSosIncidents.map((item) => (
                       <article
                         key={item.id}
-                        className="border border-rose-100 rounded-xl p-4 space-y-2"
+                        onClick={() => setExpandedSosId(expandedSosId === item.id ? null : item.id)}
+                        className="border border-rose-100 rounded-xl p-4 space-y-2 cursor-pointer"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                           <div>
@@ -12825,10 +13097,11 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                             {item.status.replace("_", " ")}
                           </span>
                         </div>
+                        {expandedSosId === item.id && (<>
                         <p className="text-sm whitespace-pre-wrap text-slate-700">
                           {item.description}
                         </p>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
                           <button
                             onClick={() =>
                               handleSosStatusUpdate(item.id, "IN_PROGRESS")
@@ -12856,6 +13129,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                             </a>
                           )}
                         </div>
+                        </>)}
                       </article>
                     ))}
                   </div>
@@ -12869,17 +13143,18 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
 
               {/* Legacy support tickets: read/reply only, no new tickets are created (unified chat above). */}
               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div onClick={() => setAdminSectionOpen((v) => ({ ...v, legacy: !v.legacy }))} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer">
                   <div>
                     <h3 className="text-lg font-extrabold text-brand-navy">
                       <i className="fa-solid fa-headset text-brand-teal mr-2"></i>
-                      {L("Old support tickets (legacy)")}
+                      {L("Old support tickets (legacy)")} <span className="text-slate-400 text-sm">{adminSectionOpen.legacy ? "▲" : "▼"}</span>
                     </h3>
                     <p className="text-xs text-slate-500 mt-1">
                       {L("Old tickets only — new help requests arrive in the live chat inbox above. You can still reply to and close these.")}
                     </p>
                   </div>
                   <select
+                    onClick={(e) => e.stopPropagation()}
                     value={supportFilter}
                     onChange={(e) => setSupportFilter(e.target.value)}
                     className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -12890,7 +13165,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     <option value="RESOLVED">{L("Resolved")}</option>
                   </select>
                 </div>
-                {supportTickets.filter(
+                {!adminSectionOpen.legacy ? null : supportTickets.filter(
                   (t) => supportFilter === "ALL" || t.status === supportFilter,
                 ).length === 0 ? (
                   <div className="rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500">
@@ -12912,7 +13187,8 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                       .map((t) => (
                         <article
                           key={t.id}
-                          className="border border-slate-200 rounded-xl p-4 space-y-3"
+                          onClick={() => setExpandedTicketId(expandedTicketId === t.id ? null : t.id)}
+                          className="border border-slate-200 rounded-xl p-4 space-y-3 cursor-pointer"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                             <div>
@@ -12941,6 +13217,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                               </p>
                             </div>
                           </div>
+                          {expandedTicketId === t.id && (<div onClick={(e) => e.stopPropagation()} className="space-y-3">
                           <p className="text-sm text-slate-700 whitespace-pre-wrap">
                             {t.description}
                           </p>
@@ -13020,6 +13297,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                               {L("Resolve / Reply")}
                             </button>
                           </div>
+                          </div>)}
                         </article>
                       ))}
                   </div>

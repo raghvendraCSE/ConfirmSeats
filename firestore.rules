@@ -1167,8 +1167,8 @@ service cloud.firestore {
         && request.resource.data.status == 'PENDING'
         && request.resource.data.identityApproved == false;
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'identityApproved'])
-        && request.resource.data.status in ['APPROVED', 'REJECTED'];
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'identityApproved', 'suspensionReason'])
+        && request.resource.data.status in ['APPROVED', 'REJECTED', 'SUSPENDED'];
     }
 
     match /userSettings/{uid} {
