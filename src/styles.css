@@ -283,3 +283,272 @@
 .dark #print-ticket .text-amber-800, .dark #print-ticket .text-amber-900 { color: #92400e !important; }
 .dark #print-ticket .text-emerald-700 { color: #047857 !important; }
 .dark #print-ticket .border-slate-200 { border-color: #e2e8f0 !important; }
+
+/* ---------- 4D depth look (20 Dec 2026, preview) ----------
+   CSS-first depth layer: hero parallax, raised search card, gentle
+   card tilt, glass header, navy + gold shine. Transform/opacity only,
+   no layout change, booking/search/payment behaviour untouched.
+   Desktop pointer only for tilt/parallax; reduced-motion turns the
+   movement off. Same hero photo, size and crop as before. */
+
+/* Glass navy header with a gold hairline underneath. */
+.cs4d-header {
+  background: linear-gradient(180deg, rgba(13, 58, 102, 0.92), rgba(8, 38, 70, 0.88)) !important;
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 12px 32px -14px rgba(4, 24, 48, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.cs4d-header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.85) 30%, rgba(0, 140, 255, 0.9) 70%, transparent);
+  pointer-events: none;
+}
+
+/* Hero: layered depth — inner shadow frame, diagonal gold sheen,
+   and (desktop) a slow parallax drift of the photo on scroll. */
+.cs4d-hero {
+  box-shadow: 0 30px 60px -22px rgba(6, 42, 77, 0.5), 0 12px 24px -12px rgba(6, 42, 77, 0.35);
+}
+.cs4d-hero::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -60px 80px -40px rgba(4, 24, 48, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  background: linear-gradient(115deg, rgba(255, 214, 130, 0.14), transparent 42%);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  @supports (animation-timeline: scroll()) {
+    .cs4d-hero-img {
+      scale: 1.12;
+      animation: cs4d-parallax linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 700px;
+      will-change: translate;
+    }
+    @keyframes cs4d-parallax {
+      from { translate: 0 -2.6%; }
+      to { translate: 0 2.6%; }
+    }
+  }
+}
+
+/* Search card: floats above the hero with layered shadow and a
+   blue-to-gold top edge; lifts a touch more on desktop hover. */
+.cs4d-search {
+  box-shadow: 0 34px 64px -24px rgba(6, 42, 77, 0.38), 0 14px 28px -14px rgba(6, 42, 77, 0.22), 0 2px 6px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff !important;
+  transition: box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cs4d-search::before {
+  content: ""; position: absolute; top: 0; left: 6%; right: 6%; height: 3px;
+  border-radius: 0 0 9999px 9999px;
+  background: linear-gradient(90deg, #008cff, #f59e0b);
+  opacity: 0.9; pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cs4d-search:hover {
+    box-shadow: 0 44px 80px -26px rgba(6, 42, 77, 0.45), 0 18px 34px -16px rgba(6, 42, 77, 0.26), 0 2px 6px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff !important;
+  }
+  /* Result / feature cards: gentle 3D tilt toward the viewer. */
+  .lift-hover:hover {
+    transform: perspective(900px) rotateX(2.2deg) translateY(-4px);
+    box-shadow: 0 26px 44px -20px rgba(6, 42, 77, 0.35), 0 8px 18px -10px rgba(6, 42, 77, 0.2);
+  }
+}
+
+/* Cards generally: deeper soft shadow so sections feel layered. */
+.glass-card {
+  box-shadow: 0 24px 48px -22px rgba(6, 42, 77, 0.28), 0 6px 16px -8px rgba(6, 42, 77, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.feature-tile {
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.28), transparent 55%);
+  box-shadow: 0 12px 22px -8px rgba(0, 102, 204, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 4px rgba(0, 40, 80, 0.25);
+}
+
+/* Primary buttons: real press depth. */
+.btn-glow:active, .btn-sheen:active {
+  transform: translateY(1.5px) scale(0.985);
+  box-shadow: 0 4px 12px -6px rgba(0, 140, 255, 0.55), inset 0 2px 5px rgba(0, 40, 80, 0.28);
+}
+.btn-glow, .btn-sheen { transition: filter 0.25s ease, box-shadow 0.2s ease, background-color 0.25s ease, transform 0.12s ease; }
+
+/* Scroll-reveal for cards (opacity + independent translate property,
+   so hover tilt on transform still works). Only where supported. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .glass-card, .lift-hover {
+      animation: cs4d-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 38%;
+    }
+    @keyframes cs4d-reveal {
+      from { opacity: 0.25; translate: 0 26px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+  }
+}
+
+/* Phones: lighter shadows, no parallax/tilt (hover media above
+   already excludes touch), nothing moves under the finger. */
+@media (max-width: 767px) {
+  .cs4d-hero { box-shadow: 0 20px 40px -20px rgba(6, 42, 77, 0.45); }
+  .cs4d-search {
+    box-shadow: 0 24px 44px -20px rgba(6, 42, 77, 0.35), 0 8px 18px -10px rgba(6, 42, 77, 0.2), inset 0 1px 0 #ffffff !important;
+  }
+}
+
+/* Reduced motion: depth stays, movement goes. */
+@media (prefers-reduced-motion: reduce) {
+  .cs4d-hero-img { animation: none !important; scale: 1; translate: none; }
+  .glass-card, .lift-hover { animation: none !important; translate: none; }
+  .lift-hover:hover { transform: none; }
+  .btn-glow:active, .btn-sheen:active { transform: none; }
+}
+
+/* ---------- 4D depth look v2 — aur zyada premium (20 Dec 2026) ----------
+   Same safety rules as v1: CSS-first, transform/opacity/filter only,
+   no layout change, no new text, touch gets no tilt/parallax. */
+
+/* Selection + elegant desktop scrollbar in brand colours. */
+::selection { background: rgba(245, 158, 11, 0.38); color: #062a4d; }
+@media (hover: hover) and (pointer: fine) {
+  html::-webkit-scrollbar { width: 10px; }
+  html::-webkit-scrollbar-track { background: #eef4fb; }
+  html::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #0a2e4f, #008cff 70%, #f59e0b);
+    border-radius: 9999px; border: 2px solid #eef4fb;
+  }
+  html { scrollbar-width: thin; scrollbar-color: #0a2e4f #eef4fb; }
+}
+
+/* Header hairline: slow gold sheen travelling along the edge. */
+.cs4d-header::after {
+  background: linear-gradient(90deg, transparent, rgba(245,158,11,0.9) 25%, rgba(255,236,190,0.95) 50%, rgba(0,140,255,0.9) 75%, transparent);
+  background-size: 220% 100%;
+  animation: cs4d-hairline 7s ease-in-out infinite alternate;
+}
+@keyframes cs4d-hairline { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+.nav-link::after { background: linear-gradient(90deg, #008cff, #f59e0b); }
+
+/* Hero copy: layered text depth, gradient shine on the blue line,
+   gold-to-blue tagline bar. Entrance motion stays framer's. */
+.cs4d-hero-copy h1 { text-shadow: 0 2px 6px rgba(4,24,48,0.45), 0 14px 38px rgba(4,24,48,0.5); }
+.cs4d-hero-copy h1 > span:nth-child(2) {
+  color: #00a8ff;
+  background: linear-gradient(92deg, #00b7ff, #0077ff 38%, #00d9ff 72%, #ffd23f 128%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 2px rgba(2,20,45,0.9)) drop-shadow(0 5px 20px rgba(0,119,255,0.7));
+}
+.cs4d-hero-copy > p:first-of-type > span:first-child {
+  background: linear-gradient(90deg, #f59e0b, #008cff) !important;
+  box-shadow: 0 2px 10px rgba(245,158,11,0.55);
+}
+.cs4d-hero-copy > p { text-shadow: 0 1px 10px rgba(4,24,48,0.55); }
+
+/* Trust items become floating glass chips with gold icons. */
+.cs4d-trust {
+  padding: 0.65rem 0.8rem; border-radius: 1rem;
+  background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05));
+  border: 1px solid rgba(255,255,255,0.28);
+  backdrop-filter: blur(10px) saturate(1.25);
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
+  box-shadow: 0 16px 30px -14px rgba(4,24,48,0.65), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+.cs4d-trust i { color: #fbbf24 !important; filter: drop-shadow(0 2px 8px rgba(245,158,11,0.6)); }
+
+/* Primary CTA: deep blue gradient, gold sheen sweep, glow shadow. */
+.cs4d-cta {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(135deg, #00a6ff, #008cff 45%, #0066cc) !important;
+  box-shadow: 0 16px 34px -10px rgba(0,140,255,0.65), 0 4px 12px -4px rgba(0,80,160,0.5), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 6px rgba(0,40,80,0.35) !important;
+}
+.cs4d-cta::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,224,150,0.5) 50%, transparent 62%);
+  transform: translateX(-140%); transition: transform 0.85s cubic-bezier(0.22,1,0.36,1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cs4d-cta:hover::after { transform: translateX(140%); }
+  .cs4d-cta:hover { box-shadow: 0 22px 44px -12px rgba(0,140,255,0.75), 0 6px 16px -6px rgba(245,158,11,0.45), inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -2px 6px rgba(0,40,80,0.35) !important; }
+}
+.cs4d-cta-glass {
+  box-shadow: 0 16px 32px -14px rgba(4,24,48,0.7), inset 0 1px 0 rgba(255,255,255,0.4);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cs4d-cta-glass:hover { border-color: rgba(251,191,36,0.85) !important; box-shadow: 0 20px 40px -14px rgba(4,24,48,0.75), 0 0 0 1px rgba(251,191,36,0.35), inset 0 1px 0 rgba(255,255,255,0.45); }
+}
+
+/* Search card: gold/blue glow ring while any field is focused,
+   and each field lifts with its own focus halo. */
+.cs4d-search:focus-within {
+  box-shadow: 0 40px 78px -26px rgba(6,42,77,0.45), 0 0 0 2px rgba(0,140,255,0.35), 0 0 0 5px rgba(245,158,11,0.16), inset 0 1px 0 #ffffff !important;
+}
+.cs4d-search::before { transition: opacity 0.35s ease; }
+.cs4d-search:focus-within::before { opacity: 1; }
+.cs4d-search .grid > div { transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+.cs4d-search .grid > div:focus-within {
+  border-color: rgba(0,140,255,0.65) !important;
+  box-shadow: 0 10px 24px -12px rgba(0,140,255,0.45), inset 0 0 0 1px rgba(0,140,255,0.25);
+}
+
+/* Cards: gradient top edge that draws in on hover, tile turns a touch. */
+.lift-hover { position: relative; }
+.lift-hover::before {
+  content: ""; position: absolute; top: 0; left: 8%; right: 8%; height: 3px; z-index: 2;
+  border-radius: 0 0 9999px 9999px; pointer-events: none;
+  background: linear-gradient(90deg, #008cff, #f59e0b);
+  opacity: 0; transform: scaleX(0.4); transform-origin: center;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22,1,0.36,1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift-hover:hover::before { opacity: 1; transform: scaleX(1); }
+  .lift-hover:hover .feature-tile { transform: rotate(-6deg) scale(1.08); }
+}
+.feature-tile { transition: transform 0.4s cubic-bezier(0.22,1,0.36,1); }
+.glass-card { border-color: rgba(0,140,255,0.14); }
+
+/* Destination / stop photo cards: slower, deeper zoom + depth shadow. */
+.stop-card { box-shadow: 0 24px 44px -20px rgba(6,42,77,0.4); }
+.stop-card-img { transition-duration: 0.85s; }
+@media (hover: hover) and (pointer: fine) {
+  .stop-card:hover .stop-card-img { transform: scale(1.12); }
+}
+
+/* Section headings: gold underline that reveals on scroll into view. */
+main h2:not(.sr-only) {
+  padding-bottom: 0.55rem;
+  background: linear-gradient(90deg, #f59e0b, #008cff) left bottom / 72px 3px no-repeat;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main h2:not(.sr-only) {
+      animation: cs4d-underline linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    @keyframes cs4d-underline {
+      from { background-size: 0 3px; }
+      to { background-size: 72px 3px; }
+    }
+  }
+}
+
+/* Footer: layered depth gradient + soft top glow. */
+footer {
+  background-image: radial-gradient(120% 160% at 50% -20%, rgba(0,140,255,0.10), transparent 55%), radial-gradient(80% 120% at 85% 0%, rgba(245,158,11,0.08), transparent 50%);
+  box-shadow: inset 0 18px 32px -24px rgba(6,42,77,0.35);
+}
+
+/* Phones: chips stay, shadows lighter, nothing animates under finger. */
+@media (max-width: 767px) {
+  .cs4d-trust { padding: 0.55rem 0.65rem; border-radius: 0.85rem; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .cs4d-cta { box-shadow: 0 14px 28px -12px rgba(0,140,255,0.6), inset 0 1px 0 rgba(255,255,255,0.45) !important; }
+}
+
+/* Reduced motion: v2 movement off, depth stays. */
+@media (prefers-reduced-motion: reduce) {
+  .cs4d-header::after { animation: none; }
+  .cs4d-cta::after { display: none; }
+  .lift-hover::before { transition: none; }
+  .lift-hover:hover .feature-tile { transform: none; }
+  main h2:not(.sr-only) { animation: none !important; }
+}
