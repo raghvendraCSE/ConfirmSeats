@@ -6556,8 +6556,8 @@ const downloadTicketPdf = async () => {
                 alt={L("Purvanchal Expressway from above")}
                 className="cs4d-hero-img absolute inset-0 w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#0B1F3F]/85 via-[#0B1F3F]/45 to-transparent"></div>
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F3F]/55 via-transparent to-transparent"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0B1F3F]/60 via-[#0B1F3F]/25 to-transparent"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F3F]/30 via-transparent to-transparent"></div>
 
               <div className="cs4d-hero-copy relative z-10 p-6 sm:p-10 lg:p-14 max-w-3xl">
                 <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }} className="text-3xl sm:text-6xl font-extrabold tracking-tight leading-[1.05] text-white">
