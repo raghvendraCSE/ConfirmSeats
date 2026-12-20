@@ -694,16 +694,6 @@ function App() {
         </button>
         .
       </p>
-      <p className="text-[11px] text-slate-400 text-center leading-relaxed">
-        {L("ConfirmSeats is a booking platform connecting passengers with verified independent operators. Timings, fares and seat availability are as published by the operator.")}{" "}
-        <button
-          type="button"
-          onClick={() => openLegal("disclaimer")}
-          className="font-bold text-[#008CFF] hover:underline"
-        >
-          {L("Read our Disclaimer")}
-        </button>
-      </p>
     </div>
   );
   // Mobile navigation menu (hamburger, below md breakpoint only)
@@ -5325,7 +5315,7 @@ const downloadTicketPdf = async () => {
             value={operatorApplyForm.businessName}
             onChange={(e) => setApply("businessName", e.target.value)}
             className={OP_INPUT}
-            placeholder={L("For example, Awadh Royal Express")}
+            placeholder={L("Business name")}
           />
         </div>
         <div className="grid grid-cols-2 gap-2.5">
@@ -5419,19 +5409,11 @@ const downloadTicketPdf = async () => {
     );
 
     return (
-      <form onSubmit={handleAuthSubmit} className="space-y-3" noValidate>
-        <div>
-          <h2 className="text-lg font-extrabold text-brand-navy">
-            {L("Your account")}
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            {L("Create the login you will use for the operator portal. An admin reviews your account; after approval you can add your vehicle and documents from the operator portal.")}
-          </p>
-        </div>
+      <form onSubmit={handleAuthSubmit} className="space-y-2.5" noValidate>
 
-        <div className="grid grid-cols-2 gap-2.5">
-          <div className="sm:col-span-2">
-            <label className={OP_LABEL}>{L("Operator or business name")}</label>
+        <div className="grid grid-cols-1 gap-2.5">
+          <div >
+            <label className={OP_LABEL}>{L("Business name")}</label>
             <input
               autoComplete="organization"
               value={f.businessName}
@@ -5466,7 +5448,7 @@ const downloadTicketPdf = async () => {
               placeholder="+91 98765 43210"
             />
           </div>
-          <div className="sm:col-span-2">
+          <div >
             <label className={OP_LABEL}>{L("Email address")}</label>
             <input
               type="email"
@@ -5484,7 +5466,7 @@ const downloadTicketPdf = async () => {
             "password",
             showPassword,
             setShowPassword,
-            L("At least 8 characters, with a letter and a number"),
+            L("Password"),
           )}
           {passwordField(
             L("Confirm password"),
@@ -5494,9 +5476,7 @@ const downloadTicketPdf = async () => {
             L("Re-enter password"),
           )}
         </div>
-        {renderPasswordChecklist(authForm.password)}
-
-        <label className="flex items-start gap-3 text-xs text-slate-600 leading-relaxed cursor-pointer">
+        <label className="flex items-start gap-2 text-[11px] sm:text-xs text-slate-600 leading-snug cursor-pointer">
           <input
             type="checkbox"
             checked={f.consent}
@@ -5504,10 +5484,9 @@ const downloadTicketPdf = async () => {
             className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600"
           />
           <span>
-            {L("I confirm these details are mine and accurate. I understand an admin will review my account, and that I will add my vehicle and documents after approval.")}
+            {L("I confirm these details are mine and accurate.")}
           </span>
         </label>
-
 
         <button
           disabled={authBusy}
@@ -11857,6 +11836,10 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                   if (!driverForm.name.trim() || !driverForm.phone.trim()) { showToast(L("Driver name and phone are required."), "error"); return; }
                   if (driverForm.dlValidUpto && driverForm.dlValidUpto < new Date().toISOString().slice(0, 10)) { showToast(L("Driving licence has expired."), "error"); return; }
                   if (!driverFiles.dlFront || !driverFiles.dlBack || !driverFiles.photo) { showToast(L("Upload licence front photo, licence back photo and driver photo."), "error"); return; }
+                  const normPhone = (v) => String(v || "").replace(/\D/g, "").slice(-10);
+                  const normLic = (v) => String(v || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+                  const dupDriver = driverApplications.some((x) => x.operatorId === currentUser.id && x.status !== "REJECTED" && ((normPhone(driverForm.phone) && normPhone(x.phone) === normPhone(driverForm.phone)) || (normLic(driverForm.licenceNo) && normLic(x.licenceNo) === normLic(driverForm.licenceNo)))) || operatorStaffList.some((x) => /driver/i.test(x.role || "") && ((normPhone(driverForm.phone) && normPhone(x.phone) === normPhone(driverForm.phone)) || (normLic(driverForm.licenceNo) && normLic(x.licenceNo) === normLic(driverForm.licenceNo))) && driverApplications.find((a) => a.id === x.applicationId)?.status !== "REJECTED");
+                  if (dupDriver) { showToast(L("This driver is already added (same phone or licence number)."), "error"); return; }
                   setDriverSubmitting(true);
                   try {
                     const [dlFront, dlBack, driverPhoto] = await Promise.all([
