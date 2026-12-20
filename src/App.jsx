@@ -967,7 +967,7 @@ function App() {
   const [manifestOpen, setManifestOpen] = useState(false);
   const [expandedOperatorId, setExpandedOperatorId] = useState(null);
   const [expandedTripId, setExpandedTripId] = useState(null);
-  const [adminSectionOpen, setAdminSectionOpen] = useState({ operators: true, trips: true, passengers: true, bookings: true, sos: true, legacy: true, drivers: true, driverApproval: true, suspendedDrivers: true, operatorRequests: true, vehicles: true });
+  const [adminSectionOpen, setAdminSectionOpen] = useState({});
   const [expandedPassengerId, setExpandedPassengerId] = useState(null);
   const [expandedBookingId, setExpandedBookingId] = useState(null);
   const [expandedSosId, setExpandedSosId] = useState(null);
