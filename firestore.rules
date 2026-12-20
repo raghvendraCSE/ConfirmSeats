@@ -349,13 +349,16 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Legacy public operator status docs (old UPI ID / trial /
-    // free-publishing fields). Trip publishing is free and the ₹20 fee
-    // goes to the admin UPI, so nothing writes here any more; old docs
-    // stay readable so existing data does not break.
+    // Legacy operator status docs (old UPI ID / trial / free-publishing
+    // fields). Trip publishing is free and the ₹20 fee goes to the admin
+    // UPI, so nothing writes here any more. Security batch (20 Dec 2026):
+    // old docs may still carry an operator UPI ID, so they are admin-only
+    // now — no signed-in list/get. An admin may delete them (admin panel
+    // cleanup button); nobody may create or update them.
     match /operatorStatus/{operatorId} {
-      allow get, list: if signedIn();
-      allow create, update, delete: if false;
+      allow get, list: if isAdmin();
+      allow create, update: if false;
+      allow delete: if isAdmin();
     }
 
     match /paymentsConfig/{configId} {
@@ -726,7 +729,13 @@ service cloud.firestore {
       // exists() check short-circuits so get() is never evaluated on a
       // missing share doc.
       allow get: if exists(/databases/$(database)/documents/tripShares/$(tripId))
-        && get(/databases/$(database)/documents/tripShares/$(tripId)).data.expiresAt > request.time;
+        && get(/databases/$(database)/documents/tripShares/$(tripId)).data.expiresAt > request.time
+        // 72-hour hard cap from share creation, enforced here too so a
+        // share created before the cap (or with a far-future expiry)
+        // cannot keep the position public for longer than 72 hours.
+        && get(/databases/$(database)/documents/tripShares/$(tripId)).data.createdAt is timestamp
+        && get(/databases/$(database)/documents/tripShares/$(tripId)).data.createdAt
+          + duration.value(72, 'h') > request.time;
       allow get: if verifiedUser() && (
         isAdmin()
         || resource.data.operatorId == request.auth.uid
@@ -768,7 +777,10 @@ service cloud.firestore {
     // delete it, which stops sharing at once. The rule cannot verify
     // the creator holds a booking on the trip (rules cannot query), so
     // creation is limited to the signed-in user's own uid — the client
-    // only offers the button to booked passengers.
+    // only offers the button to booked passengers. Security batch
+    // (20 Dec 2026): expiry is capped at 72 hours from creation, so a
+    // hand-crafted client cannot make a trip's live GPS public for
+    // weeks; the client applies the same cap.
     match /tripShares/{tripId} {
       allow get: if true;
       allow list: if false;
@@ -776,8 +788,11 @@ service cloud.firestore {
         && request.resource.data.tripId == tripId
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.shareId is string
-        && request.resource.data.createdAt is timestamp
+        && request.resource.data.createdAt == request.time
         && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt
+          <= request.time + duration.value(72, 'h')
         && request.resource.data.keys().hasOnly([
           'tripId', 'shareId', 'createdBy', 'createdAt', 'expiresAt'
         ]);
@@ -1298,7 +1313,7 @@ service cloud.firestore {
           'TRIP_HIDDEN', 'TRIP_RESTORED', 'TRIP_CANCELLED_BY_ADMIN',
           'BOOKING_CANCELLED_BY_ADMIN',
           'PASSENGER_BLOCKED', 'PASSENGER_UNBLOCKED',
-          'DRIVER_PHONE_MIGRATION'
+          'DRIVER_PHONE_MIGRATION', 'OPERATOR_STATUS_CLEANUP'
         ]
         && request.resource.data.targetType is string
         && request.resource.data.targetType.size() < 50

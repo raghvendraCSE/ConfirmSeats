@@ -1215,6 +1215,43 @@ export async function moveLegacyTripDriverPhones(user) {
   return { cleaned, remaining: remainingIds.length, remainingIds, failed };
 }
 
+// ADMIN ONE-OFF: deletes the legacy operatorStatus/{operatorId} docs.
+// Nothing writes them any more (publishing is free, the ₹20 fee goes to
+// the admin UPI), but old docs may still carry an operator UPI ID. The
+// rules already make them admin-only; this removes them for good.
+// Idempotent: a second run deletes 0. The report carries doc ids and
+// counts only, never a UPI ID or any other field value.
+export async function deleteLegacyOperatorStatus(user) {
+  if (user?.role !== "ADMIN") {
+    throw new Error("Only an administrator can run this.");
+  }
+
+  const snapshot = await getDocs(collection(db, "operatorStatus"));
+  let deleted = 0;
+  const failed = [];
+
+  // Delete in batches; one failed batch must not stop the rest.
+  for (let i = 0; i < snapshot.docs.length; i += 400) {
+    const chunk = snapshot.docs.slice(i, i + 400);
+    try {
+      const batch = writeBatch(db);
+      chunk.forEach((entry) => batch.delete(entry.ref));
+      await batch.commit();
+      deleted += chunk.length;
+    } catch (error) {
+      chunk.forEach((entry) =>
+        failed.push({
+          id: entry.id,
+          reason: error?.code || error?.message || "unknown",
+        }),
+      );
+    }
+  }
+
+  const after = await getDocs(collection(db, "operatorStatus"));
+  return { deleted, remaining: after.size, failed };
+}
+
 // ---------------------------------------------------------------------------
 // v2.5: Trip ratings. tripRatings/{bookingId} — ONE rating per booking, created
 // by the passenger after the operator has ended the trip (trip COMPLETED).

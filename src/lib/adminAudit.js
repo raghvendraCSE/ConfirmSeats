@@ -36,6 +36,7 @@ export const ADMIN_AUDIT_ACTIONS = [
   "PASSENGER_BLOCKED",
   "PASSENGER_UNBLOCKED",
   "DRIVER_PHONE_MIGRATION",
+  "OPERATOR_STATUS_CLEANUP",
 ];
 
 // Audit entry data, shared by logAdminAction and by callers that put

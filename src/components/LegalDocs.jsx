@@ -137,6 +137,10 @@ const DOCS = {
         "When a vehicle RC is verified, we store the verification result (verified or not, vehicle class, and whether the vehicle is commercial) — not the vehicle owner's personal details.",
       ],
       [
+        "Document photos and AI/OCR services",
+        "When an operator or driver uploads a driving licence or vehicle RC photo for verification, the photo (or the text read from it) may be sent to third-party OCR and AI services (such as OCR.space, Google Gemini and Groq) only to read the details printed on the document and fill the verification form. We do not sell this information, and it is not used for advertising. The document itself stays in access-controlled storage; only the operator and the ConfirmSeats admin can open it.",
+      ],
+      [
         "Storage and security",
         "Data is stored with Firebase (Google Cloud) and protected by access controls. Passwords are never stored in plain text. Access to your data inside ConfirmSeats is limited to what is needed to run the Service and support you.",
       ],
@@ -209,7 +213,7 @@ export default function LegalDocContent({ doc, L = (s) => s }) {
   return (
     <div className="space-y-4 text-xs text-slate-600 leading-relaxed">
       <h3 className="text-lg font-bold text-brand-navy">{L(d.title)}</h3>
-      <p className="text-slate-400">{L("Last updated: 11 December 2026")}</p>
+      <p className="text-slate-400">{L("Last updated: 20 December 2026")}</p>
       <p>{L(d.intro)}</p>
       <p>{L("ConfirmSeats is a proprietorship owned by Raghavendra Nath Chaturvedi.")}</p>
       {d.sections.map(([heading, text], i) => (

@@ -33,6 +33,24 @@ export const firebaseApp = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
 
+// App Check (security batch, 20 Dec 2026): only starts when a reCAPTCHA
+// v3 site key is configured (VITE_FIREBASE_APPCHECK_SITE_KEY, from
+// Firebase Console -> App Check after registering this web app). With
+// no key nothing changes; functions do not enforce App Check yet, so
+// enabling the key first only feeds the Console metrics. Enforce in
+// the functions only after the metrics show real traffic passing.
+const appCheckSiteKey = import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY;
+if (appCheckSiteKey && typeof window !== "undefined") {
+  import("firebase/app-check")
+    .then(({ initializeAppCheck, ReCaptchaV3Provider }) => {
+      initializeAppCheck(firebaseApp, {
+        provider: new ReCaptchaV3Provider(appCheckSiteKey),
+        isTokenAutoRefreshEnabled: true,
+      });
+    })
+    .catch((error) => console.warn("App Check init failed:", error));
+}
+
 export const auth = getAuth(firebaseApp);
 export const db = getFirestore(firebaseApp);
 // Firebase Storage (12 Dec 2026) — profile photos + operator documents.
