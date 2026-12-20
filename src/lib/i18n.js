@@ -2100,6 +2100,8 @@ export const HI_TEXT = {
   "Send a message first, then you can send a photo.": "पहले संदेश भेजें, फिर फ़ोटो भेज सकते हैं।",
   "Please choose an image up to 5 MB.": "कृपया 5 MB तक की तस्वीर चुनें।",
   "Photo could not be sent. Check your connection and try again.": "फ़ोटो नहीं भेजी जा सकी। अपना कनेक्शन जाँचकर फिर कोशिश करें।",
+  "Photo could not be read online. Trying in your browser…": "फ़ोटो ऑनलाइन नहीं पढ़ी जा सकी। आपके ब्राउज़र में कोशिश कर रहे हैं…",
+  "Details read from the photo. Please check once.": "फ़ोटो से जानकारी पढ़ ली गई है। कृपया एक बार जाँच लें।",
   "Support is online — replies usually come within a few minutes.": "सहायता टीम ऑनलाइन है — जवाब आमतौर पर कुछ मिनटों में आ जाता है।",
   "Support is offline right now — leave your message and we will reply here.": "सहायता टीम अभी ऑफ़लाइन है — अपना संदेश छोड़ दें, हम यहीं जवाब देंगे।",
   "Offline": "ऑफ़लाइन",
