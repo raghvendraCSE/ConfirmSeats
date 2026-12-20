@@ -6047,7 +6047,7 @@ const downloadTicketPdf = async () => {
               <div className="absolute inset-0 bg-gradient-to-r from-[#062A4D]/85 via-[#062A4D]/45 to-transparent"></div>
               <div className="absolute inset-0 bg-gradient-to-t from-[#062A4D]/55 via-transparent to-transparent"></div>
 
-              <div className="relative z-10 p-6 sm:p-10 lg:p-14 max-w-3xl">
+              <div className="cs4d-hero-copy relative z-10 p-6 sm:p-10 lg:p-14 max-w-3xl">
                 <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }} className="text-3xl sm:text-6xl font-extrabold tracking-tight leading-[1.05] text-white">
                   <span className="block">{t("hero.titleA")}</span>
                   <span className="block text-[#008CFF] [text-shadow:0_2px_14px_rgba(0,0,0,0.5)]">{t("hero.titleB")}</span>
@@ -6070,7 +6070,7 @@ const downloadTicketPdf = async () => {
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.96 }}
                     transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                    className="bg-[#008CFF] hover:bg-[#0066CC] text-white font-extrabold px-7 py-3.5 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2 w-full sm:w-auto order-1 shadow-lg shadow-black/25"
+                    className="cs4d-cta bg-[#008CFF] hover:bg-[#0066CC] text-white font-extrabold px-7 py-3.5 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2 w-full sm:w-auto order-1 shadow-lg shadow-black/25"
                   >
                     <i className="fa-solid fa-chair"></i> {t("hero.cta")}
                   </motion.button>
@@ -6079,7 +6079,7 @@ const downloadTicketPdf = async () => {
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.96 }}
                     transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                    className="bg-[#062A4D]/40 backdrop-blur-md border border-white/60 text-white font-extrabold px-7 py-3.5 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2 w-full sm:w-auto order-2"
+                    className="cs4d-cta-glass bg-[#062A4D]/40 backdrop-blur-md border border-white/60 text-white font-extrabold px-7 py-3.5 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2 w-full sm:w-auto order-2"
                   >
                     <i className="fa-solid fa-location-dot"></i> {t("hero.track")}
                   </motion.button>
@@ -6093,7 +6093,7 @@ const downloadTicketPdf = async () => {
                     { icon: "fa-indian-rupee-sign", value: t("hero.chipAdvance") },
                     { icon: "fa-headset", value: t("hero.chipCitiesCovered") },
                   ].map((item) => (
-                    <motion.div key={item.value} variants={staggerItem} className="flex items-start gap-2.5">
+                    <motion.div key={item.value} variants={staggerItem} className="cs4d-trust flex items-start gap-2.5">
                       <i className={`fa-solid ${item.icon} text-[#008CFF] text-xl mt-0.5 [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]`}></i>
                       <span className="text-sm font-bold leading-snug text-white">{item.value}</span>
                     </motion.div>
@@ -6211,7 +6211,7 @@ const downloadTicketPdf = async () => {
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                  className="hidden lg:flex items-center justify-center gap-2 bg-[#008CFF] hover:bg-[#0066CC] text-white font-extrabold text-base px-8 rounded-2xl shadow-lg shadow-[#008CFF]/25 whitespace-nowrap"
+                  className="cs4d-cta hidden lg:flex items-center justify-center gap-2 bg-[#008CFF] hover:bg-[#0066CC] text-white font-extrabold text-base px-8 rounded-2xl shadow-lg shadow-[#008CFF]/25 whitespace-nowrap"
                 >
                   <i className="fa-solid fa-magnifying-glass"></i>
                   {searchVehicleTab === "BUS" ? t("search.searchBuses") : searchVehicleTab === "CAR" ? t("search.searchCars") : t("search.search")}

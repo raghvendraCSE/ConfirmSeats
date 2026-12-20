@@ -402,3 +402,152 @@
   .lift-hover:hover { transform: none; }
   .btn-glow:active, .btn-sheen:active { transform: none; }
 }
+
+/* ---------- 4D depth look v2 — aur zyada premium (20 Dec 2026) ----------
+   Same safety rules as v1: CSS-first, transform/opacity/filter only,
+   no layout change, no new text, touch gets no tilt/parallax. */
+
+/* Selection + elegant desktop scrollbar in brand colours. */
+::selection { background: rgba(245, 158, 11, 0.38); color: #062a4d; }
+@media (hover: hover) and (pointer: fine) {
+  html::-webkit-scrollbar { width: 10px; }
+  html::-webkit-scrollbar-track { background: #eef4fb; }
+  html::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #0a2e4f, #008cff 70%, #f59e0b);
+    border-radius: 9999px; border: 2px solid #eef4fb;
+  }
+  html { scrollbar-width: thin; scrollbar-color: #0a2e4f #eef4fb; }
+}
+
+/* Header hairline: slow gold sheen travelling along the edge. */
+.cs4d-header::after {
+  background: linear-gradient(90deg, transparent, rgba(245,158,11,0.9) 25%, rgba(255,236,190,0.95) 50%, rgba(0,140,255,0.9) 75%, transparent);
+  background-size: 220% 100%;
+  animation: cs4d-hairline 7s ease-in-out infinite alternate;
+}
+@keyframes cs4d-hairline { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+.nav-link::after { background: linear-gradient(90deg, #008cff, #f59e0b); }
+
+/* Hero copy: layered text depth, gradient shine on the blue line,
+   gold-to-blue tagline bar. Entrance motion stays framer's. */
+.cs4d-hero-copy h1 { text-shadow: 0 2px 6px rgba(4,24,48,0.45), 0 14px 38px rgba(4,24,48,0.5); }
+.cs4d-hero-copy h1 > span:nth-child(2) {
+  background: linear-gradient(92deg, #38b6ff, #008cff 45%, #7dd3fc 80%, #fbbf24 130%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px 14px rgba(0,140,255,0.45));
+}
+.cs4d-hero-copy > p:first-of-type > span:first-child {
+  background: linear-gradient(90deg, #f59e0b, #008cff) !important;
+  box-shadow: 0 2px 10px rgba(245,158,11,0.55);
+}
+.cs4d-hero-copy > p { text-shadow: 0 1px 10px rgba(4,24,48,0.55); }
+
+/* Trust items become floating glass chips with gold icons. */
+.cs4d-trust {
+  padding: 0.65rem 0.8rem; border-radius: 1rem;
+  background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05));
+  border: 1px solid rgba(255,255,255,0.28);
+  backdrop-filter: blur(10px) saturate(1.25);
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
+  box-shadow: 0 16px 30px -14px rgba(4,24,48,0.65), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+.cs4d-trust i { color: #fbbf24 !important; filter: drop-shadow(0 2px 8px rgba(245,158,11,0.6)); }
+
+/* Primary CTA: deep blue gradient, gold sheen sweep, glow shadow. */
+.cs4d-cta {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(135deg, #00a6ff, #008cff 45%, #0066cc) !important;
+  box-shadow: 0 16px 34px -10px rgba(0,140,255,0.65), 0 4px 12px -4px rgba(0,80,160,0.5), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 6px rgba(0,40,80,0.35) !important;
+}
+.cs4d-cta::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,224,150,0.5) 50%, transparent 62%);
+  transform: translateX(-140%); transition: transform 0.85s cubic-bezier(0.22,1,0.36,1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cs4d-cta:hover::after { transform: translateX(140%); }
+  .cs4d-cta:hover { box-shadow: 0 22px 44px -12px rgba(0,140,255,0.75), 0 6px 16px -6px rgba(245,158,11,0.45), inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -2px 6px rgba(0,40,80,0.35) !important; }
+}
+.cs4d-cta-glass {
+  box-shadow: 0 16px 32px -14px rgba(4,24,48,0.7), inset 0 1px 0 rgba(255,255,255,0.4);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cs4d-cta-glass:hover { border-color: rgba(251,191,36,0.85) !important; box-shadow: 0 20px 40px -14px rgba(4,24,48,0.75), 0 0 0 1px rgba(251,191,36,0.35), inset 0 1px 0 rgba(255,255,255,0.45); }
+}
+
+/* Search card: gold/blue glow ring while any field is focused,
+   and each field lifts with its own focus halo. */
+.cs4d-search:focus-within {
+  box-shadow: 0 40px 78px -26px rgba(6,42,77,0.45), 0 0 0 2px rgba(0,140,255,0.35), 0 0 0 5px rgba(245,158,11,0.16), inset 0 1px 0 #ffffff !important;
+}
+.cs4d-search::before { transition: opacity 0.35s ease; }
+.cs4d-search:focus-within::before { opacity: 1; }
+.cs4d-search .grid > div { transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+.cs4d-search .grid > div:focus-within {
+  border-color: rgba(0,140,255,0.65) !important;
+  box-shadow: 0 10px 24px -12px rgba(0,140,255,0.45), inset 0 0 0 1px rgba(0,140,255,0.25);
+}
+
+/* Cards: gradient top edge that draws in on hover, tile turns a touch. */
+.lift-hover { position: relative; }
+.lift-hover::before {
+  content: ""; position: absolute; top: 0; left: 8%; right: 8%; height: 3px; z-index: 2;
+  border-radius: 0 0 9999px 9999px; pointer-events: none;
+  background: linear-gradient(90deg, #008cff, #f59e0b);
+  opacity: 0; transform: scaleX(0.4); transform-origin: center;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22,1,0.36,1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift-hover:hover::before { opacity: 1; transform: scaleX(1); }
+  .lift-hover:hover .feature-tile { transform: rotate(-6deg) scale(1.08); }
+}
+.feature-tile { transition: transform 0.4s cubic-bezier(0.22,1,0.36,1); }
+.glass-card { border-color: rgba(0,140,255,0.14); }
+
+/* Destination / stop photo cards: slower, deeper zoom + depth shadow. */
+.stop-card { box-shadow: 0 24px 44px -20px rgba(6,42,77,0.4); }
+.stop-card-img { transition-duration: 0.85s; }
+@media (hover: hover) and (pointer: fine) {
+  .stop-card:hover .stop-card-img { transform: scale(1.12); }
+}
+
+/* Section headings: gold underline that reveals on scroll into view. */
+main h2:not(.sr-only) {
+  padding-bottom: 0.55rem;
+  background: linear-gradient(90deg, #f59e0b, #008cff) left bottom / 72px 3px no-repeat;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main h2:not(.sr-only) {
+      animation: cs4d-underline linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    @keyframes cs4d-underline {
+      from { background-size: 0 3px; }
+      to { background-size: 72px 3px; }
+    }
+  }
+}
+
+/* Footer: layered depth gradient + soft top glow. */
+footer {
+  background-image: radial-gradient(120% 160% at 50% -20%, rgba(0,140,255,0.10), transparent 55%), radial-gradient(80% 120% at 85% 0%, rgba(245,158,11,0.08), transparent 50%);
+  box-shadow: inset 0 18px 32px -24px rgba(6,42,77,0.35);
+}
+
+/* Phones: chips stay, shadows lighter, nothing animates under finger. */
+@media (max-width: 767px) {
+  .cs4d-trust { padding: 0.55rem 0.65rem; border-radius: 0.85rem; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .cs4d-cta { box-shadow: 0 14px 28px -12px rgba(0,140,255,0.6), inset 0 1px 0 rgba(255,255,255,0.45) !important; }
+}
+
+/* Reduced motion: v2 movement off, depth stays. */
+@media (prefers-reduced-motion: reduce) {
+  .cs4d-header::after { animation: none; }
+  .cs4d-cta::after { display: none; }
+  .lift-hover::before { transition: none; }
+  .lift-hover:hover .feature-tile { transform: none; }
+  main h2:not(.sr-only) { animation: none !important; }
+}
