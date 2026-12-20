@@ -480,3 +480,27 @@ test("authDomain is the site domain, not firebaseapp.com (phone Google redirect)
     "sw.js config copy must match firebase.js authDomain",
   );
 });
+
+test("OCR failures say why, and the client message stays plain", () => {
+  // 21 Dec 2026: every engine failure used to surface as "OCR keys are
+  // not set yet" even when keys existed and the engines had failed for
+  // quota/key/billing reasons, and the log carried no reason at all.
+  const ocr = readFileSync(
+    new URL("../src/functions/ocr.js", import.meta.url),
+    "utf8",
+  );
+  assert.ok(ocr.includes('defineSecret("GOOGLE_VISION_API_KEY")'), "Vision secret must be wired");
+  assert.ok(ocr.includes("viaGoogleVision"), "Vision engine missing");
+  assert.ok(ocr.includes('"no-keys"'), "no-keys failure must be distinct");
+  assert.ok(ocr.includes('"engines-failed"'), "engine failure must be distinct");
+  assert.ok(ocr.includes("attempts"), "per-engine attempts must reach the client");
+  assert.ok(!ocr.includes('throw new Error("OCR.space failed")'), "bare OCR.space error is back");
+  assert.ok(!ocr.includes('throw new Error("Gemini failed")'), "bare Gemini error is back");
+  const app = readFileSync(new URL("../src/App.jsx", import.meta.url), "utf8");
+  assert.ok(!app.includes("Cloud OCR failed:"), "technical OCR line must not reach the operator");
+  assert.ok(
+    app.includes("Photo could not be read online. Trying in your browser"),
+    "plain OCR fallback message missing",
+  );
+  assert.ok(app.includes("imageFileToBase64"), "photo must be shrunk before cloud OCR");
+});

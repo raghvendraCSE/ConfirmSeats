@@ -8,6 +8,7 @@ const { defineSecret } = require("firebase-functions/params");
 
 const OCR_SPACE_API_KEY = defineSecret("OCR_SPACE_API_KEY");
 const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
+const GOOGLE_VISION_API_KEY = defineSecret("GOOGLE_VISION_API_KEY");
 const GROQ_API_KEY = defineSecret("GROQ_API_KEY");
 const REGION = "asia-south1";
 
@@ -85,6 +86,16 @@ const GEMINI_PROMPT =
   '"licence_class", "emergency_contact", "raw_text". Use an empty string for anything you cannot see clearly - never ' +
   "guess or invent. Dates as DD-MM-YYYY. licence_number with no spaces.";
 
+// Provider error text for logs/attempts (21 Dec 2026): status + the
+// provider's own message, so a failure says WHY (quota, bad key, billing
+// cap) instead of a bare "failed". The key itself is stripped out first —
+// a provider message must never carry a secret into logs or the client.
+function safeDetail(value, apiKey) {
+  let text = Array.isArray(value) ? value.join("; ") : String(value || "");
+  if (apiKey) text = text.split(apiKey).join("[redacted]");
+  return text.replace(/\s+/g, " ").trim().slice(0, 240);
+}
+
 async function viaOcrSpace(apiKey, base64) {
   const form = new FormData();
   form.append("base64Image", "data:image/jpeg;base64," + base64);
@@ -98,7 +109,15 @@ async function viaOcrSpace(apiKey, base64) {
   });
   const data = await resp.json().catch(() => null);
   const text = data?.ParsedResults?.[0]?.ParsedText || "";
-  if (!resp.ok || !text) throw new Error("OCR.space failed");
+  if (!resp.ok || data?.IsErroredOnProcessing || !text) {
+    const detail = safeDetail(
+      data?.ErrorMessage || data?.ParsedResults?.[0]?.ErrorMessage || data?.ErrorDetails,
+      apiKey,
+    );
+    throw new Error(
+      "OCR.space HTTP " + resp.status + (detail ? ": " + detail : ": no text returned"),
+    );
+  }
   return { engine: "ocrspace", text, fields: null };
 }
 
@@ -119,13 +138,50 @@ async function viaGemini(apiKey, base64, prompt = GEMINI_PROMPT) {
   );
   const data = await resp.json().catch(() => null);
   const raw = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-  if (!resp.ok || !raw) throw new Error("Gemini failed");
+  if (!resp.ok || !raw) {
+    const detail = safeDetail(
+      data?.error?.message || data?.promptFeedback?.blockReason,
+      apiKey,
+    );
+    throw new Error(
+      "Gemini HTTP " + resp.status + (detail ? ": " + detail : ": no text returned"),
+    );
+  }
   let fields = null;
   try { fields = JSON.parse(raw); } catch { fields = null; }
   return { engine: "gemini", text: fields?.raw_text || raw, fields };
 }
 
 
+
+// Third engine (21 Dec 2026): the GOOGLE_VISION_API_KEY secret already
+// exists in Secret Manager, it just was never wired up. Key goes in a
+// header, never in the URL, so it cannot land in request logs.
+async function viaGoogleVision(apiKey, base64) {
+  const resp = await fetch("https://vision.googleapis.com/v1/images:annotate", {
+    method: "POST",
+    headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      requests: [{
+        image: { content: base64 },
+        features: [{ type: "DOCUMENT_TEXT_DETECTION" }],
+      }],
+    }),
+  });
+  const data = await resp.json().catch(() => null);
+  const first = data?.responses?.[0] || {};
+  const text = first.fullTextAnnotation?.text || "";
+  if (!resp.ok || first.error || !text) {
+    const detail = safeDetail(
+      first.error?.message || data?.error?.message,
+      apiKey,
+    );
+    throw new Error(
+      "Google Vision HTTP " + resp.status + (detail ? ": " + detail : ": no text returned"),
+    );
+  }
+  return { engine: "googlevision", text, fields: null };
+}
 
 async function groqFields(apiKey, text, kind = "licence") {
   const resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -145,12 +201,17 @@ async function groqFields(apiKey, text, kind = "licence") {
   });
   const data = await resp.json().catch(() => null);
   const raw = data?.choices?.[0]?.message?.content || "";
-  if (!resp.ok || !raw) throw new Error("Groq failed");
+  if (!resp.ok || !raw) {
+    const detail = safeDetail(data?.error?.message, apiKey);
+    throw new Error(
+      "Groq HTTP " + resp.status + (detail ? ": " + detail : ": no fields returned"),
+    );
+  }
   return JSON.parse(raw);
 }
 
 exports.readLicenceOcr = onCall(
-  { region: REGION, secrets: [OCR_SPACE_API_KEY, GEMINI_API_KEY, GROQ_API_KEY] },
+  { region: REGION, secrets: [OCR_SPACE_API_KEY, GEMINI_API_KEY, GOOGLE_VISION_API_KEY, GROQ_API_KEY] },
   async (request) => {
     if (!request.auth) throw new HttpsError("unauthenticated", "Please sign in.");
     // Per-user OCR budget: onboarding needs a handful of scans (licence
@@ -164,23 +225,49 @@ exports.readLicenceOcr = onCall(
     }
     const kind = request.data?.kind === "rc" ? "rc" : "licence";
     const engines = [
-      [OCR_SPACE_API_KEY.value(), viaOcrSpace],
-      [GEMINI_API_KEY.value(), (k, b) => viaGemini(k, b, kind === "rc" ? RC_GEMINI_PROMPT : GEMINI_PROMPT)],
+      { name: "ocrspace", key: OCR_SPACE_API_KEY.value(), run: viaOcrSpace },
+      { name: "gemini", key: GEMINI_API_KEY.value(), run: (k, b) => viaGemini(k, b, kind === "rc" ? RC_GEMINI_PROMPT : GEMINI_PROMPT) },
+      { name: "googlevision", key: GOOGLE_VISION_API_KEY.value(), run: viaGoogleVision },
     ];
+    // Two different failures, two different messages (21 Dec 2026): no
+    // keys configured at all vs keys present but every engine failed.
+    // The old code said "keys are not set yet" for both, which sent the
+    // owner hunting for keys that were already there.
+    if (!engines.some((engine) => engine.key)) {
+      console.log("OCR: no engine keys configured");
+      throw new HttpsError("failed-precondition", "OCR keys are not set yet.", {
+        reason: "no-keys",
+        attempts: [],
+      });
+    }
     const attempts = [];
-    for (const [key, run] of engines) {
-      if (!key) continue;
+    for (const engine of engines) {
+      if (!engine.key) {
+        attempts.push(engine.name + ": key not set, skipped");
+        continue;
+      }
       try {
-        const result = await run(key, base64);
+        const result = await engine.run(engine.key, base64);
         console.log("OCR engine", result.engine, "textLen", (result.text || "").length);
         if (!result.fields && result.text && GROQ_API_KEY.value()) {
-          try { result.fields = await groqFields(GROQ_API_KEY.value(), result.text, kind); } catch { /* keep text */ }
+          try {
+            result.fields = await groqFields(GROQ_API_KEY.value(), result.text, kind);
+          } catch (e) {
+            console.log("OCR groq fields failed", e.message);
+          }
         }
         result.attempts = attempts;
         return result;
-      } catch (e) { console.log("OCR engine failed", e.message); attempts.push(run.name + ": " + e.message); }
+      } catch (e) {
+        console.log("OCR engine failed", engine.name, e.message);
+        attempts.push(engine.name + ": " + e.message);
+      }
     }
-    throw new HttpsError("failed-precondition", "OCR keys are not set yet.");
+    console.log("OCR: every engine failed", attempts.join(" | "));
+    throw new HttpsError("unavailable", "Cloud OCR could not read this photo.", {
+      reason: "engines-failed",
+      attempts,
+    });
   },
 );
 

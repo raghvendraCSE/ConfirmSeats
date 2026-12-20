@@ -4908,15 +4908,47 @@ const downloadTicketPdf = async () => {
   };
 
 
+  // Shrink the photo before cloud OCR (21 Dec 2026): a full phone photo
+  // can pass the function's size limit and fail before any engine runs.
+  // 1600px wide JPEG is plenty for licence/RC print; step down further
+  // only if the file is still heavy. Falls back to the original bytes
+  // when the browser cannot decode the image.
+  const imageFileToBase64 = async (file) => {
+    const toBase64 = async (blob) => {
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(binary);
+    };
+    const bitmap = await createImageBitmap(file).catch(() => null);
+    if (!bitmap) return toBase64(file);
+    const steps = [
+      [1600, 0.82],
+      [1280, 0.75],
+      [1024, 0.68],
+    ];
+    let blob = null;
+    for (const [maxDim, quality] of steps) {
+      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+      if (blob && blob.size <= 1800 * 1024) break;
+    }
+    return toBase64(blob || file);
+  };
+
   const handleRcOcr = async (file) => {
     if (!file || file.type === "application/pdf") return;
     try {
       const { httpsCallable } = await import("firebase/functions");
       const { functions } = await import("./lib/firebase.js");
-      const buf = await file.arrayBuffer();
-      let binary = "";
-      new Uint8Array(buf).forEach((b) => { binary += String.fromCharCode(b); });
-      const res = await httpsCallable(functions, "readLicenceOcr")({ imageBase64: btoa(binary), kind: "rc" });
+      const imageBase64 = await imageFileToBase64(file);
+      const res = await httpsCallable(functions, "readLicenceOcr")({ imageBase64, kind: "rc" });
       const f = res.data?.fields || {};
       const text = res.data?.text || "";
       const toInput = (v) => { const m = String(v || "").match(/(\d{2})[-/.](\d{2})[-/.](\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ""; };
@@ -4934,7 +4966,11 @@ const downloadTicketPdf = async () => {
         insuranceValidUpto: toInput(f.insurance_valid_until) || prev.insuranceValidUpto,
       }));
       showToast(L("Vehicle details auto-filled from RC photo. Please check once."), "success");
-    } catch { /* RC OCR is best-effort */ }
+    } catch (e) {
+      // RC OCR is best-effort for the user; the reason still goes to the
+      // console (with per-engine attempts) instead of vanishing.
+      console.warn("RC OCR failed:", e?.message, e?.details?.attempts || []);
+    }
   };
   const handleLicenceOcr = async (file) => {
     if (!file) return;
@@ -4954,12 +4990,13 @@ const downloadTicketPdf = async () => {
       try {
         const { httpsCallable } = await import("firebase/functions");
         const { functions } = await import("./lib/firebase.js");
-        const buf = await file.arrayBuffer();
-        let binary = "";
-        new Uint8Array(buf).forEach((b) => { binary += String.fromCharCode(b); });
-        const res = await httpsCallable(functions, "readLicenceOcr")({ imageBase64: btoa(binary) });
+        const imageBase64 = await imageFileToBase64(file);
+        const res = await httpsCallable(functions, "readLicenceOcr")({ imageBase64 });
         const f = res.data?.fields;
-        setDriverOcrDetail("Extracted by: " + (res.data?.engine || "cloud OCR") + (res.data?.attempts?.length ? " | Failed: " + res.data.attempts.join(", ") : ""));
+        if (res.data?.attempts?.length) {
+          console.warn("Licence OCR engine attempts:", res.data.attempts);
+        }
+        setDriverOcrDetail(L("Details read from the photo. Please check once."));
         if (f && (f.licence_number || f.name)) {
           const toInput = (v) => { const m = String(v || "").match(/(\d{2})[-/.](\d{2})[-/.](\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ""; };
           setDriverForm((prev) => ({
@@ -4998,7 +5035,12 @@ const downloadTicketPdf = async () => {
           showToast(L("Driver details auto-filled from licence photo. Please check once."), "success");
           return;
         }
-      } catch (e) { setDriverOcrDetail("Cloud OCR failed: " + (e?.message || "unknown") + " | Trying browser OCR"); }
+      } catch (e) {
+        // Plain message for the operator (21 Dec 2026); the technical
+        // reason and per-engine attempts stay in the console/log.
+        console.warn("Licence cloud OCR failed:", e?.message, e?.details?.attempts || []);
+        setDriverOcrDetail(L("Photo could not be read online. Trying in your browser…"));
+      }
       // Preprocess: upscale + grayscale + contrast so OCR reads small
       // licence print better (15 Dec 2026).
       const bitmap = await createImageBitmap(file).catch(() => null);
