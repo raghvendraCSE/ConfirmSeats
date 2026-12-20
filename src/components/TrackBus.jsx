@@ -232,7 +232,7 @@ export default function TrackBus({ trips, preselectTrip, onBack, t, boardingStop
       </div>
 
       <div>
-        <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] flex items-center gap-2">
+        <h2 className="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
           <i className="fa-solid fa-location-dot text-[#008CFF]"></i>
           {t ? t("track.title") : L("Track Your Bus or Car — Live")}
         </h2>
