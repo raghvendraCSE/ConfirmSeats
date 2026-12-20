@@ -5512,7 +5512,7 @@ const downloadTicketPdf = async () => {
       )}
       {/* MAIN APP HEADER */}
       <header className="cs4d-header sticky top-0 z-40 bg-[#0B1F3F] border-b border-white/10 shadow-lg shadow-slate-900/20">
-        <div className="w-full mx-auto px-3 sm:px-5 xl:px-6 2xl:px-8 min-[1800px]:px-12 min-h-16 2xl:min-h-[72px] py-2 xl:py-0 flex flex-wrap items-center gap-x-3 2xl:gap-x-4 min-[1800px]:gap-x-4 gap-y-2">
+        <div className="w-full mx-auto px-3 sm:px-4 xl:px-4 2xl:px-8 min-[1800px]:px-12 min-h-16 2xl:min-h-[72px] py-2 xl:py-0 flex flex-wrap items-center gap-x-2 2xl:gap-x-3 min-[1800px]:gap-x-4 gap-y-2">
           {/* Brand Logo & Tagline */}
           <motion.div
             className="flex items-center space-x-2 cursor-pointer group shrink-0 min-w-0"
@@ -5533,7 +5533,7 @@ const downloadTicketPdf = async () => {
           </motion.div>
 
           {/* Navigation Links for Desktop */}
-          <nav className="hidden xl:flex flex-1 min-w-max justify-center items-center px-2 gap-1 2xl:gap-2 min-[1800px]:gap-4 text-[13px] 2xl:text-sm min-[1800px]:text-[15px] font-semibold text-white">
+          <nav className="hidden xl:flex flex-1 min-w-max justify-evenly items-center px-0 gap-0 2xl:gap-2 min-[1800px]:gap-4 text-[13px] 2xl:text-sm min-[1800px]:text-[15px] font-semibold text-white">
 {!isOperatorAccount && (<>
             <button
               onClick={() => setCurrentView("HOME")}
