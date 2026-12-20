@@ -14,7 +14,7 @@ export default {
           teal: "#008CFF",
           tealLight: "#5CB3FF",
           tealDark: "#0066CC",
-          accent: "#EAB308",
+          accent: "#C9A227",
           surface: "#FFFFFF",
         },
         /* MMT blue scale: every teal-* class in the app now renders blue. */
@@ -31,13 +31,13 @@ export default {
           900: "#004A94",
         },
         /* Premium colour discipline (21 Dec 2026, Claude review):
-           one navy/blue/gold family. Amber classes render warm yellow,
+           one navy/blue/gold family. Amber classes render metallic gold,
            rose renders true red, pink a gold tint, sky/blue the brand
            blue ramp, emerald the success green. Class names unchanged,
            so dark-mode selectors keep matching. */
-        amber: {50:"#FEFCE8",100:"#FEF9C3",200:"#FEF08A",300:"#FDE047",400:"#FACC15",500:"#EAB308",600:"#CA8A04",700:"#A16207",800:"#854D0E",900:"#713F12"},
+        amber: {50:"#FEFCE8",100:"#FEF9C3",200:"#FEF08A",300:"#E8C874",400:"#D4AF37",500:"#C9A227",600:"#CA8A04",700:"#A16207",800:"#854D0E",900:"#713F12"},
         rose: {50:"#FEF2F2",100:"#FEE2E2",200:"#FECACA",300:"#FCA5A5",400:"#F87171",500:"#EF4444",600:"#DC2626",700:"#B91C1C",800:"#991B1B",900:"#7F1D1D"},
-        pink: {50:"#FEFCE8",100:"#FEF9C3",200:"#FEF08A",300:"#FDE047",400:"#FACC15",500:"#EAB308",600:"#CA8A04",700:"#A16207",800:"#854D0E",900:"#713F12"},
+        pink: {50:"#FEFCE8",100:"#FEF9C3",200:"#FEF08A",300:"#E8C874",400:"#D4AF37",500:"#C9A227",600:"#CA8A04",700:"#A16207",800:"#854D0E",900:"#713F12"},
         sky: {50:"#EAF4FF",100:"#D6EBFF",200:"#BFE0FF",300:"#5CB3FF",400:"#1E9BFF",500:"#008CFF",600:"#0072E6",700:"#0066CC",800:"#005CB8",900:"#004A94"},
         blue: {50:"#EAF4FF",100:"#D6EBFF",200:"#BFE0FF",300:"#5CB3FF",400:"#1E9BFF",500:"#008CFF",600:"#0072E6",700:"#0066CC",800:"#005CB8",900:"#004A94"},
         emerald: {50:"#ECFDF5",100:"#D1FAE5",200:"#A7F3D0",300:"#6EE7B7",400:"#34D399",500:"#10B981",600:"#059669",700:"#047857",800:"#065F46",900:"#064E3B"},

@@ -169,8 +169,8 @@ function RatingStar({ filled, size = 44, outline = false }) {
     >
       <defs>
         <linearGradient id="csGold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FACC15" />
-          <stop offset="1" stopColor="#EAB308" />
+          <stop offset="0" stopColor="#D4AF37" />
+          <stop offset="1" stopColor="#C9A227" />
         </linearGradient>
       </defs>
       <path
@@ -5201,7 +5201,7 @@ const downloadTicketPdf = async () => {
         >
           <div className="relative">
             <span className="cs-splash-ring absolute inset-0 rounded-[34px] border-2 border-[#38BDF8]" />
-            <span className="cs-splash-ring absolute inset-0 rounded-[34px] border border-[#EAB308]" style={{ animationDelay: "0.7s" }} />
+            <span className="cs-splash-ring absolute inset-0 rounded-[34px] border border-[#C9A227]" style={{ animationDelay: "0.7s" }} />
             <div className="cs-splash-logo relative w-32 h-32 rounded-[34px] overflow-hidden bg-white shadow-[0_28px_70px_rgba(0,140,255,0.5)]">
               <img src="/confirmseats-logo.svg" alt={L("ConfirmSeats logo")} className="w-full h-full object-cover" />
               <span className="cs-splash-shine absolute inset-y-0 w-1/3 bg-white/35" />
@@ -5217,14 +5217,14 @@ const downloadTicketPdf = async () => {
       )}
       {/* MAIN APP HEADER */}
       <header className="cs4d-header sticky top-0 z-40 bg-[#0B1F3F] border-b border-white/10 shadow-lg shadow-slate-900/20">
-        <div className="w-full mx-auto px-3 sm:px-4 xl:px-4 2xl:px-8 min-[1800px]:px-12 min-h-16 2xl:min-h-[72px] py-2 xl:py-0 flex flex-wrap items-center gap-x-2 2xl:gap-x-3 min-[1800px]:gap-x-4 gap-y-2">
+        <div className="w-full mx-auto px-3 sm:px-5 xl:px-6 2xl:px-8 min-[1800px]:px-12 min-h-16 2xl:min-h-[72px] py-2 xl:py-0 flex flex-wrap items-center gap-x-3 2xl:gap-x-4 min-[1800px]:gap-x-4 gap-y-2">
           {/* Brand Logo & Tagline */}
           <motion.div
             className="flex items-center space-x-2 cursor-pointer group shrink-0 min-w-0"
             onClick={() => setCurrentView(isOperatorAccount ? "OPERATOR_DASH" : "HOME")}
             whileTap={{ scale: 0.97 }}
           >
-            <img src="/confirmseats-logo.svg" alt={L("ConfirmSeats logo")} className="w-10 h-10 2xl:w-11 2xl:h-11 min-[1800px]:w-12 min-[1800px]:h-12 shrink-0 rounded-xl shadow-lg shadow-slate-900/20 group-hover:scale-105 transition-transform" />
+            <img src="/confirmseats-logo.svg" alt={L("ConfirmSeats logo")} className="w-10 h-10 2xl:w-11 2xl:h-11 min-[1800px]:w-12 min-[1800px]:h-12 shrink-0 rounded-xl ring-1 ring-white/25 shadow-[0_8px_20px_-8px_rgba(0,0,0,0.65)] group-hover:scale-105 transition-transform" />
             <div>
               <div className="font-extrabold text-base sm:text-lg 2xl:text-xl min-[1800px]:text-[22px] tracking-tight text-white flex items-center whitespace-nowrap">
                 <span className="cs-brand-pill"><span className="cs-brand-confirm">Confirm</span><span className="text-[#008CFF]">Seats</span><span className="cs-brand-confirm">.in</span></span>
@@ -5238,23 +5238,23 @@ const downloadTicketPdf = async () => {
           </motion.div>
 
           {/* Navigation Links for Desktop */}
-          <nav className="hidden xl:flex flex-1 min-w-max justify-evenly items-center px-0 gap-0 2xl:gap-2 min-[1800px]:gap-4 text-[13px] 2xl:text-sm min-[1800px]:text-[15px] font-semibold text-white">
+          <nav className="hidden xl:flex flex-1 min-w-max justify-center items-center px-2 gap-1 2xl:gap-2 min-[1800px]:gap-4 text-[13px] 2xl:text-sm min-[1800px]:text-[15px] font-semibold text-white">
 {!isOperatorAccount && (<>
             <button
               onClick={() => setCurrentView("HOME")}
-              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 transition-colors hover:text-[#008CFF] ${currentView === "HOME" || currentView === "SEARCH" ? "text-[#008CFF]" : "text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full transition-all hover:bg-white/[0.07] hover:text-[#5CB3FF] ${currentView === "HOME" || currentView === "SEARCH" ? "text-[#5CB3FF]" : "text-white/90"}`}
             >
               {t("nav.home")}
             </button>
             <button
               onClick={() => { setCurrentView("HOME"); setSearchVehicleTab("BUS"); setTimeout(() => document.getElementById("search-card")?.scrollIntoView({ behavior: "smooth" }), 80); }}
-              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 transition-colors hover:text-[#008CFF] ${searchVehicleTab === "BUS" ? "text-[#008CFF]" : "text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full transition-all hover:bg-white/[0.07] hover:text-[#5CB3FF] ${searchVehicleTab === "BUS" ? "text-[#5CB3FF]" : "text-white/90"}`}
             >
               {t("nav.busBooking")}
             </button>
             <button
               onClick={() => { setCurrentView("HOME"); setSearchVehicleTab("CAR"); setTimeout(() => document.getElementById("search-card")?.scrollIntoView({ behavior: "smooth" }), 80); }}
-              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 transition-colors hover:text-[#008CFF] ${searchVehicleTab === "CAR" ? "text-[#008CFF]" : "text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full transition-all hover:bg-white/[0.07] hover:text-[#5CB3FF] ${searchVehicleTab === "CAR" ? "text-[#5CB3FF]" : "text-white/90"}`}
             >
               {t("nav.carTaxi")}
             </button>
@@ -5263,7 +5263,7 @@ const downloadTicketPdf = async () => {
                 if (!currentUser) openAuth("login");
                 else setCurrentView("MY_BOOKINGS");
               }}
-              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 transition-colors hover:text-[#008CFF] ${currentView === "MY_BOOKINGS" ? "text-[#008CFF]" : "text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full transition-all hover:bg-white/[0.07] hover:text-[#5CB3FF] ${currentView === "MY_BOOKINGS" ? "text-[#5CB3FF]" : "text-white/90"}`}
             >
               <i className="fa-solid fa-ticket w-4 shrink-0 text-center"></i> {t("nav.myBookings")}
               <span className="tabular-nums">({currentUser ? bookings.filter(isMyBooking).length : 0})</span>
@@ -5275,7 +5275,7 @@ const downloadTicketPdf = async () => {
                   setCurrentRole("OPERATOR");
                   setCurrentView("OPERATOR_DASH");
                 }}
-                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full hover:text-[#008CFF] transition-colors ${currentView === "OPERATOR_DASH" ? "text-[#008CFF]" : ""}`}
+                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full transition-all hover:bg-white/[0.07] hover:text-[#5CB3FF] ${currentView === "OPERATOR_DASH" ? "text-[#5CB3FF]" : "text-white/90"}`}
               >
                 <i className="fa-solid fa-gauge w-4 shrink-0 text-center"></i> {L("Dashboard")}
               </button>
@@ -5283,7 +5283,7 @@ const downloadTicketPdf = async () => {
             {isOperatorAccount && (
               <button
                 onClick={() => { setCurrentRole("OPERATOR"); setCurrentView("COLLECTION"); }}
-                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full hover:text-[#008CFF] transition-colors ${currentView === "COLLECTION" ? "text-[#008CFF]" : ""}`}
+                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full transition-all hover:bg-white/[0.07] hover:text-[#5CB3FF] ${currentView === "COLLECTION" ? "text-[#5CB3FF]" : "text-white/90"}`}
               >
                 <i className="fa-solid fa-indian-rupee-sign w-4 shrink-0 text-center"></i> {L("Collection")}
               </button>
@@ -5291,14 +5291,14 @@ const downloadTicketPdf = async () => {
             {isOperatorAccount && (
               <button
                 onClick={() => { setCurrentRole("OPERATOR"); setCurrentView("VEHICLES"); }}
-                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full hover:text-[#008CFF] transition-colors ${currentView === "VEHICLES" ? "text-[#008CFF]" : ""}`}
+                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full transition-all hover:bg-white/[0.07] hover:text-[#5CB3FF] ${currentView === "VEHICLES" ? "text-[#5CB3FF]" : "text-white/90"}`}
               >
                 <i className="fa-solid fa-van-shuttle w-4 shrink-0 text-center"></i> {L("Add Vehicle")}
               </button>
             )}
             <button
               onClick={() => setCurrentView("SOS")}
-              className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full font-bold transition-colors ${currentView === "SOS" ? "text-rose-300" : "text-rose-300 hover:text-rose-200"}`}
+              className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 rounded-full font-bold border border-rose-300/25 bg-rose-500/10 transition-all hover:bg-rose-500/20 ${currentView === "SOS" ? "text-rose-200" : "text-rose-200 hover:text-rose-100"}`}
             >
               <i className="fa-solid fa-triangle-exclamation w-4 shrink-0 text-center"></i> {t("nav.sos")}
             </button>
@@ -5384,7 +5384,7 @@ const downloadTicketPdf = async () => {
             aria-label={L("Toggle dark mode")}
             title={L("Toggle dark mode")}
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="hidden xl:flex w-9 h-9 2xl:w-10 2xl:h-10 items-center justify-center bg-slate-700 hover:bg-slate-600 rounded-full shrink-0 text-white text-sm"
+            className="hidden xl:flex w-9 h-9 2xl:w-10 2xl:h-10 items-center justify-center bg-white/10 hover:bg-white/20 border border-white/15 rounded-full transition-colors shrink-0 text-white text-sm"
           >
             <i className={`fa-solid ${theme === "dark" ? "fa-sun" : "fa-moon"}`}></i>
           </button>
@@ -5418,13 +5418,13 @@ const downloadTicketPdf = async () => {
                     });
                     setCurrentView("PROFILE");
                   }}
-                  className="text-xs font-bold text-white border border-white/50 rounded-lg px-2.5 py-2 hover:bg-white/10 whitespace-nowrap"
+                  className="text-xs font-bold text-white border border-white/35 rounded-xl px-2.5 py-2 hover:bg-white/10 hover:border-white/60 transition-colors whitespace-nowrap"
                 >
-                  <span className="w-6 h-6 rounded-full bg-[#008CFF] text-white text-[11px] font-extrabold inline-flex items-center justify-center mr-1.5 align-middle">{(currentUser.fullName || "U").charAt(0).toUpperCase()}</span><span className="max-w-14 2xl:max-w-20 min-[1800px]:max-w-28 truncate inline-block align-middle">{currentUser.fullName || "Profile"}</span>
+                  <span className="w-6 h-6 rounded-full bg-[#0072E6] text-white text-[11px] font-extrabold inline-flex items-center justify-center mr-1.5 align-middle">{(currentUser.fullName || "U").charAt(0).toUpperCase()}</span><span className="max-w-14 2xl:max-w-20 min-[1800px]:max-w-28 truncate inline-block align-middle">{currentUser.fullName || "Profile"}</span>
                 </button>
                 <button
                   onClick={handleLogout}
-                  className="text-xs font-bold border border-white/50 text-white rounded-lg px-3 py-2 hover:bg-white/10 whitespace-nowrap"
+                  className="text-xs font-bold border border-white/35 text-white rounded-xl px-3 py-2 hover:bg-white/10 hover:border-white/60 transition-colors whitespace-nowrap"
                 >
                   {L("Log out")}
                 </button>
@@ -5433,13 +5433,13 @@ const downloadTicketPdf = async () => {
               <>
                 <button
                   onClick={() => openAuth("login", "PASSENGER")}
-                  className="text-[13px] 2xl:text-sm min-[1800px]:text-[15px] font-bold text-white border border-white/60 rounded-lg px-3 2xl:px-4 min-[1800px]:px-5 py-2.5 hover:bg-white/10 flex items-center gap-1.5 whitespace-nowrap"
+                  className="text-[13px] 2xl:text-sm min-[1800px]:text-[15px] font-bold text-white border border-white/35 rounded-xl px-3 2xl:px-4 min-[1800px]:px-5 py-2.5 hover:bg-white/10 hover:border-white/60 transition-colors flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <i className="fa-regular fa-user"></i> {t("nav.logIn")}
                 </button>
                 <button
                   onClick={() => openAuth("signup", "PASSENGER")}
-                  className="text-[13px] 2xl:text-sm min-[1800px]:text-[15px] font-extrabold text-white bg-[#008CFF] hover:bg-[#0066CC] rounded-lg px-3 2xl:px-4 min-[1800px]:px-5 py-2.5 flex items-center gap-1.5 whitespace-nowrap"
+                  className="text-[13px] 2xl:text-sm min-[1800px]:text-[15px] font-extrabold text-white bg-gradient-to-b from-[#0872E8] to-[#0066CC] hover:from-[#0072E6] hover:to-[#005CB8] shadow-[0_10px_24px_-10px_rgba(0,114,230,0.9),inset_0_1px_0_rgba(255,255,255,0.35)] rounded-xl px-3 2xl:px-4 min-[1800px]:px-5 py-2.5 transition-all flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <i className="fa-solid fa-user-plus"></i> {t("nav.signUp")}
                 </button>
@@ -5450,7 +5450,7 @@ const downloadTicketPdf = async () => {
           {/* Mobile hamburger menu button (below md breakpoint only) */}
           <button
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="xl:hidden ml-auto lg:ml-0 flex items-center justify-center w-10 h-10 shrink-0 rounded-lg text-white hover:bg-white/10"
+            className="xl:hidden ml-auto lg:ml-0 flex items-center justify-center w-10 h-10 shrink-0 rounded-xl border border-white/15 bg-white/[0.06] text-white hover:bg-white/10 transition-colors"
             aria-label={L("Menu")}
             aria-expanded={mobileMenuOpen}
           >
@@ -6231,7 +6231,7 @@ const downloadTicketPdf = async () => {
                   <span className="cs-route-track">
                     <span className="cs-route-arrow"><i className="fa-solid fa-arrow-right"></i></span>
                   </span>
-                  <span className="shrink-0 text-xs sm:text-sm font-extrabold tracking-wide text-[#FACC15] [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]">{t("hero.routeTo")}</span>
+                  <span className="shrink-0 text-xs sm:text-sm font-extrabold tracking-wide text-[#D4AF37] [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]">{t("hero.routeTo")}</span>
                 </motion.div>
 
                 {/* Hero CTAs */}
@@ -8582,7 +8582,7 @@ const downloadTicketPdf = async () => {
                                 x.fillStyle = "#fff"; x.textAlign = "center";
                                 x.fillText(clip("ConfirmSeats", 900, 36, 900), 500, 74);
                                 // Green / amber banner
-                                x.fillStyle = pending ? "#EAB308" : "#047857"; x.fillRect(24, 100, 952, 238);
+                                x.fillStyle = pending ? "#C9A227" : "#047857"; x.fillRect(24, 100, 952, 238);
                                 x.fillStyle = "#fff"; x.beginPath(); x.arc(500, 168, 38, 0, Math.PI * 2); x.fill();
                                 x.strokeStyle = pending ? "#CA8A04" : "#047857"; x.lineWidth = 8; x.lineCap = "round"; x.lineJoin = "round";
                                 x.beginPath(); x.moveTo(482, 168); x.lineTo(495, 182); x.lineTo(520, 152); x.stroke();

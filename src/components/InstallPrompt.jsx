@@ -117,7 +117,7 @@ export default function InstallPrompt() {
           onClick={onInstallClick}
           className="flex items-center gap-2 text-sm font-extrabold"
         >
-          <i className="fa-solid fa-download text-[#EAB308]"></i>
+          <i className="fa-solid fa-download text-[#C9A227]"></i>
           {t.install}
         </button>
         <button
