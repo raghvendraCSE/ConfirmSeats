@@ -6050,12 +6050,12 @@ const downloadTicketPdf = async () => {
               <div className="relative z-10 p-6 sm:p-10 lg:p-14 max-w-3xl">
                 <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }} className="text-3xl sm:text-6xl font-extrabold tracking-tight leading-[1.05] text-white">
                   <span className="block">{t("hero.titleA")}</span>
-                  <span className="block text-[#FFD400]">{t("hero.titleB")}</span>
+                  <span className="block text-[#008CFF] [text-shadow:0_2px_14px_rgba(0,0,0,0.5)]">{t("hero.titleB")}</span>
                   {t("hero.titleC") ? <span className="block">{t("hero.titleC")}</span> : null}
                 </motion.h1>
 
                 <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }} className="mt-3.5 flex items-center gap-2.5 text-base sm:text-xl font-extrabold tracking-wide text-white">
-                  <span className="h-[3px] w-8 shrink-0 rounded-full bg-[#FFD400]"></span>
+                  <span className="h-[3px] w-8 shrink-0 rounded-full bg-[#008CFF]"></span>
                   {t("hero.tagline")}
                 </motion.p>
 
@@ -6070,7 +6070,7 @@ const downloadTicketPdf = async () => {
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.96 }}
                     transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                    className="bg-[#FFD400] hover:bg-[#F5C400] text-[#0A2E4F] font-extrabold px-7 py-3.5 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2 w-full sm:w-auto order-1 shadow-lg shadow-black/25"
+                    className="bg-[#008CFF] hover:bg-[#0066CC] text-white font-extrabold px-7 py-3.5 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2 w-full sm:w-auto order-1 shadow-lg shadow-black/25"
                   >
                     <i className="fa-solid fa-chair"></i> {t("hero.cta")}
                   </motion.button>
@@ -6094,7 +6094,7 @@ const downloadTicketPdf = async () => {
                     { icon: "fa-headset", value: t("hero.chipCitiesCovered") },
                   ].map((item) => (
                     <motion.div key={item.value} variants={staggerItem} className="flex items-start gap-2.5">
-                      <i className={`fa-solid ${item.icon} text-[#FFD400] text-xl mt-0.5`}></i>
+                      <i className={`fa-solid ${item.icon} text-[#008CFF] text-xl mt-0.5 [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]`}></i>
                       <span className="text-sm font-bold leading-snug text-white">{item.value}</span>
                     </motion.div>
                   ))}
@@ -6111,7 +6111,7 @@ const downloadTicketPdf = async () => {
                     type="button"
                     aria-pressed={searchVehicleTab === "BUS"}
                     onClick={() => setSearchVehicleTab((v) => (v === "BUS" ? "ALL" : "BUS"))}
-                    className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold transition-colors ${searchVehicleTab === "BUS" ? "bg-[#FFF3B0] text-[#0A2E4F]" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
+                    className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold transition-colors ${searchVehicleTab === "BUS" ? "bg-[#D6EFFF] text-[#0A2E4F]" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
                   >
                     <i className="fa-solid fa-bus"></i> {t("search.busTab")}
                   </button>
@@ -6119,7 +6119,7 @@ const downloadTicketPdf = async () => {
                     type="button"
                     aria-pressed={searchVehicleTab === "CAR"}
                     onClick={() => setSearchVehicleTab((v) => (v === "CAR" ? "ALL" : "CAR"))}
-                    className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold transition-colors ${searchVehicleTab === "CAR" ? "bg-[#FFF3B0] text-[#0A2E4F]" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
+                    className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold transition-colors ${searchVehicleTab === "CAR" ? "bg-[#D6EFFF] text-[#0A2E4F]" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
                   >
                     <i className="fa-solid fa-car"></i> {t("search.carTab")}
                   </button>
@@ -6211,7 +6211,7 @@ const downloadTicketPdf = async () => {
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                  className="hidden lg:flex items-center justify-center gap-2 bg-[#FFD400] hover:bg-[#F5C400] text-[#0A2E4F] font-extrabold text-base px-8 rounded-2xl shadow-lg shadow-amber-500/25 whitespace-nowrap"
+                  className="hidden lg:flex items-center justify-center gap-2 bg-[#008CFF] hover:bg-[#0066CC] text-white font-extrabold text-base px-8 rounded-2xl shadow-lg shadow-[#008CFF]/25 whitespace-nowrap"
                 >
                   <i className="fa-solid fa-magnifying-glass"></i>
                   {searchVehicleTab === "BUS" ? t("search.searchBuses") : searchVehicleTab === "CAR" ? t("search.searchCars") : t("search.search")}
@@ -6227,7 +6227,7 @@ const downloadTicketPdf = async () => {
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                  className="bg-[#FFD400] hover:bg-[#F5C400] text-[#0A2E4F] font-extrabold tracking-wide text-base px-16 py-3.5 rounded-2xl shadow-xl shadow-amber-500/25"
+                  className="bg-[#008CFF] hover:bg-[#0066CC] text-white font-extrabold tracking-wide text-base px-16 py-3.5 rounded-2xl shadow-xl shadow-[#008CFF]/25"
                 >
                   <i className="fa-solid fa-magnifying-glass mr-1"></i> {searchVehicleTab === "BUS" ? t("search.searchBuses") : searchVehicleTab === "CAR" ? t("search.searchCars") : t("search.search")}
                 </motion.button>
