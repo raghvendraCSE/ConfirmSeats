@@ -670,7 +670,7 @@ function App() {
         <button
           type="button"
           onClick={() => openLegal("terms-use")}
-          className="font-bold text-[#008CFF] hover:underline"
+          className="font-bold text-brand-navy hover:underline"
         >
           {L("Terms of Use")}
         </button>
@@ -678,7 +678,7 @@ function App() {
         <button
           type="button"
           onClick={() => openLegal("terms-service")}
-          className="font-bold text-[#008CFF] hover:underline"
+          className="font-bold text-brand-navy hover:underline"
         >
           {L("Terms of Service")}
         </button>{" "}
@@ -686,7 +686,7 @@ function App() {
         <button
           type="button"
           onClick={() => openLegal("privacy")}
-          className="font-bold text-[#008CFF] hover:underline"
+          className="font-bold text-brand-navy hover:underline"
         >
           {L("Privacy Policy")}
         </button>
@@ -697,7 +697,7 @@ function App() {
         <button
           type="button"
           onClick={() => openLegal("disclaimer")}
-          className="font-bold text-[#008CFF] hover:underline"
+          className="font-bold text-brand-navy hover:underline"
         >
           {L("Read our Disclaimer")}
         </button>
@@ -4844,7 +4844,7 @@ const downloadTicketPdf = async () => {
   const renderOperatorSignupForm = () => {
     const f = opForm;
     const OP_INPUT =
-      "w-full border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/30 transition-shadow";
+      "w-full border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#062A4D] focus:ring-2 focus:ring-[#FFD400]/60 transition-shadow";
     const OP_LABEL = "block text-xs font-bold text-slate-600 mb-1";
     const passwordField = (label, key, show, setShow, placeholder) => (
       <div>
@@ -4956,7 +4956,7 @@ const downloadTicketPdf = async () => {
             type="checkbox"
             checked={f.consent}
             onChange={(e) => setOp("consent", e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600"
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#F5C400]"
           />
           <span>
             {L("I confirm these details are mine and accurate. I understand an admin will review my account, and that I will add my vehicle and documents after approval.")}
@@ -4976,7 +4976,7 @@ const downloadTicketPdf = async () => {
         <button
           disabled={authBusy}
           type="submit"
-          className="w-full rounded-full bg-brand-teal hover:bg-brand-tealDark disabled:opacity-60 text-white font-extrabold py-2.5 text-sm shadow-md"
+          className="w-full rounded-full bg-[#FFD400] hover:bg-[#F5C400] disabled:opacity-60 text-[#062A4D] font-extrabold py-2.5 text-sm shadow-md"
         >
           {authBusy ? L("Please wait…") : L("Submit for admin review")}
         </button>
@@ -5589,7 +5589,7 @@ const downloadTicketPdf = async () => {
             className={`${authMode === "signup" && authPurpose === "OPERATOR" ? "max-w-2xl" : "max-w-4xl md:grid md:grid-cols-[0.85fr_1.15fr] md:overflow-hidden md:rounded-3xl md:shadow-2xl md:border md:border-slate-200"} mx-auto py-0`}
           >
             {!(authMode === "signup" && authPurpose === "OPERATOR") && (
-              <div className="hidden md:flex flex-col justify-center gap-6 relative overflow-hidden bg-[#EAF4FF] text-[#0F172A] p-7">
+              <div className="hidden md:flex flex-col justify-center gap-6 relative overflow-hidden bg-[#062A4D] text-white p-7">
                 <div className="relative z-10">
                   <img
                     src="/confirmseats-logo.svg"
@@ -5597,30 +5597,30 @@ const downloadTicketPdf = async () => {
                     className="w-20 h-20 rounded-[1.4rem] shadow-lg shadow-slate-900/20 mb-4"
                   />
                   <div className="text-3xl font-extrabold tracking-tight leading-tight">
-                    Confirm<span className="text-gradient">Seats</span>
+                    Confirm<span className="text-[#FFD400]">Seats</span>
                   </div>
                   <p className="font-extrabold text-lg mt-2 leading-snug">
                     {L("Your Journey. Your Seat. Confirmed.")}
                   </p>
-                  <p className="text-slate-600 text-sm mt-1.5 leading-relaxed">
+                  <p className="text-slate-200 text-sm mt-1.5 leading-relaxed">
                     {L("Book confirmed seats in Purvanchal Expressway commercial cars, taxis & buses.")}
                   </p>
                 </div>
                 <div className="relative z-10 space-y-3 text-sm">
                   <div className="flex items-center gap-2.5 bg-white rounded-2xl border border-slate-200/70 shadow-sm px-3.5 py-3 font-semibold text-slate-800">
-                    <span className="w-8 h-8 shrink-0 rounded-lg bg-[#EAF4FF] flex items-center justify-center text-[#008CFF]">
+                    <span className="w-8 h-8 shrink-0 rounded-lg bg-[#FFD400] flex items-center justify-center text-[#062A4D]">
                       <i className="fa-solid fa-circle-check"></i>
                     </span>
                     {L("Verified operators only")}
                   </div>
                   <div className="flex items-center gap-2.5 bg-white rounded-2xl border border-slate-200/70 shadow-sm px-3.5 py-3 font-semibold text-slate-800">
-                    <span className="w-8 h-8 shrink-0 rounded-lg bg-[#EAF4FF] flex items-center justify-center text-[#008CFF]">
+                    <span className="w-8 h-8 shrink-0 rounded-lg bg-[#FFD400] flex items-center justify-center text-[#062A4D]">
                       <i className="fa-solid fa-indian-rupee-sign"></i>
                     </span>
                     {L("Just ₹20 per passenger ConfirmSeats fee")}
                   </div>
                   <div className="flex items-center gap-2.5 bg-white rounded-2xl border border-slate-200/70 shadow-sm px-3.5 py-3 font-semibold text-slate-800">
-                    <span className="w-8 h-8 shrink-0 rounded-lg bg-[#EAF4FF] flex items-center justify-center text-[#008CFF]">
+                    <span className="w-8 h-8 shrink-0 rounded-lg bg-[#FFD400] flex items-center justify-center text-[#062A4D]">
                       <i className="fa-solid fa-route"></i>
                     </span>
                     {L("8 cities • Lucknow ↔ Ghazipur")}
@@ -5634,7 +5634,7 @@ const downloadTicketPdf = async () => {
               transition={{ type: "spring", stiffness: 260, damping: 24 }}
               className={`bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden ${authMode === "signup" && authPurpose === "OPERATOR" ? "" : "md:rounded-l-none md:border-l-0 md:shadow-none"}`}
             >
-              <div className="bg-[#008CFF] text-white px-4 py-3 sm:px-6 flex items-center gap-3.5">
+              <div className="bg-[#062A4D] text-white px-4 py-3 sm:px-6 flex items-center gap-3.5">
                 <img
                   src="/confirmseats-logo.svg"
                   alt={L("ConfirmSeats logo")}
@@ -5652,7 +5652,7 @@ const downloadTicketPdf = async () => {
                         ? L("Operator Login")
                         : L("Passenger Login")}
                 </h1>
-                <p className="text-xs sm:text-sm text-blue-100 mt-0.5">
+                <p className="text-xs sm:text-sm text-slate-200 mt-0.5">
                   {authMode === "forgot"
                     ? L("Enter your registered email and we’ll send you a secure password-reset link.")
                     : authMode === "signup"
@@ -5671,11 +5671,11 @@ const downloadTicketPdf = async () => {
                     <h2 className="text-xl font-extrabold text-center text-brand-navy">{L("Link your phone number")}</h2>
                     <p className="text-sm text-slate-600 text-center">{L("Verify")} {authForm.phone} {L("with an OTP so phone sign-in opens this same account.")}</p>
                     <PhoneLogin linkMode initialPhone={authForm.phone} onSuccess={finishSignupPhoneLink} L={L} />
-                    <button type="button" onClick={finishSignupPhoneLink} className="w-full text-xs font-bold text-slate-500 hover:text-brand-teal">{L("Skip for now")}</button>
+                    <button type="button" onClick={finishSignupPhoneLink} className="w-full text-xs font-bold text-slate-500 hover:text-brand-navy">{L("Skip for now")}</button>
                   </section>
                 ) : emailVerificationPending ? (
                   <section className="space-y-4" aria-live="polite">
-                    <div className="w-14 h-14 rounded-2xl bg-teal-50 text-brand-teal flex items-center justify-center mx-auto">
+                    <div className="w-14 h-14 rounded-2xl bg-[#FFF3B0] text-[#062A4D] flex items-center justify-center mx-auto">
                       <i className="fa-solid fa-envelope-circle-check text-3xl"></i>
                     </div>
                     <h2 className="text-xl font-extrabold text-center text-brand-navy">
@@ -5697,7 +5697,7 @@ const downloadTicketPdf = async () => {
                       type="button"
                       onClick={handleCheckEmailVerification}
                       disabled={authBusy}
-                      className="w-full rounded-xl bg-brand-teal hover:bg-brand-tealDark disabled:opacity-60 text-white font-extrabold py-3.5 text-sm"
+                      className="w-full rounded-xl bg-[#FFD400] hover:bg-[#F5C400] disabled:opacity-60 text-[#062A4D] font-extrabold py-3.5 text-sm"
                     >
                       {authBusy ? L("Checking…") : L("I've verified — Check again")}
                     </button>
@@ -5718,7 +5718,7 @@ const downloadTicketPdf = async () => {
                         setAuthMode("login");
                         setAuthError("");
                       }}
-                      className="w-full text-xs font-bold text-slate-500 hover:text-brand-teal"
+                      className="w-full text-xs font-bold text-slate-500 hover:text-brand-navy"
                     >
                       {L("Cancel and return to login")}
                     </button>
@@ -5745,7 +5745,7 @@ const downloadTicketPdf = async () => {
                           setAuthPurpose("OPERATOR");
                           setAuthError("");
                         }}
-                        className={`py-1.5 rounded-full text-sm font-bold ${authPurpose === "OPERATOR" ? "bg-white text-brand-teal shadow-sm" : "text-slate-500"}`}
+                        className={`py-1.5 rounded-full text-sm font-bold ${authPurpose === "OPERATOR" ? "bg-white text-brand-navy shadow-sm" : "text-slate-500"}`}
                       >
                         {L("Operator")}
                       </button>
@@ -5796,7 +5796,7 @@ const downloadTicketPdf = async () => {
                                     fullName: e.target.value,
                                   }))
                                 }
-                                className="w-full border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/30 transition-shadow"
+                                className="w-full border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#062A4D] focus:ring-2 focus:ring-[#FFD400]/60 transition-shadow"
                                 placeholder={L("Your full name")}
                               />
                             </div>
@@ -5816,7 +5816,7 @@ const downloadTicketPdf = async () => {
                                     phone: e.target.value,
                                   }))
                                 }
-                                className="w-full border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/30 transition-shadow"
+                                className="w-full border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#062A4D] focus:ring-2 focus:ring-[#FFD400]/60 transition-shadow"
                                 placeholder="+91 98765 43210"
                               />
                             </div>
@@ -5837,7 +5837,7 @@ const downloadTicketPdf = async () => {
                                 email: e.target.value,
                               }))
                             }
-                            className="w-full border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/30 transition-shadow"
+                            className="w-full border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#062A4D] focus:ring-2 focus:ring-[#FFD400]/60 transition-shadow"
                             placeholder={L("you@example.com")}
                           />
                         </div>
@@ -5864,7 +5864,7 @@ const downloadTicketPdf = async () => {
                                   password: e.target.value,
                                 }))
                               }
-                              className="w-full border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/30 transition-shadow pr-10"
+                              className="w-full border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#062A4D] focus:ring-2 focus:ring-[#FFD400]/60 transition-shadow pr-10"
                               placeholder={L("At least 8 characters, with a letter and a number")}
                             />
                               <button
@@ -5897,7 +5897,7 @@ const downloadTicketPdf = async () => {
                                   confirmPassword: e.target.value,
                                 }))
                               }
-                              className="w-full border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/30 transition-shadow pr-10"
+                              className="w-full border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#062A4D] focus:ring-2 focus:ring-[#FFD400]/60 transition-shadow pr-10"
                               placeholder={L("Re-enter")}
                             />
                               <button
@@ -5927,7 +5927,7 @@ const downloadTicketPdf = async () => {
                         <button
                           disabled={authBusy}
                           type="submit"
-                          className="w-full rounded-full bg-brand-teal hover:bg-brand-tealDark disabled:opacity-60 text-white font-extrabold py-2.5 text-sm shadow-md"
+                          className="w-full rounded-full bg-[#FFD400] hover:bg-[#F5C400] disabled:opacity-60 text-[#062A4D] font-extrabold py-2.5 text-sm shadow-md"
                         >
                           {authBusy
                             ? L("Please wait…")
@@ -5958,7 +5958,7 @@ const downloadTicketPdf = async () => {
                           type="button"
                           disabled={authBusy}
                           onClick={handleGoogleSignIn}
-                          className="w-full mt-4 rounded-xl border border-slate-300 bg-white hover:border-brand-teal disabled:opacity-60 text-slate-700 font-extrabold py-3.5 text-sm flex items-center justify-center gap-2.5"
+                          className="w-full mt-4 rounded-xl border border-slate-300 bg-white hover:border-[#062A4D] disabled:opacity-60 text-slate-700 font-extrabold py-3.5 text-sm flex items-center justify-center gap-2.5"
                         >
                           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
                           {L("Continue with Google")}
@@ -5970,7 +5970,7 @@ const downloadTicketPdf = async () => {
                               setPhoneLoginOpen(!phoneLoginOpen);
                               setAuthError("");
                             }}
-                            className="w-full mt-3 rounded-xl border border-slate-300 bg-white hover:border-brand-teal text-slate-700 font-extrabold py-3.5 text-sm"
+                            className="w-full mt-3 rounded-xl border border-slate-300 bg-white hover:border-[#062A4D] text-slate-700 font-extrabold py-3.5 text-sm"
                           >
                             {phoneLoginOpen ? L("Continue with email") : L("Continue with phone OTP")}
                           </button>
@@ -5991,7 +5991,7 @@ const downloadTicketPdf = async () => {
                             confirmPassword: "",
                           }));
                         }}
-                        className="text-xs font-bold text-brand-teal hover:underline"
+                        className="text-xs font-bold text-brand-navy hover:underline"
                       >
                         {L("Forgot password?")}
                       </button>
@@ -6009,7 +6009,7 @@ const downloadTicketPdf = async () => {
                             confirmPassword: "",
                           }));
                         }}
-                        className="text-xs font-bold text-slate-500 hover:text-brand-teal"
+                        className="text-xs font-bold text-slate-500 hover:text-brand-navy"
                       >
                         {L("Back to login")}
                       </button>
@@ -6017,7 +6017,7 @@ const downloadTicketPdf = async () => {
                     {authMode === "signup" && <span />}
                     <button
                       onClick={() => setCurrentView("HOME")}
-                      className="text-xs font-bold text-slate-500 hover:text-brand-teal"
+                      className="text-xs font-bold text-slate-500 hover:text-brand-navy"
                     >
                       {L("Continue browsing trips")} <i className="fa-solid fa-arrow-right text-[10px]"></i>
                     </button>

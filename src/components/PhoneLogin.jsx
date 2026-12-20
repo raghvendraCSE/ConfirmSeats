@@ -171,7 +171,7 @@ export default function PhoneLogin({ onSuccess, onUseEmail, onNoAccount, initial
             >
               {L("Mobile number")}
             </label>
-            <div className="flex rounded-xl border border-slate-300 overflow-hidden focus-within:border-brand-teal focus-within:ring-2 focus-within:ring-teal-100">
+            <div className="flex rounded-xl border border-slate-300 overflow-hidden focus-within:border-[#062A4D] focus-within:ring-2 focus-within:ring-[#FFD400]/60">
               <span className="px-3 py-3 bg-slate-50 text-sm font-bold text-slate-600 border-r border-slate-300">
                 +91
               </span>
@@ -213,7 +213,7 @@ export default function PhoneLogin({ onSuccess, onUseEmail, onNoAccount, initial
           <button
             type="submit"
             disabled={busy || phone.replace(/\D/g, "").length !== 10}
-            className="w-full rounded-xl bg-brand-teal hover:bg-brand-tealDark disabled:opacity-60 text-white font-extrabold py-3.5 text-sm"
+            className="w-full rounded-xl bg-[#FFD400] hover:bg-[#F5C400] disabled:opacity-60 text-[#062A4D] font-extrabold py-3.5 text-sm"
           >
             {busy ? L("Sending code…") : L("Send OTP")}
           </button>
@@ -230,7 +230,7 @@ export default function PhoneLogin({ onSuccess, onUseEmail, onNoAccount, initial
                 setStep("phone");
                 setError("");
               }}
-              className="font-bold text-brand-teal hover:underline"
+              className="font-bold text-brand-navy hover:underline"
             >
               {L("Change number")}
             </button>
@@ -259,7 +259,7 @@ export default function PhoneLogin({ onSuccess, onUseEmail, onNoAccount, initial
                   normalizePastedOtp(e.clipboardData?.getData("text") || ""),
                 );
               }}
-              className="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm tracking-[0.3em] text-center outline-none focus:border-brand-teal focus:ring-2 focus:ring-teal-100"
+              className="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm tracking-[0.3em] text-center outline-none focus:border-[#062A4D] focus:ring-2 focus:ring-[#FFD400]/60"
             />
           </div>
 
@@ -275,7 +275,7 @@ export default function PhoneLogin({ onSuccess, onUseEmail, onNoAccount, initial
           <button
             type="submit"
             disabled={busy || otp.replace(/\D/g, "").length !== 6}
-            className="w-full rounded-xl bg-brand-teal hover:bg-brand-tealDark disabled:opacity-60 text-white font-extrabold py-3.5 text-sm"
+            className="w-full rounded-xl bg-[#FFD400] hover:bg-[#F5C400] disabled:opacity-60 text-[#062A4D] font-extrabold py-3.5 text-sm"
           >
             {busy ? L("Verifying…") : linkMode ? L("Verify & link phone") : L("Verify & sign in")}
           </button>
@@ -284,7 +284,7 @@ export default function PhoneLogin({ onSuccess, onUseEmail, onNoAccount, initial
             type="button"
             onClick={handleSendOtp}
             disabled={busy || cooldown > 0}
-            className="w-full text-xs font-bold text-brand-teal hover:underline disabled:opacity-60 disabled:no-underline"
+            className="w-full text-xs font-bold text-brand-navy hover:underline disabled:opacity-60 disabled:no-underline"
           >
             {cooldown > 0 ? L("Resend code in {0}s", cooldown) : L("Resend code")}
           </button>
@@ -304,7 +304,7 @@ export default function PhoneLogin({ onSuccess, onUseEmail, onNoAccount, initial
         <button
           type="button"
           onClick={onUseEmail}
-          className="w-full text-xs font-bold text-slate-500 hover:text-brand-teal"
+          className="w-full text-xs font-bold text-slate-500 hover:text-brand-navy"
         >
           {L("Use email instead")}
         </button>
