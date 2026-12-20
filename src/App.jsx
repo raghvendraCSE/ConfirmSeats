@@ -8322,6 +8322,13 @@ const downloadTicketPdf = async () => {
                       (!!trip?.date &&
                         !!trip?.departureTime &&
                         new Date(`${trip.date}T${trip.departureTime}`) <= new Date());
+                    const tripDepartureAt = trip?.date && trip?.departureTime ? new Date(`${trip.date}T${trip.departureTime}`) : null;
+                    const isPastBooking =
+                      bkg.status === "CANCELLED" ||
+                      tripCancelled ||
+                      ["COMPLETED", "EXPIRED", "AWAITING_COMPLETION"].includes(trip?.status) ||
+                      (!!trip?.date && new Date(trip.date + "T23:59:59") < new Date()) ||
+                      (trip?.status !== "IN_PROGRESS" && !!tripDepartureAt && tripDepartureAt <= new Date());
                     const displayStatus =
                       tripCancelled && bkg.status === "CONFIRMED"
                         ? "TRIP_CANCELLED"
@@ -8367,7 +8374,7 @@ const downloadTicketPdf = async () => {
                             (13 Dec 2026): delay, cancellation, time/fare
                             changes and operator messages show here the
                             moment the operator saves them. */}
-                        {bkg.status !== "CANCELLED" && !["COMPLETED", "EXPIRED", "AWAITING_COMPLETION"].includes(trip?.status) && !(trip?.date && new Date(trip.date + "T23:59:59") < new Date()) && <TripStatusBanner trip={trip} booking={bkg} t={t} />}
+                        {!isPastBooking && <TripStatusBanner trip={trip} booking={bkg} t={t} />}
                         {(() => {
                           const dep = trip?.date && trip?.departureTime ? new Date(trip.date + "T" + trip.departureTime) : null;
                           const mins = dep ? Math.round((dep - new Date()) / 60000) : null;
@@ -8466,7 +8473,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                             </div>
                           );
                         })()}
-                        {trip?.status !== "CANCELLED" && bkg.status !== "CANCELLED" && !["COMPLETED", "EXPIRED", "AWAITING_COMPLETION"].includes(trip?.status) && !(trip?.date && new Date(trip.date + "T23:59:59") < new Date()) && (
+                        {!isPastBooking && (
                           <DriverCarCard
                             trip={trip}
                             vehicle={vehicle}
@@ -8544,7 +8551,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                             {L("Book return ride")}
                           </button>
                         )}
-                        {bkg.status === "CONFIRMED" &&
+                        {!isPastBooking && bkg.status === "CONFIRMED" &&
                           trip &&
                           (trip.status === "SCHEDULED" ||
                             trip.status === "IN_PROGRESS") && (
@@ -8645,7 +8652,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                         {/* QR ticket + Track Bus + View Ticket (confirmed only).
                             When the operator cancelled the trip the ticket
                             is useless, but Track still shows the status. */}
-                        {bkg.status === "CONFIRMED" && (
+                        {!isPastBooking && bkg.status === "CONFIRMED" && (
                           <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center gap-4">
                             {!tripCancelled && (
                               <TicketQR booking={bkg} size={120} t={t} L={L} />
