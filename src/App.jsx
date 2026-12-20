@@ -6175,10 +6175,6 @@ const downloadTicketPdf = async () => {
                   {t("hero.tagline")}
                 </motion.p>
 
-                <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.2, ease: [0.22, 1, 0.36, 1] }} className="mt-3 max-w-xl text-sm sm:text-base font-medium text-white/85">
-                  {t("hero.sub")}
-                </motion.p>
-
                 {/* Hero CTAs */}
                 <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                   <motion.button
