@@ -57,17 +57,50 @@ export default function UpdateBanner() {
       })
       .catch(() => {});
 
+    const check = () => {
+      if (regRef) regRef.update().catch(() => {});
+    };
     const onVisible = () => {
-      if (document.visibilityState === 'visible' && regRef) {
-        regRef.update().catch(() => {});
-      }
+      if (document.visibilityState === 'visible') check();
     };
     document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', check);
+    // Installed app left open all day: re-check every 30 minutes so a
+    // new deploy reaches it without delete + re-download.
+    const timer = setInterval(check, 30 * 60 * 1000);
     return () => {
       alive = false;
       document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', check);
+      clearInterval(timer);
     };
   }, []);
+
+  // Auto-update: once a new version is ready, reload by itself after a
+  // short pause — unless the user is mid-typing in a form (booking
+  // details must never be lost), in which case the banner stays and
+  // they reload when ready. Guarded so it can never reload-loop.
+  useEffect(() => {
+    if (!available || dismissed) return undefined;
+    const typing = () => {
+      const el = document.activeElement;
+      return (
+        el &&
+        (el.tagName === 'INPUT' ||
+          el.tagName === 'TEXTAREA' ||
+          el.tagName === 'SELECT' ||
+          el.isContentEditable)
+      );
+    };
+    const timer = setTimeout(() => {
+      if (typing() || document.visibilityState !== 'visible') return;
+      const last = Number(sessionStorage.getItem('cs_auto_reload_at') || 0);
+      if (Date.now() - last < 60000) return;
+      sessionStorage.setItem('cs_auto_reload_at', String(Date.now()));
+      window.location.reload();
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [available, dismissed]);
 
   if (!available || dismissed) return null;
 

@@ -56,7 +56,7 @@ if (fcmMessaging) {
   });
 }
 
-const CACHE = 'confirmseat-shell-v2';
+const CACHE = 'confirmseat-shell-v3';
 const SHELL = [
   '/',
   '/index.html',
@@ -80,6 +80,10 @@ self.addEventListener('install', (event) => {
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -95,6 +99,8 @@ self.addEventListener('fetch', (event) => {
   // Only same-origin requests are cached. Firebase / Google / CDN
   // traffic goes straight to the network untouched.
   if (url.origin !== self.location.origin) return;
+  // Same-origin API / auth-ish paths: network only, never cached.
+  if (/^\/(api|auth|__/)/.test(url.pathname)) return;
 
   // Navigations: network first, fall back to the cached shell offline.
   // Only the real app shell ("/" or "/index.html") is stored under the
