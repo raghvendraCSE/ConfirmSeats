@@ -5080,19 +5080,19 @@ const downloadTicketPdf = async () => {
 {!isOperatorAccount && (<>
             <button
               onClick={() => setCurrentView("HOME")}
-              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 border-b-[3px] transition-colors hover:text-[#008CFF] ${currentView === "HOME" || currentView === "SEARCH" ? "border-[#008CFF] text-[#008CFF]" : "border-transparent text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 transition-colors hover:text-[#008CFF] ${currentView === "HOME" || currentView === "SEARCH" ? "text-[#008CFF]" : "text-white"}`}
             >
               {t("nav.home")}
             </button>
             <button
               onClick={() => { setCurrentView("HOME"); setSearchVehicleTab("BUS"); setTimeout(() => document.getElementById("search-card")?.scrollIntoView({ behavior: "smooth" }), 80); }}
-              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 border-b-[3px] transition-colors hover:text-[#008CFF] ${searchVehicleTab === "BUS" ? "border-[#008CFF] text-[#008CFF]" : "border-transparent text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 transition-colors hover:text-[#008CFF] ${searchVehicleTab === "BUS" ? "text-[#008CFF]" : "text-white"}`}
             >
               {t("nav.busBooking")}
             </button>
             <button
               onClick={() => { setCurrentView("HOME"); setSearchVehicleTab("CAR"); setTimeout(() => document.getElementById("search-card")?.scrollIntoView({ behavior: "smooth" }), 80); }}
-              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 border-b-[3px] transition-colors hover:text-[#008CFF] ${searchVehicleTab === "CAR" ? "border-[#008CFF] text-[#008CFF]" : "border-transparent text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 transition-colors hover:text-[#008CFF] ${searchVehicleTab === "CAR" ? "text-[#008CFF]" : "text-white"}`}
             >
               {t("nav.carTaxi")}
             </button>
@@ -5101,7 +5101,7 @@ const downloadTicketPdf = async () => {
                 if (!currentUser) openAuth("login");
                 else setCurrentView("MY_BOOKINGS");
               }}
-              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 border-b-[3px] transition-colors hover:text-[#008CFF] ${currentView === "MY_BOOKINGS" ? "border-[#008CFF] text-[#008CFF]" : "border-transparent text-white"}`}
+              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 2xl:px-3 min-[1800px]:px-4 transition-colors hover:text-[#008CFF] ${currentView === "MY_BOOKINGS" ? "text-[#008CFF]" : "text-white"}`}
             >
               <i className="fa-solid fa-ticket w-4 shrink-0 text-center"></i> {t("nav.myBookings")}
               <span className="tabular-nums">({currentUser ? bookings.filter(isMyBooking).length : 0})</span>
