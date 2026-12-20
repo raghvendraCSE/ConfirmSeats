@@ -1734,18 +1734,39 @@ function App() {
     consent: false,
   });
   // Google redirect (phones / in-app browsers) reloads the page, so the
-  // Passenger/Operator choice is kept in sessionStorage until the
-  // returning session has been handled — otherwise a new operator came
-  // back silently signed in as a passenger.
+  // Passenger/Operator choice is kept in storage until the returning
+  // session has been handled — otherwise a new operator came back
+  // silently signed in as a passenger. localStorage (with a short
+  // expiry) survives in-app browsers that return in a fresh tab/context
+  // where sessionStorage is lost; sessionStorage is still read for
+  // intents written by the previous version.
   const GOOGLE_INTENT_KEY = "cs-google-auth-intent";
+  const GOOGLE_INTENT_TTL_MS = 15 * 60 * 1000;
   const readGoogleIntent = () => {
     try {
-      const parsed = JSON.parse(sessionStorage.getItem(GOOGLE_INTENT_KEY) || "null");
-      if (parsed?.purpose === "OPERATOR" || parsed?.purpose === "PASSENGER") return parsed;
+      const raw =
+        localStorage.getItem(GOOGLE_INTENT_KEY) ||
+        sessionStorage.getItem(GOOGLE_INTENT_KEY);
+      const parsed = JSON.parse(raw || "null");
+      if (parsed?.purpose !== "OPERATOR" && parsed?.purpose !== "PASSENGER")
+        return null;
+      if (parsed.ts && Date.now() - parsed.ts > GOOGLE_INTENT_TTL_MS)
+        return null;
+      return parsed;
     } catch { /* storage unavailable; treat as no intent */ }
     return null;
   };
+  const writeGoogleIntent = () => {
+    const value = JSON.stringify({
+      purpose: authPurpose,
+      mode: authMode,
+      ts: Date.now(),
+    });
+    try { localStorage.setItem(GOOGLE_INTENT_KEY, value); } catch { /* ignore */ }
+    try { sessionStorage.setItem(GOOGLE_INTENT_KEY, value); } catch { /* ignore */ }
+  };
   const clearGoogleIntent = () => {
+    try { localStorage.removeItem(GOOGLE_INTENT_KEY); } catch { /* ignore */ }
     try { sessionStorage.removeItem(GOOGLE_INTENT_KEY); } catch { /* ignore */ }
   };
   const openOperatorApplyForm = ({ uid, email, fullName, phone, businessName, fromPassenger }) => {
@@ -1780,6 +1801,25 @@ function App() {
 
         if (!active) return;
 
+        // A Google redirect return must settle BEFORE the auth listener
+        // decides there is no user. Previously the listener could fire
+        // with null first, clear the stored Passenger/Operator choice
+        // and land on HOME, while getRedirectResult's success was
+        // ignored — the user came back from Google and "nothing
+        // happened". Some phone browsers also lose the redirect result
+        // entirely (authDomain differs from the site domain and
+        // third-party storage is partitioned); that must surface as a
+        // message on the auth screen, never a silent HOME.
+        const googleIntentAtLoad = readGoogleIntent();
+        if (googleIntentAtLoad) {
+          try {
+            await getRedirectResult(auth);
+          } catch (redirectError) {
+            console.error("Google redirect sign-in failed:", redirectError);
+          }
+          if (!active) return;
+        }
+
         unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
           // This effect handles initial restoration only.
           unsubscribe();
@@ -1788,7 +1828,23 @@ function App() {
 
           try {
             if (!firebaseUser) {
-              clearGoogleIntent();
+              if (googleIntentAtLoad) {
+                // Went to Google but no session came back: say so on
+                // the same tab the user chose, with email/phone open.
+                clearGoogleIntent();
+                setCurrentUser(null);
+                setCurrentRole("PASSENGER");
+                setAuthPurpose(googleIntentAtLoad.purpose);
+                setAuthMode(
+                  googleIntentAtLoad.mode === "signup" ? "signup" : "login",
+                );
+                setPhoneLoginOpen(false);
+                setAuthError(
+                  L("Google sign-in could not be completed in this browser. Please try again, or continue with email or phone OTP."),
+                );
+                setCurrentView("AUTH");
+                return;
+              }
               setCurrentUser(null);
               setCurrentRole("PASSENGER");
               setCurrentView("HOME");
@@ -1941,10 +1997,23 @@ function App() {
                   : "HOME",
             );
           } catch (error) {
+            // Never fail silently back to HOME: a signed-in user whose
+            // session could not be restored (including a Google
+            // redirect return) sees why on the auth screen.
             console.error("Firebase session restoration failed:", error);
+            const failedIntent = readGoogleIntent();
+            clearGoogleIntent();
             setCurrentUser(null);
             setCurrentRole("PASSENGER");
-            setCurrentView("HOME");
+            if (failedIntent) {
+              setAuthPurpose(failedIntent.purpose);
+              setAuthMode(
+                failedIntent.mode === "signup" ? "signup" : "login",
+              );
+            }
+            setPhoneLoginOpen(false);
+            setAuthError(L("Could not finish signing you in."));
+            setCurrentView("AUTH");
           } finally {
             if (active) {
               setAuthInitializing(false);
@@ -2143,12 +2212,15 @@ function App() {
   // logged-in users land on HOME as before; guests can still go back/home.
   useEffect(() => {
     if (authInitializing || !splashDone || currentUser) return;
+    // A Google return / operator application in progress owns the auth
+    // screen; do not override it with the passenger login.
+    if (pendingOperatorApply || readGoogleIntent()) return;
     if (window.innerWidth >= 768) return;
     if (sessionStorage.getItem("cs-mobile-auth-first") === "1") return;
     sessionStorage.setItem("cs-mobile-auth-first", "1");
     openAuth("login", "PASSENGER");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authInitializing, splashDone, currentUser]);
+  }, [authInitializing, splashDone, currentUser, pendingOperatorApply]);
 
   const completeSignupAfterVerification = async (firebaseUser) => {
     const email = (firebaseUser.email || pendingVerificationEmail)
@@ -2491,6 +2563,7 @@ function App() {
   // Phone OTP login success (Phase 4): the OTP itself is the verification,
   // so the shared post-login setup runs without the emailVerified check.
   const handlePhoneLoginSuccess = async (credential) => {
+    clearGoogleIntent();
     setPhoneLoginOpen(false);
     setAuthError("");
     // Phone OTP sign-in silently CREATES an account when the number is not
@@ -2545,8 +2618,8 @@ function App() {
     return standalone || inAppBrowser || mobile;
   };
 
-  // One error mapping for both Google paths (popup + redirect): redirect
-  // errors surface through getRedirectResult, not the auth listener.
+  // Error mapping for the Google popup path; redirect returns are
+  // handled in the session-restore effect above.
   const googleSignInErrorMessage = (err) => {
     if (
       err.code === "auth/popup-closed-by-user" ||
@@ -2569,29 +2642,10 @@ function App() {
     return L(err.message) || L("Could not sign in with Google.");
   };
 
-  // Surface Google redirect sign-in errors after a redirect return.
-  // Success needs no handling here: the auth-state listener signs the
-  // user in when the session is restored on page load, honouring the
-  // stored Passenger/Operator choice.
-  useEffect(() => {
-    let active = true;
-    getRedirectResult(auth).catch((err) => {
-      if (!active) return;
-      console.error("Google redirect sign-in failed:", err);
-      const intent = readGoogleIntent();
-      clearGoogleIntent();
-      if (intent) {
-        setAuthPurpose(intent.purpose);
-        setAuthMode(intent.mode === "signup" ? "signup" : "login");
-        setCurrentView("AUTH");
-      }
-      setAuthError(googleSignInErrorMessage(err));
-    });
-    return () => {
-      active = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Google redirect returns are handled in the session-restore effect
+  // above (getRedirectResult settles before the auth listener decides),
+  // so success, failure and a lost redirect result all land somewhere
+  // visible instead of racing each other here.
 
   const handleGoogleSignIn = async () => {
     setAuthError("");
@@ -2601,12 +2655,7 @@ function App() {
       provider.setCustomParameters({ prompt: "select_account" });
       // Remember the chosen tab: the redirect path reloads the page and
       // the returning session is handled from this intent.
-      try {
-        sessionStorage.setItem(
-          GOOGLE_INTENT_KEY,
-          JSON.stringify({ purpose: authPurpose, mode: authMode }),
-        );
-      } catch { /* storage unavailable; popup path still works */ }
+      writeGoogleIntent();
       if (shouldUseGoogleRedirect()) {
         await signInWithRedirect(auth, provider);
         return;
@@ -2620,6 +2669,9 @@ function App() {
     } catch (err) {
       clearGoogleIntent();
       console.error("Google sign-in failed:", err);
+      // Show the email form with the error: in login mode the phone-OTP
+      // panel otherwise replaces the form that carried the message.
+      setPhoneLoginOpen(false);
       setAuthError(googleSignInErrorMessage(err));
     } finally {
       setAuthBusy(false);
@@ -2628,6 +2680,7 @@ function App() {
 
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
+    clearGoogleIntent();
     setAuthError("");
     const email = authForm.email.trim().toLowerCase();
     const password = authForm.password;
@@ -5278,15 +5331,6 @@ const downloadTicketPdf = async () => {
             {L("I confirm these details are mine and accurate. I understand an admin will review my account, and that I will add my vehicle and documents after approval.")}
           </span>
         </label>
-        {authError && (
-          <div
-            role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs p-3"
-          >
-            <i className="fa-solid fa-circle-exclamation mr-1.5"></i>
-            {authError}
-          </div>
-        )}
         <button
           disabled={authBusy}
           type="submit"
@@ -5432,15 +5476,6 @@ const downloadTicketPdf = async () => {
           </span>
         </label>
 
-        {authError && (
-          <div
-            role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs p-3"
-          >
-            <i className="fa-solid fa-circle-exclamation mr-1.5"></i>
-            {authError}
-          </div>
-        )}
 
         <button
           disabled={authBusy}
@@ -6144,6 +6179,20 @@ const downloadTicketPdf = async () => {
                 </div>
               </div>
               <div className="p-3.5 sm:p-5">
+                {/* One auth error for every mode. It used to live inside
+                    the email/operator forms only, so in login mode —
+                    where the phone-OTP panel replaces the email form —
+                    a Google sign-in error was set but never shown and
+                    the user saw "nothing happen". */}
+                {authError && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs p-3 mb-3"
+                  >
+                    <i className="fa-solid fa-circle-exclamation mr-1.5"></i>
+                    {authError}
+                  </div>
+                )}
                 {signupPhoneLinkPending ? (
                   <section className="space-y-4" aria-live="polite">
                     <h2 className="text-xl font-extrabold text-center text-brand-navy">{L("Link your phone number")}</h2>
@@ -6165,14 +6214,6 @@ const downloadTicketPdf = async () => {
                       {L("We sent a verification link to")}{" "}
                       <strong>{pendingVerificationEmail}</strong>{L(". Open that email, click the link, then return to this page.")}
                     </p>
-                    {authError && (
-                      <div
-                        role="alert"
-                        className="rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs p-3"
-                      >
-                        {authError}
-                      </div>
-                    )}
                     <button
                       type="button"
                       onClick={handleCheckEmailVerification}
@@ -6395,15 +6436,6 @@ const downloadTicketPdf = async () => {
                         </div>
                         {authMode === "signup" &&
                           renderPasswordChecklist(authForm.password)}
-                        {authError && (
-                          <div
-                            role="alert"
-                            className="rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs p-3"
-                          >
-                            <i className="fa-solid fa-circle-exclamation mr-1.5"></i>
-                            {authError}
-                          </div>
-                        )}
                         <button
                           disabled={authBusy}
                           type="submit"
