@@ -10,9 +10,21 @@ import { getDatabase } from "firebase/database";
 import { getStorage } from "firebase/storage";
 
 
+// authDomain MUST be the site's own domain (confirmseats.in), not the
+// default confirmseat-e39a8.firebaseapp.com. Phone Google sign-in uses
+// signInWithRedirect, whose helper page + iframe live on authDomain;
+// when that is a different site from the app, phone browsers partition
+// the helper's storage and the return fails with "Unable to process
+// request due to missing initial state" (seen live 21 Dec 2026).
+// Firebase Hosting serves the reserved /__/auth/* helper paths on the
+// connected custom domain itself — no firebase.json rewrite is needed
+// (reserved /__/* paths outrank the SPA rewrite). The Google OAuth web
+// client must list https://confirmseats.in/__/auth/handler as an
+// authorized redirect URI, and confirmseats.in must stay in Firebase
+// Authentication -> Settings -> Authorized domains.
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyBGAcOcwWITNDOFhMuWewyhiDfRQcSN2M8",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "confirmseat-e39a8.firebaseapp.com",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "confirmseats.in",
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "confirmseat-e39a8",
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "confirmseat-e39a8.firebasestorage.app",
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "310297372257",

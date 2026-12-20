@@ -26,7 +26,7 @@ try {
   );
   firebase.initializeApp({
     apiKey: "AIzaSyBGAcOcwWITNDOFhMuWewyhiDfRQcSN2M8",
-    authDomain: "confirmseat-e39a8.firebaseapp.com",
+    authDomain: "confirmseats.in",
     projectId: "confirmseat-e39a8",
     storageBucket: "confirmseat-e39a8.firebasestorage.app",
     messagingSenderId: "310297372257",
