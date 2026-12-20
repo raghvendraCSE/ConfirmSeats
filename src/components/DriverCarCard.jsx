@@ -93,7 +93,7 @@ export default function DriverCarCard({ trip, vehicle, t, onMessage, L = (s) => 
             <button
               type="button"
               onClick={onMessage}
-              className="shrink-0 rounded-xl bg-[#008CFF] hover:bg-[#0070D1] text-white font-bold px-3 py-2 flex items-center gap-2"
+              className="shrink-0 rounded-xl bg-[#008CFF] hover:bg-[#0072E6] text-white font-bold px-3 py-2 flex items-center gap-2"
             >
               <i className="fa-solid fa-message"></i>
               <span>{L("Chat")}</span>

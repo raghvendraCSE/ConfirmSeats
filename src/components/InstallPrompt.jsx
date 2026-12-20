@@ -111,13 +111,13 @@ export default function InstallPrompt() {
 
   return (
     <>
-      <div className="fixed left-3 bottom-20 z-40 flex items-center gap-1 rounded-full bg-[#0B1F4B] text-white shadow-2xl pl-4 pr-1.5 py-1.5">
+      <div className="fixed left-3 bottom-20 z-40 flex items-center gap-1 rounded-full bg-[#0B1F3F] text-white shadow-2xl pl-4 pr-1.5 py-1.5">
         <button
           type="button"
           onClick={onInstallClick}
           className="flex items-center gap-2 text-sm font-extrabold"
         >
-          <i className="fa-solid fa-download text-[#F59E0B]"></i>
+          <i className="fa-solid fa-download text-[#C9A227]"></i>
           {t.install}
         </button>
         <button
@@ -142,7 +142,7 @@ export default function InstallPrompt() {
           <button
             type="button"
             onClick={() => setShowIosHelp(false)}
-            className="mt-3 bg-[#0B1F4B] text-white text-sm font-extrabold px-4 py-2 rounded-xl"
+            className="mt-3 bg-[#0B1F3F] text-white text-sm font-extrabold px-4 py-2 rounded-xl"
           >
             {t.close}
           </button>

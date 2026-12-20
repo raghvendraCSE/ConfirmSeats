@@ -8,8 +8,8 @@
 
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #FFFFFF;
-      color: #0F172A;
+      background-color: #F3F6FB;
+      color: #0B1F3F;
       -webkit-tap-highlight-color: transparent;
     }
     .custom-scrollbar::-webkit-scrollbar {
@@ -79,7 +79,7 @@
   
   /* ---------- MMT style (Round 3): clean white + blue #008CFF ---------- */
   /* Plain white card with a soft shadow (was frosted glass over dark). */
-  .glass-card { background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.18), 0 2px 8px -4px rgba(15, 23, 42, 0.08); }
+  .glass-card { background: #FFFFFF; border: 1px solid #DDE5F0; box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.18), 0 2px 8px -4px rgba(15, 23, 42, 0.08); }
   /* Gentle lift on hover for result cards. */
   .lift-hover { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease; }
   .lift-hover:hover { transform: translateY(-3px); }
@@ -92,8 +92,8 @@
     .btn-sheen::after { display: none; }
   }
   /* Blue gradient text (headings / prices on white). */
-  .text-gradient { background: linear-gradient(92deg, #0066CC, #008CFF 55%, #00A6FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .text-gradient-dark { background: linear-gradient(92deg, #0066CC, #008CFF 60%, #00A6FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .text-gradient { background: linear-gradient(92deg, #0066CC, #008CFF 55%, #1E9BFF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .text-gradient-dark { background: linear-gradient(92deg, #0066CC, #008CFF 60%, #1E9BFF); -webkit-background-clip: text; background-clip: text; color: transparent; }
   /* Solid MMT-blue primary button with a soft blue shadow. */
   .btn-glow { background: #008CFF; box-shadow: 0 10px 24px -8px rgba(0, 140, 255, 0.6), 0 2px 8px rgba(0, 140, 255, 0.35); transition: filter 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease; }
   .btn-glow:hover { background: #0072E6; box-shadow: 0 14px 30px -8px rgba(0, 140, 255, 0.7), 0 2px 10px rgba(0, 140, 255, 0.45); }
@@ -102,10 +102,10 @@
   .nav-link::after { content: ""; position: absolute; left: 0; bottom: -2px; height: 2px; width: 0; border-radius: 2px; background: #008CFF; transition: width 0.3s ease; }
   .nav-link:hover::after { width: 100%; }
   /* Search card border (plain light border now). */
-  .gradient-border { border: 1px solid #E2E8F0; background: #FFFFFF; }
+  .gradient-border { border: 1px solid #DDE5F0; background: #FFFFFF; }
   /* Route line + travelling dot (photo hero). */
   .route-track { position: relative; height: 6px; border-radius: 9999px; background: rgba(255, 255, 255, 0.25); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35); }
-  .route-dot { position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 9999px; background: #FBBF24; box-shadow: 0 0 14px 3px rgba(251, 191, 36, 0.85); }
+  .route-dot { position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 9999px; background: #D4AF37; box-shadow: 0 0 14px 3px rgba(212,175,55, 0.85); }
   /* Frosted light stat chip (photo hero). */
   .stat-chip-dark { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 9999px; padding: 0.55rem 0.9rem; font-size: 0.8rem; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.5); }
   /* Selected seat glow (blue). */
@@ -178,33 +178,33 @@
 }
 
 /* Dark mode (14 Dec 2026): toggle in header, class on <html>. */
-.dark body { background-color: #0f172a; }
-.dark .bg-white { background-color: #1e293b !important; }
-.dark .bg-slate-50, .dark .bg-slate-100 { background-color: #0f172a !important; }
+.dark body { background-color: #08142B; }
+.dark .bg-white { background-color: #0B1F3F !important; }
+.dark .bg-slate-50, .dark .bg-slate-100 { background-color: #08142B !important; }
 .dark .text-slate-900, .dark .text-slate-800, .dark .text-slate-700 { color: #f1f5f9 !important; }
 .dark .text-slate-600, .dark .text-slate-500, .dark .text-slate-400 { color: #94a3b8 !important; }
-.dark .border-slate-200, .dark .border-slate-300, .dark .border-slate-100 { border-color: #334155 !important; }
+.dark .border-slate-200, .dark .border-slate-300, .dark .border-slate-100 { border-color: #12305F !important; }
 .dark input, .dark select, .dark textarea { color: #f1f5f9; }
 .dark option { color: #0f172a; }
 .dark .text-brand-navy { color: #f1f5f9 !important; }
 .dark .text-black { color: #f1f5f9 !important; }
-.dark .bg-blue-50, .dark .bg-teal-50, .dark .bg-emerald-50, .dark .bg-amber-50, .dark .bg-rose-50 { background-color: #1e293b !important; }
-.dark .bg-slate-200 { background-color: #334155 !important; }
+.dark .bg-blue-50, .dark .bg-teal-50, .dark .bg-emerald-50, .dark .bg-amber-50, .dark .bg-rose-50 { background-color: #0B1F3F !important; }
+.dark .bg-slate-200 { background-color: #12305F !important; }
 .dark ::placeholder { color: #64748b; }
-.dark .bg-amber-100, .dark .bg-emerald-100, .dark .bg-rose-100, .dark .bg-blue-100, .dark .bg-teal-100 { background-color: #334155 !important; }
-.dark .text-amber-700, .dark .text-amber-800, .dark .text-amber-900 { color: #fcd34d !important; }
+.dark .bg-amber-100, .dark .bg-emerald-100, .dark .bg-rose-100, .dark .bg-blue-100, .dark .bg-teal-100 { background-color: #12305F !important; }
+.dark .text-amber-700, .dark .text-amber-800, .dark .text-amber-900 { color: #e8c874 !important; }
 .dark .text-emerald-700, .dark .text-emerald-800 { color: #6ee7b7 !important; }
-.dark .text-rose-600, .dark .text-rose-700, .dark .text-rose-800 { color: #fda4af !important; }
-.dark .text-teal-700, .dark .text-blue-700, .dark .text-blue-800 { color: #7dd3fc !important; }
-.dark header, .dark nav { background-color: #0f172a !important; }
+.dark .text-rose-600, .dark .text-rose-700, .dark .text-rose-800 { color: #fca5a5 !important; }
+.dark .text-teal-700, .dark .text-blue-700, .dark .text-blue-800 { color: #5cb3ff !important; }
+.dark header, .dark nav { background-color: #08142B !important; }
 .dark .shadow-xl, .dark .shadow-lg, .dark .shadow-2xl { --tw-shadow-color: rgb(0 0 0 / 0.6); }
 .dark .text-\[\#0F172A\] { color: #f1f5f9 !important; }
-.dark .bg-\[\#EAF4FF\] { background-color: #1e293b !important; }
-.dark .bg-\[linear-gradient\(180deg\,\#050B1F_0\%\,\#0A1F44_340px\,\#DCEBFF_720px\,\#EAF4FF_100\%\)\] { background: linear-gradient(180deg,#050B1F 0%,#0A1F44 340px,#0f172a 720px,#0f172a 100%) !important; }
-.dark .hover\:bg-white:hover, .dark .focus-within\:bg-white:focus-within, .dark .focus\:bg-white:focus { background-color: #334155 !important; }
-.dark .bg-slate-100\/80, .dark .bg-white\/80 { background-color: #1e293b !important; }
-.dark .hover\:bg-slate-50:hover, .dark .hover\:bg-slate-100:hover { background-color: #334155 !important; }
-.dark .bg-slate-50\/60 { background-color: #1e293b !important; }
+.dark .bg-\[\#EAF4FF\] { background-color: #0B1F3F !important; }
+.dark .bg-\[linear-gradient\(180deg\,\#08142B_0\%\,\#0B1F3F_340px\,\#EBF0F7_720px\,\#EAF4FF_100\%\)\] { background: linear-gradient(180deg,#08142B 0%,#0B1F3F 340px,#08142B 720px,#08142B 100%) !important; }
+.dark .hover\:bg-white:hover, .dark .focus-within\:bg-white:focus-within, .dark .focus\:bg-white:focus { background-color: #12305F !important; }
+.dark .bg-slate-100\/80, .dark .bg-white\/80 { background-color: #0B1F3F !important; }
+.dark .hover\:bg-slate-50:hover, .dark .hover\:bg-slate-100:hover { background-color: #12305F !important; }
+.dark .bg-slate-50\/60 { background-color: #0B1F3F !important; }
 
 /* Segmented switches (15 Dec 2026): role (Passenger/Operator/Admin) and
    language (EN/हिंदी) share one pill family — same height, radius and
@@ -215,9 +215,11 @@
   gap: 2px;
   padding: 3px;
   border-radius: 9999px;
-  background: #eef2f7;
-  border: 1px solid #e2e8f0;
-  box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.06);
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 8px 20px -12px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 .cs-switch-btn {
   min-height: 36px;
@@ -226,7 +228,7 @@
   font-size: 12px;
   font-weight: 700;
   line-height: 1;
-  color: #475569;
+  color: #C9D6EA;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -236,35 +238,35 @@
   transition: background-color 0.25s ease, color 0.25s ease,
     box-shadow 0.25s ease, transform 0.15s ease;
 }
-.cs-switch-btn:hover { color: #0f172a; background: rgb(255 255 255 / 0.75); }
+.cs-switch-btn:hover { color: #fff; background: rgb(255 255 255 / 0.12); }
 .cs-switch-btn:active { transform: scale(0.97); }
 .cs-switch-btn:focus-visible {
-  outline: 2px solid #008cff;
+  outline: 2px solid #d4af37;
   outline-offset: 2px;
 }
 .cs-switch-btn.is-active {
-  background: linear-gradient(135deg, #00a6ff, #008cff 55%, #0066cc);
+  background: linear-gradient(135deg, #0872e8, #0066cc 55%, #005cb8);
   color: #fff;
-  box-shadow: 0 4px 12px -4px rgb(0 140 255 / 0.65),
+  box-shadow: 0 4px 12px -4px rgb(0 114 230 / 0.65),
     inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
 .cs-switch-btn.is-active:hover { color: #fff; }
 .cs-switch-btn.is-active-admin {
-  background: linear-gradient(135deg, #f59e0b, #f97316 60%, #ea580c);
-  color: #fff;
-  box-shadow: 0 4px 12px -4px rgb(249 115 22 / 0.65),
+  background: linear-gradient(135deg, #e8c874, #d4af37 55%, #c9a227);
+  color: #0b1f3f;
+  box-shadow: 0 4px 12px -4px rgb(201 162 39 / 0.65),
     inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
-.cs-switch-btn.is-active-admin:hover { color: #fff; }
+.cs-switch-btn.is-active-admin:hover { color: #0b1f3f; }
 .cs-switch-btn.is-active-operator {
-  background: linear-gradient(135deg, #22c55e, #16a34a);
+  background: linear-gradient(135deg, #0872e8, #0066cc 55%, #005cb8);
   color: #fff;
-  box-shadow: 0 4px 12px -4px rgb(22 163 74 / 0.6),
+  box-shadow: 0 4px 12px -4px rgb(0 114 230 / 0.6),
     inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
 .cs-switch-btn.is-active-operator:hover { color: #fff; }
 .cs-switch-btn-lang { min-width: 48px; padding: 0 10px; }
-.dark .cs-switch { background: #0b1220; border-color: #334155; }
+.dark .cs-switch { background: #08142B; border-color: #12305F; }
 .dark .cs-switch-btn { color: #94a3b8; }
 .dark .cs-switch-btn:hover { color: #f1f5f9; background: rgb(51 65 85 / 0.8); }
 .dark .cs-switch-btn.is-active,
@@ -280,7 +282,7 @@
 .dark #print-ticket .text-slate-800 { color: #1e293b !important; }
 .dark #print-ticket .text-slate-500, .dark #print-ticket .text-slate-400 { color: #64748b !important; }
 .dark #print-ticket .text-brand-navy { color: #0f172a !important; }
-.dark #print-ticket .text-amber-800, .dark #print-ticket .text-amber-900 { color: #92400e !important; }
+.dark #print-ticket .text-amber-800, .dark #print-ticket .text-amber-900 { color: #854d0e !important; }
 .dark #print-ticket .text-emerald-700 { color: #047857 !important; }
 .dark #print-ticket .border-slate-200 { border-color: #e2e8f0 !important; }
 
@@ -293,14 +295,14 @@
 
 /* Glass navy header with a gold hairline underneath. */
 .cs4d-header {
-  background: linear-gradient(180deg, rgba(13, 58, 102, 0.92), rgba(8, 38, 70, 0.88)) !important;
-  backdrop-filter: blur(14px) saturate(1.3);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  box-shadow: 0 12px 32px -14px rgba(4, 24, 48, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, rgba(14, 36, 72, 0.94), rgba(8, 22, 46, 0.92)) !important;
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: 0 16px 36px -16px rgba(4, 16, 36, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 .cs4d-header::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.85) 30%, rgba(0, 140, 255, 0.9) 70%, transparent);
+  background: linear-gradient(90deg, transparent, rgba(201,162,39, 0.85) 30%, rgba(0, 140, 255, 0.9) 70%, transparent);
   pointer-events: none;
 }
 
@@ -340,7 +342,7 @@
 .cs4d-search::before {
   content: ""; position: absolute; top: 0; left: 6%; right: 6%; height: 3px;
   border-radius: 0 0 9999px 9999px;
-  background: linear-gradient(90deg, #008cff, #f59e0b);
+  background: linear-gradient(90deg, #008cff, #c9a227);
   opacity: 0.9; pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -408,37 +410,37 @@
    no layout change, no new text, touch gets no tilt/parallax. */
 
 /* Selection + elegant desktop scrollbar in brand colours. */
-::selection { background: rgba(245, 158, 11, 0.38); color: #062a4d; }
+::selection { background: rgba(201,162,39, 0.38); color: #0b1f3f; }
 @media (hover: hover) and (pointer: fine) {
   html::-webkit-scrollbar { width: 10px; }
   html::-webkit-scrollbar-track { background: #eef4fb; }
   html::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, #0a2e4f, #008cff 70%, #f59e0b);
+    background: linear-gradient(180deg, #0b1f3f, #008cff 70%, #c9a227);
     border-radius: 9999px; border: 2px solid #eef4fb;
   }
-  html { scrollbar-width: thin; scrollbar-color: #0a2e4f #eef4fb; }
+  html { scrollbar-width: thin; scrollbar-color: #0b1f3f #eef4fb; }
 }
 
 /* Header hairline: slow gold sheen travelling along the edge. */
 .cs4d-header::after {
-  background: linear-gradient(90deg, transparent, rgba(245,158,11,0.9) 25%, rgba(255,236,190,0.95) 50%, rgba(0,140,255,0.9) 75%, transparent);
+  background: linear-gradient(90deg, transparent, rgba(201,162,39,0.9) 25%, rgba(232,200,116,0.95) 50%, rgba(0,114,230,0.85) 75%, transparent);
   background-size: 220% 100%;
   animation: cs4d-hairline 7s ease-in-out infinite alternate;
 }
 @keyframes cs4d-hairline { from { background-position: 0% 0; } to { background-position: 100% 0; } }
-.nav-link::after { background: linear-gradient(90deg, #008cff, #f59e0b); }
+.nav-link::after { background: linear-gradient(90deg, #008cff, #c9a227); }
 
-/* Hero copy: layered text depth, gradient shine on the light-yellow line,
+/* Hero copy: layered text depth, metallic gold headline line,
    gold-to-blue tagline bar. Entrance motion stays framer's. */
 .cs4d-hero-copy h1 { text-shadow: 0 2px 6px rgba(4,24,48,0.45), 0 14px 38px rgba(4,24,48,0.5); }
 .cs4d-hero-copy h1 > span:nth-child(2) {
-  color: #facc15;
+  color: #d4af37;
   text-shadow: none;
-  filter: drop-shadow(0 2px 2px rgba(2,20,45,0.9)) drop-shadow(0 5px 20px rgba(250,204,21,0.45));
+  filter: drop-shadow(0 2px 2px rgba(2,20,45,0.9)) drop-shadow(0 5px 20px rgba(212,175,55,0.45));
 }
 .cs4d-hero-copy > p:first-of-type > span:first-child {
-  background: linear-gradient(90deg, #f59e0b, #008cff) !important;
-  box-shadow: 0 2px 10px rgba(245,158,11,0.55);
+  background: linear-gradient(90deg, #c9a227, #008cff) !important;
+  box-shadow: 0 2px 10px rgba(201,162,39,0.55);
 }
 .cs4d-hero-copy > p { text-shadow: 0 1px 10px rgba(4,24,48,0.55); }
 
@@ -451,12 +453,12 @@
   -webkit-backdrop-filter: blur(10px) saturate(1.25);
   box-shadow: 0 16px 30px -14px rgba(4,24,48,0.65), inset 0 1px 0 rgba(255,255,255,0.35);
 }
-.cs4d-trust i { color: #fbbf24 !important; filter: drop-shadow(0 2px 8px rgba(245,158,11,0.6)); }
+.cs4d-trust i { color: #d4af37 !important; filter: drop-shadow(0 2px 8px rgba(201,162,39,0.6)); }
 
 /* Primary CTA: deep blue gradient, gold sheen sweep, glow shadow. */
 .cs4d-cta {
   position: relative; overflow: hidden; isolation: isolate;
-  background: linear-gradient(135deg, #00a6ff, #008cff 45%, #0066cc) !important;
+  background: linear-gradient(135deg, #1e9bff, #008cff 45%, #0066cc) !important;
   box-shadow: 0 16px 34px -10px rgba(0,140,255,0.65), 0 4px 12px -4px rgba(0,80,160,0.5), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 6px rgba(0,40,80,0.35) !important;
 }
 .cs4d-cta::after {
@@ -466,20 +468,20 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .cs4d-cta:hover::after { transform: translateX(140%); }
-  .cs4d-cta:hover { box-shadow: 0 22px 44px -12px rgba(0,140,255,0.75), 0 6px 16px -6px rgba(245,158,11,0.45), inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -2px 6px rgba(0,40,80,0.35) !important; }
+  .cs4d-cta:hover { box-shadow: 0 22px 44px -12px rgba(0,140,255,0.75), 0 6px 16px -6px rgba(201,162,39,0.45), inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -2px 6px rgba(0,40,80,0.35) !important; }
 }
 .cs4d-cta-glass {
   box-shadow: 0 16px 32px -14px rgba(4,24,48,0.7), inset 0 1px 0 rgba(255,255,255,0.4);
   transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  .cs4d-cta-glass:hover { border-color: rgba(251,191,36,0.85) !important; box-shadow: 0 20px 40px -14px rgba(4,24,48,0.75), 0 0 0 1px rgba(251,191,36,0.35), inset 0 1px 0 rgba(255,255,255,0.45); }
+  .cs4d-cta-glass:hover { border-color: rgba(212,175,55,0.85) !important; box-shadow: 0 20px 40px -14px rgba(4,24,48,0.75), 0 0 0 1px rgba(212,175,55,0.35), inset 0 1px 0 rgba(255,255,255,0.45); }
 }
 
 /* Search card: gold/blue glow ring while any field is focused,
    and each field lifts with its own focus halo. */
 .cs4d-search:focus-within {
-  box-shadow: 0 40px 78px -26px rgba(6,42,77,0.45), 0 0 0 2px rgba(0,140,255,0.35), 0 0 0 5px rgba(245,158,11,0.16), inset 0 1px 0 #ffffff !important;
+  box-shadow: 0 40px 78px -26px rgba(6,42,77,0.45), 0 0 0 2px rgba(0,140,255,0.35), 0 0 0 5px rgba(201,162,39,0.16), inset 0 1px 0 #ffffff !important;
 }
 .cs4d-search::before { transition: opacity 0.35s ease; }
 .cs4d-search:focus-within::before { opacity: 1; }
@@ -494,7 +496,7 @@
 .lift-hover::before {
   content: ""; position: absolute; top: 0; left: 8%; right: 8%; height: 3px; z-index: 2;
   border-radius: 0 0 9999px 9999px; pointer-events: none;
-  background: linear-gradient(90deg, #008cff, #f59e0b);
+  background: linear-gradient(90deg, #008cff, #c9a227);
   opacity: 0; transform: scaleX(0.4); transform-origin: center;
   transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22,1,0.36,1);
 }
@@ -515,7 +517,7 @@
 /* Section headings: gold underline that reveals on scroll into view. */
 main h2:not(.sr-only) {
   padding-bottom: 0.55rem;
-  background: linear-gradient(90deg, #f59e0b, #008cff) left bottom / 72px 3px no-repeat;
+  background: linear-gradient(90deg, #c9a227, #008cff) left bottom / 72px 3px no-repeat;
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -533,7 +535,7 @@ main h2:not(.sr-only) {
 
 /* Footer: layered depth gradient + soft top glow. */
 footer {
-  background-image: radial-gradient(120% 160% at 50% -20%, rgba(0,140,255,0.10), transparent 55%), radial-gradient(80% 120% at 85% 0%, rgba(245,158,11,0.08), transparent 50%);
+  background-image: radial-gradient(120% 160% at 50% -20%, rgba(0,140,255,0.10), transparent 55%), radial-gradient(80% 120% at 85% 0%, rgba(201,162,39,0.08), transparent 50%);
   box-shadow: inset 0 18px 32px -24px rgba(6,42,77,0.35);
 }
 
@@ -561,9 +563,9 @@ footer {
   align-items: center;
   background: #fff;
   border-radius: 999px;
-  padding: 0.14em 0.55em;
+  padding: 0.16em 0.6em;
   line-height: 1.15;
-  box-shadow: 0 2px 10px rgba(2, 6, 23, 0.35), inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(15, 23, 42, 0.08);
 }
 
 /* Hero route strip: Boarding Point -> Destination, arrow travels the line
@@ -574,7 +576,7 @@ footer {
   min-width: 64px;
   height: 3px;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(0, 140, 255, 0.35), rgba(251, 191, 36, 0.9));
+  background: linear-gradient(90deg, rgba(0, 140, 255, 0.35), rgba(212,175,55, 0.9));
   box-shadow: 0 1px 8px rgba(4, 24, 48, 0.45);
 }
 .cs-route-track::before,
@@ -588,13 +590,13 @@ footer {
   transform: translate(-50%, -50%);
 }
 .cs-route-track::before { left: 0; background: #fff; box-shadow: 0 0 0 3px rgba(0, 140, 255, 0.45); }
-.cs-route-track::after { left: 100%; background: #fbbf24; box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.4), 0 0 12px rgba(251, 191, 36, 0.8); }
+.cs-route-track::after { left: 100%; background: #d4af37; box-shadow: 0 0 0 3px rgba(212,175,55, 0.4), 0 0 12px rgba(212,175,55, 0.8); }
 .cs-route-arrow {
   position: absolute;
   top: 50%;
   left: 2%;
   transform: translate(-50%, -50%);
-  color: #fbbf24;
+  color: #d4af37;
   font-size: 15px;
   line-height: 1;
   filter: drop-shadow(0 2px 6px rgba(4, 24, 48, 0.65));
@@ -608,4 +610,12 @@ footer {
 }
 @media (prefers-reduced-motion: reduce) {
   .cs-route-arrow { animation: none; left: 50%; opacity: 1; }
+}
+
+
+/* Premium header: keep the mobile row on one clean line (21 Dec 2026). */
+@media (max-width: 480px) {
+  .cs4d-header > div { flex-wrap: nowrap; gap-x: 8px; }
+  .cs4d-header .cs-switch-btn-lang { min-width: 42px; padding: 0 8px; }
+  .cs4d-header .cs-brand-pill { padding: 0.14em 0.5em; }
 }
