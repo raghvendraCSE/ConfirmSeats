@@ -179,6 +179,12 @@ service cloud.firestore {
         && b.originSeq is int
         && b.destSeq is int
         && b.destSeq > b.originSeq
+        // Seat-claim units live in the global stop-sequence space
+        // (AUTHORIZED_STOPS, 0..7). The bound is what lets
+        // seatClaimKeysOk() below check EVERY seat-segment key by
+        // unrolling; adding a stop beyond sequence 7 must extend both.
+        && b.originSeq >= 0
+        && b.destSeq <= 7
         && b.groupSize == b.seats.size()
         && b.advancePaid == 20 * b.seats.size()
         && b.platformFee == b.advancePaid
@@ -275,18 +281,57 @@ service cloud.firestore {
     // v2.1: a PENDING_VERIFICATION (direct-UPI) booking also claims its seats
     // at creation, and its claims are released the same way when it is
     // cancelled or its payment is rejected.
-    // Limit: Rules cannot loop, so the rule checks the exact COUNT of keys plus
-    // the first and last key of the booking, not every key. An honest client is
-    // fully protected; a hand-crafted client could still skip middle keys. Full
-    // enforcement needs a server-side booking function.
+    // Full enforcement (20 Dec 2026, audit point C): Rules cannot loop,
+    // but the claim space is bounded — at most 12 seats (validNewBooking)
+    // and at most 7 segment units (stop sequences 0..7) — so every
+    // expected key is checked by unrolling seatClaimRowOk/UnitOk below.
+    // Together with the exact added/removed COUNT and the
+    // added-only/removed-only delta, the changed keys must be EXACTLY
+    // this booking's seat-segment keys: a hand-crafted client can no
+    // longer skip a middle key, pad the count with a bogus key, or
+    // release another booking's key. Two bookings on the same seat and
+    // overlapping segment therefore cannot both be created, whoever
+    // writes them; the losing transaction is refused and the app shows
+    // its seat-taken message. (A server booking function is still
+    // needed before a payment gateway goes live, for payment
+    // verification — not for seat claims any more.)
+    function seatClaimUnitOk(bk, claims, bookingId, i, offset) {
+      return offset >= bk.destSeq - bk.originSeq
+        || claims.get(
+             string(bk.seats[i]) + '_' + string(bk.originSeq + offset), ''
+           ) == bookingId;
+    }
+    function seatClaimRowOk(bk, claims, bookingId, i) {
+      return i >= bk.seats.size()
+        || (bk.seats[i] is int && bk.seats[i] >= 1
+            && seatClaimUnitOk(bk, claims, bookingId, i, 0)
+            && seatClaimUnitOk(bk, claims, bookingId, i, 1)
+            && seatClaimUnitOk(bk, claims, bookingId, i, 2)
+            && seatClaimUnitOk(bk, claims, bookingId, i, 3)
+            && seatClaimUnitOk(bk, claims, bookingId, i, 4)
+            && seatClaimUnitOk(bk, claims, bookingId, i, 5)
+            && seatClaimUnitOk(bk, claims, bookingId, i, 6));
+    }
+    function seatClaimKeysOk(bk, claims, bookingId) {
+      return seatClaimRowOk(bk, claims, bookingId, 0)
+        && seatClaimRowOk(bk, claims, bookingId, 1)
+        && seatClaimRowOk(bk, claims, bookingId, 2)
+        && seatClaimRowOk(bk, claims, bookingId, 3)
+        && seatClaimRowOk(bk, claims, bookingId, 4)
+        && seatClaimRowOk(bk, claims, bookingId, 5)
+        && seatClaimRowOk(bk, claims, bookingId, 6)
+        && seatClaimRowOk(bk, claims, bookingId, 7)
+        && seatClaimRowOk(bk, claims, bookingId, 8)
+        && seatClaimRowOk(bk, claims, bookingId, 9)
+        && seatClaimRowOk(bk, claims, bookingId, 10)
+        && seatClaimRowOk(bk, claims, bookingId, 11);
+    }
     function validSeatMapWrite(tripId) {
       let after = request.resource.data;
       let bookingPath = /databases/$(database)/documents/bookings/$(after.lastBookingId);
       let bk = getAfter(bookingPath).data;
       let delta = after.claims.diff(claimsBefore());
       let expected = bk.seats.size() * (bk.destSeq - bk.originSeq);
-      let firstKey = string(bk.seats[0]) + '_' + string(bk.originSeq);
-      let lastKey = string(bk.seats[bk.seats.size() - 1]) + '_' + string(bk.destSeq - 1);
       return verifiedUser()
         && after.keys().hasOnly(['tripId', 'claims', 'lastBookingId', 'updatedAt'])
         && after.tripId == tripId
@@ -297,10 +342,15 @@ service cloud.firestore {
             bk.passengerId == request.auth.uid
             && !exists(bookingPath)
             && bk.status in ['CONFIRMED', 'PENDING_VERIFICATION']
+            && bk.originSeq is int
+            && bk.destSeq is int
+            && bk.originSeq >= 0
+            && bk.destSeq <= 7
+            && bk.destSeq > bk.originSeq
+            && bk.seats.size() <= 12
             && delta.affectedKeys() == delta.addedKeys()
             && delta.addedKeys().size() == expected
-            && after.claims[firstKey] == after.lastBookingId
-            && after.claims[lastKey] == after.lastBookingId
+            && seatClaimKeysOk(bk, after.claims, after.lastBookingId)
           ) || (
             exists(bookingPath)
             && get(bookingPath).data.status in ['CONFIRMED', 'PENDING_VERIFICATION']
@@ -308,10 +358,15 @@ service cloud.firestore {
             // RELEASE: the passenger (cancel). Admin rejection of a
             // pending UPI fee releases via the admin branch below.
             && bk.passengerId == request.auth.uid
+            && bk.originSeq is int
+            && bk.destSeq is int
+            && bk.originSeq >= 0
+            && bk.destSeq <= 7
+            && bk.destSeq > bk.originSeq
+            && bk.seats.size() <= 12
             && delta.affectedKeys() == delta.removedKeys()
             && delta.removedKeys().size() == expected
-            && claimsBefore()[firstKey] == after.lastBookingId
-            && claimsBefore()[lastKey] == after.lastBookingId
+            && seatClaimKeysOk(bk, claimsBefore(), after.lastBookingId)
           ) || (
             // Admin release (batch 4): cancelling a booking/trip frees
             // its claims in the same batch. Removal only, and the named

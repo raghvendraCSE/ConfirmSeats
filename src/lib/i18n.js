@@ -1757,6 +1757,8 @@ export const HI_TEXT = {
   "This trip no longer exists.": "यह यात्रा अब मौजूद नहीं है।",
   "This vehicle already has a trip for the same route, date and departure time.": "इस वाहन की उसी मार्ग, तारीख और प्रस्थान समय के लिए पहले से यात्रा है।",
   "This week": "इस सप्ताह",
+  "The booking could not be saved. Please contact ConfirmSeats Help & Support with your UTR — your UPI payment went to ConfirmSeats.": "बुकिंग सेव नहीं हो सकी। कृपया अपने UTR के साथ ConfirmSeats Help & Support से संपर्क करें — आपका UPI भुगतान ConfirmSeats को गया है।",
+  "Those seats were just taken by another passenger. Please contact ConfirmSeats Help & Support with your UTR for a refund.": "वे सीटें अभी किसी अन्य यात्री ने ले लीं। रिफंड के लिए कृपया अपने UTR के साथ ConfirmSeats Help & Support से संपर्क करें।",
   "Those seats were just taken by another passenger. No payment was taken.": "वे सीटें अभी किसी अन्य यात्री ने ले लीं। कोई भुगतान नहीं लिया गया।",
   "Those seats were just taken by another passenger. Payment {0} will need a refund — please contact support.": "वे सीटें अभी किसी अन्य यात्री द्वारा ले ली गईं। भुगतान {0} को रिफंड की आवश्यकता होगी — कृपया सहायता से संपर्क करें।",
   "Those seats were just taken by another passenger. Please contact the operator with your UTR for a refund.": "वे सीटें अभी-अभी किसी अन्य यात्री ने ले लीं। कृपया रिफंड के लिए अपने यूटीआर के साथ ऑपरेटर से संपर्क करें।",
