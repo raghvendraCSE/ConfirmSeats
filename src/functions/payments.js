@@ -37,7 +37,7 @@ const SECRETS = [KEY_ID, KEY_SECRET];
 const PLATFORM_FEE_PER_SEAT = 20; // rupees
 
 // Authorized stops: MUST stay identical to AUTHORIZED_STOPS in
-// src/data/seedData.js and stopSeq/stopKm in firestore.rules — a unit
+// src/data/seedData.js and stopInfo in firestore.rules — a unit
 // test compares all three and fails CI if they drift. (The functions
 // codebase deploys only src/functions, so it cannot import seedData;
 // the test is what keeps this copy honest.)

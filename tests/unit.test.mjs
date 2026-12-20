@@ -408,7 +408,7 @@ test("calculateFare: unknown/legacy stop id falls back, never crashes", () => {
 
 // --- Fare integrity + stops single source (20 Dec 2026) ---
 // AUTHORIZED_STOPS (seedData) is the canonical stop list. The server
-// copy in src/functions/payments.js and stopSeq/stopKm in
+// copy in src/functions/payments.js and stopInfo in
 // firestore.rules cannot import it (functions deploy only
 // src/functions; rules are not code), so this test compares all three
 // and fails if any drifts — that is what keeps one source of truth.
@@ -425,12 +425,8 @@ test("stops: seedData, payments.js and firestore.rules agree", () => {
       `payments.js STOPS missing/mismatched ${stop.id}`,
     );
     assert.ok(
-      rules.includes(`'${stop.id}': ${stop.sequence}`),
-      `firestore.rules stopSeq missing/mismatched ${stop.id}`,
-    );
-    assert.ok(
-      rules.includes(`'${stop.id}': ${stop.km}`),
-      `firestore.rules stopKm missing/mismatched ${stop.id}`,
+      rules.includes(`'${stop.id}': [${stop.sequence}, ${stop.km}]`),
+      `firestore.rules stopInfo missing/mismatched ${stop.id}`,
     );
   }
   // No legacy stops left on the server.
@@ -446,7 +442,7 @@ test("stops: seedData, payments.js and firestore.rules agree", () => {
     "phone-OTP must count as verified in payments.js",
   );
   // Rules recompute the fare from the trip doc.
-  assert.ok(rules.includes("expectedTotalFare(b, trip)"), "rules fare check missing");
+  assert.ok(rules.includes("expectedTotalFare(b, trip,"), "rules fare check missing");
 });
 
 test("calculateFare: segment, reverse and whole-car amounts", () => {

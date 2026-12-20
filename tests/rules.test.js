@@ -495,11 +495,11 @@ describe("bookings (verified passenger)", () => {
 
   it("whole-car fare succeeds (every seat at the per-seat fare)", async () => {
     const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    // Whole car = every seat at the normal per-seat fare (3 x 460).
+    // Whole car = every seat at the normal per-seat fare (4 x 460).
     await assertSucceeds(createBookingTx(db, validBooking({
-      id: "CS-WHOLE1", seats: [1, 2, 3], groupSize: 3,
-      totalFare: 1380, operatorFare: 1380, balanceDue: 1380,
-      advancePaid: 60, platformFee: 60, totalPayable: 1440,
+      id: "CS-WHOLE1", seats: [1, 2, 3, 4], groupSize: 4,
+      totalFare: 1840, operatorFare: 1840, balanceDue: 1840,
+      advancePaid: 80, platformFee: 80, totalPayable: 1920,
     })));
   });
 
