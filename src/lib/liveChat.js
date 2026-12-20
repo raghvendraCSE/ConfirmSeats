@@ -37,6 +37,29 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { db, storage } from "./firebase.js";
 
 export const CHAT_MAX_TEXT = 1000;
+// User-message rate limit (security batch 4): at most 10 user
+// messages per 60s window per thread. The window lives on the thread
+// summary (rateWindowStart/rateCount) and Firestore rules enforce the
+// transition, so a hand-crafted client cannot flood either. Admin
+// replies are not limited.
+export const CHAT_RATE_LIMIT = 10;
+export const CHAT_RATE_WINDOW_MS = 60 * 1000;
+
+// Rate fields for the next user message given the current thread doc.
+// Throws Error("chat-rate-limit") when the window is full; the UI
+// turns that into a wait-a-minute message in EN/Hindi.
+function nextRateFields(threadData) {
+  const start = threadData?.rateWindowStart?.toDate
+    ? threadData.rateWindowStart.toDate().getTime()
+    : null;
+  const count = Number(threadData?.rateCount || 0);
+  // Small grace past 60s so client and rules agree the window expired.
+  if (!start || Date.now() - start >= CHAT_RATE_WINDOW_MS + 500) {
+    return { rateWindowStart: serverTimestamp(), rateCount: 1 };
+  }
+  if (count >= CHAT_RATE_LIMIT) throw new Error("chat-rate-limit");
+  return { rateCount: count + 1 };
+}
 export const CHAT_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 // Admin quick replies (editable): one tap fills the reply box.
@@ -103,6 +126,7 @@ export async function startChatWithMessage({ chatId, identity, text, category, p
       unreadForAdmin: increment(1),
       unreadForUser: 0,
       updatedAt: serverTimestamp(),
+      ...nextRateFields(existing.data()),
     });
   } else {
     batch.set(threadRef, {
@@ -119,6 +143,8 @@ export async function startChatWithMessage({ chatId, identity, text, category, p
       lastSender: "USER",
       unreadForAdmin: 1,
       unreadForUser: 0,
+      rateWindowStart: serverTimestamp(),
+      rateCount: 1,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -145,6 +171,13 @@ export async function startChatWithMessage({ chatId, identity, text, category, p
 export async function sendChatMessage({ chatId, senderId, senderRole, text, imageUrl }) {
   const clean = String(text || "").trim().slice(0, CHAT_MAX_TEXT);
   if (!clean && !imageUrl) return;
+  // User sends stamp the rate-limit window in the same batch (rules
+  // verify the transition); admin sends never touch it.
+  let rateFields = {};
+  if (senderRole !== "ADMIN") {
+    const threadSnap = await getDoc(doc(db, "supportChats", chatId));
+    rateFields = nextRateFields(threadSnap.exists() ? threadSnap.data() : null);
+  }
   const batch = writeBatch(db);
   const msgRef = doc(collection(db, "supportChats", chatId, "messages"));
   batch.set(msgRef, {
@@ -165,6 +198,7 @@ export async function sendChatMessage({ chatId, senderId, senderRole, text, imag
     ...(senderRole === "ADMIN"
       ? { unreadForUser: increment(1), unreadForAdmin: 0 }
       : { unreadForAdmin: increment(1), unreadForUser: 0 }),
+    ...rateFields,
   });
   await batch.commit();
 }

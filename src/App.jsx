@@ -139,7 +139,7 @@ import {
   openRazorpayCheckout,
 } from "./lib/razorpay.js";
 import { verifyVehicleRc } from "./lib/rcVerification.js";
-import { logAdminAction, subscribeAdminAuditLog } from "./lib/adminAudit.js";
+import { adminAuditEntryData, logAdminAction, subscribeAdminAuditLog } from "./lib/adminAudit.js";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { passwordChecks, isStrongPassword, splitVehicleDocuments, reviewedDocumentStatuses, VEHICLE_DOCUMENT_KEYS } from "./lib/coreLogic.ts";
 import { motion, AnimatePresence } from "framer-motion";
@@ -853,9 +853,32 @@ function App() {
   // never local-only state, so a refresh keeps who did what.
   const [auditLogs, setAuditLogs] = useState([]);
   const [auditLogState, setAuditLogState] = useState("idle"); // idle|loading|ready|error
+  // Awaited audit (security batch 4): resolves true only when the
+  // entry is saved. On failure the admin gets an honest error toast
+  // (the action itself already saved) and callers skip the success
+  // toast. Same action+target+message within 3s shares one write, so
+  // a double-click cannot create a duplicate entry.
+  const auditInFlightRef = useRef(new Map());
   const recordAdminAudit = (action, targetType, targetId, message) => {
-    if (!currentUser?.id) return;
-    logAdminAction({ actorId: currentUser.id, action, targetType, targetId, message });
+    if (!currentUser?.id) return Promise.resolve(false);
+    const key = [action, targetType, targetId, message].join("|");
+    const prev = auditInFlightRef.current.get(key);
+    if (prev && Date.now() - prev.at < 3000) return prev.promise;
+    const promise = (async () => {
+      try {
+        await logAdminAction({ actorId: currentUser.id, action, targetType, targetId, message });
+        return true;
+      } catch (error) {
+        console.error("Admin audit log write failed:", error);
+        showToast(
+          L("The action was saved, but the audit log could not be written. Please note this down."),
+          "error",
+        );
+        return false;
+      }
+    })();
+    auditInFlightRef.current.set(key, { at: Date.now(), promise });
+    return promise;
   };
   // Language (EN / HI) — every screen follows it (language-purity rule).
   const [language, setLanguage] = useState(
@@ -3655,14 +3678,14 @@ const downloadTicketPdf = async () => {
   const handleAdminTripHide = async (trip, hidden, reason) => {
     try {
       await adminSetTripHidden(trip, hidden, reason, currentUser.id);
-      recordAdminAudit(
+      const audited = await recordAdminAudit(
         hidden ? "TRIP_HIDDEN" : "TRIP_RESTORED",
         "trip",
         trip.id,
         (hidden ? "Hid trip " : "Restored trip ") + trip.id +
           (reason ? ": " + reason : "."),
       );
-      showToast(hidden ? L("Trip hidden from passengers.") : L("Trip is visible again."), "success");
+      if (audited) showToast(hidden ? L("Trip hidden from passengers.") : L("Trip is visible again."), "success");
     } catch (error) {
       console.error("Admin trip hide/restore failed:", error);
       showToast(L("Could not save this right now. Please try again."), "error");
@@ -3676,13 +3699,13 @@ const downloadTicketPdf = async () => {
         reason,
         currentUser.id,
       );
-      recordAdminAudit(
+      const audited = await recordAdminAudit(
         "TRIP_CANCELLED_BY_ADMIN",
         "trip",
         trip.id,
         "Cancelled trip " + trip.id + " (" + count + " booking(s) cancelled): " + reason,
       );
-      showToast(L("Trip cancelled. {0} booking(s) were cancelled and seats released.", count), "success");
+      if (audited) showToast(L("Trip cancelled. {0} booking(s) were cancelled and seats released.", count), "success");
     } catch (error) {
       console.error("Admin trip cancel failed:", error);
       showToast(L("Could not save this right now. Please try again."), "error");
@@ -3691,13 +3714,13 @@ const downloadTicketPdf = async () => {
   const handleAdminBookingCancel = async (booking, reason) => {
     try {
       await adminCancelBooking(booking, reason, currentUser.id);
-      recordAdminAudit(
+      const audited = await recordAdminAudit(
         "BOOKING_CANCELLED_BY_ADMIN",
         "booking",
         booking.id,
         "Cancelled booking " + booking.id + ": " + reason,
       );
-      showToast(L("Booking cancelled and seats released."), "success");
+      if (audited) showToast(L("Booking cancelled and seats released."), "success");
     } catch (error) {
       console.error("Admin booking cancel failed:", error);
       showToast(L("Could not save this right now. Please try again."), "error");
@@ -3706,14 +3729,14 @@ const downloadTicketPdf = async () => {
   const handlePassengerBlock = async (passenger, blocked, reason) => {
     try {
       await setPassengerBlocked(passenger, blocked, reason, currentUser.id);
-      recordAdminAudit(
+      const audited = await recordAdminAudit(
         blocked ? "PASSENGER_BLOCKED" : "PASSENGER_UNBLOCKED",
         "passenger",
         passenger.id,
         (blocked ? "Blocked passenger " : "Unblocked passenger ") +
           (passenger.name || passenger.id) + (reason ? ": " + reason : "."),
       );
-      showToast(blocked ? L("Passenger blocked from booking.") : L("Passenger unblocked."), "success");
+      if (audited) showToast(blocked ? L("Passenger blocked from booking.") : L("Passenger unblocked."), "success");
     } catch (error) {
       console.error("Passenger block change failed:", error);
       showToast(L("Could not save this right now. Please try again."), "error");
@@ -3764,8 +3787,8 @@ const downloadTicketPdf = async () => {
       delete copy[ticketId];
       return copy;
     });
-    recordAdminAudit("SUPPORT_TICKET_UPDATED", "supportTicket", ticketId, "Updated support ticket " + ticketId + " to " + status + ".");
-    showToast(L("Support ticket updated."), "success");
+    const audited = await recordAdminAudit("SUPPORT_TICKET_UPDATED", "supportTicket", ticketId, "Updated support ticket " + ticketId + " to " + status + ".");
+    if (audited) showToast(L("Support ticket updated."), "success");
   };
 
   // SOS / emergency incident reporting. Incidents live in Firestore (see the cloud write-through effect).
@@ -3823,21 +3846,39 @@ const downloadTicketPdf = async () => {
     });
   };
 
+  const adminActionBusyRef = useRef(new Set());
   const handleSosStatusUpdate = async (incidentId, status) => {
+    const busyKey = "sos:" + incidentId + ":" + status;
+    if (adminActionBusyRef.current.has(busyKey)) return;
+    adminActionBusyRef.current.add(busyKey);
     try {
-      await updateDoc(doc(db, "sosIncidents", incidentId), {
+      // Status + audit entry in one batch: both land or neither does.
+      const batch = writeBatch(db);
+      batch.update(doc(db, "sosIncidents", incidentId), {
         status,
         updatedAt: new Date().toISOString(),
       });
+      batch.set(
+        doc(collection(db, "adminAuditLog")),
+        adminAuditEntryData({
+          actorId: currentUser.id,
+          action: "SOS_STATUS_UPDATED",
+          targetType: "sosIncident",
+          targetId: incidentId,
+          message: "Updated SOS incident " + incidentId + " to " + status + ".",
+        }),
+      );
+      await batch.commit();
     } catch (error) {
       console.error("SOS status update failed:", error);
       showToast(L("Could not update the SOS incident. Please try again."), "error");
       return;
+    } finally {
+      adminActionBusyRef.current.delete(busyKey);
     }
     setAdminSosIncidents((prev) =>
       prev.map((item) => (item.id === incidentId ? { ...item, status } : item)),
     );
-    recordAdminAudit("SOS_STATUS_UPDATED", "sosIncident", incidentId, "Updated SOS incident " + incidentId + " to " + status + ".");
     showToast(L("SOS incident status updated."), "success");
   };
 
@@ -4337,11 +4378,28 @@ const downloadTicketPdf = async () => {
   // Admin Action: approve or reject a driver application. The write is
   // awaited and failures are shown — never a false success toast.
   const handleDriverDecision = async (driver, approved, reason = "") => {
+    const busyKey = "driver:" + driver.id;
+    if (adminActionBusyRef.current.has(busyKey)) return;
+    adminActionBusyRef.current.add(busyKey);
     try {
-      await updateDoc(doc(db, "driverApplications", driver.id), {
+      // Decision + audit entry in one batch: both land or neither
+      // does, and the busy guard stops a double-click duplicate.
+      const batch = writeBatch(db);
+      batch.update(doc(db, "driverApplications", driver.id), {
         status: approved ? "APPROVED" : "REJECTED",
         identityApproved: approved,
       });
+      batch.set(
+        doc(collection(db, "adminAuditLog")),
+        adminAuditEntryData({
+          actorId: currentUser.id,
+          action: approved ? "DRIVER_APPROVED" : "DRIVER_REJECTED",
+          targetType: "driver",
+          targetId: driver.id,
+          message: "Driver " + (driver.name || driver.id) + " " + (approved ? "APPROVED" : "REJECTED") + (reason ? ": " + reason : "."),
+        }),
+      );
+      await batch.commit();
     } catch (error) {
       console.error("Driver decision could not be saved:", error);
       showToast(
@@ -4349,13 +4407,9 @@ const downloadTicketPdf = async () => {
         "error",
       );
       return;
+    } finally {
+      adminActionBusyRef.current.delete(busyKey);
     }
-    recordAdminAudit(
-      approved ? "DRIVER_APPROVED" : "DRIVER_REJECTED",
-      "driver",
-      driver.id,
-      "Driver " + (driver.name || driver.id) + " " + (approved ? "APPROVED" : "REJECTED") + (reason ? ": " + reason : "."),
-    );
     showToast(
       approved ? L("Driver identity approved.") : L("Driver identity rejected."),
       approved ? "success" : "error",
@@ -4421,12 +4475,13 @@ const downloadTicketPdf = async () => {
       ]);
     }
 
-    recordAdminAudit(
+    const audited = await recordAdminAudit(
       approved ? "OPERATOR_APPROVED" : "OPERATOR_REJECTED",
       "operator",
       u.id,
       (approved ? "Approved" : "Rejected") + " operator request for " + (u.email || u.id) + (approved ? "." : ": " + reason),
     );
+    if (!audited) { setCurrentView("ADMIN_DASH"); return; }
     setToastMsg({
       text: approved
         ? hasSignupVehicle
@@ -4477,13 +4532,13 @@ const downloadTicketPdf = async () => {
         }
       });
       if (changed > 0) await batch.commit();
-      recordAdminAudit(
+      const audited = await recordAdminAudit(
         suspended ? "OPERATOR_SUSPENDED" : "OPERATOR_UNSUSPENDED",
         "operator",
         operatorId,
         "Operator " + operatorId + (suspended ? " suspended: " + reason : " unsuspended."),
       );
-      showToast(
+      if (audited) showToast(
         suspended
           ? L("Operator suspended. Their scheduled trips are hidden and they cannot publish new trips.")
           : L("Operator unsuspended. Their trips are visible again."),
@@ -4820,6 +4875,18 @@ const downloadTicketPdf = async () => {
         },
         { merge: true },
       );
+      // Audit entry rides the same batch: decision and trail land
+      // together or not at all.
+      batch.set(
+        doc(collection(db, "adminAuditLog")),
+        adminAuditEntryData({
+          actorId: currentUser.id,
+          action: approved ? "VEHICLE_APPROVED" : veh.status === "APPROVED" ? "VEHICLE_REVOKED" : "VEHICLE_REJECTED",
+          targetType: "vehicle",
+          targetId: vehId,
+          message: "Vehicle " + (veh.regNo || vehId) + " " + (approved ? "APPROVED" : veh.status === "APPROVED" ? "approval REVOKED" : "REJECTED") + (reason ? ": " + reason : "."),
+        }),
+      );
       await batch.commit();
     } catch (error) {
       console.error("Could not save vehicle decision to Firestore:", error);
@@ -4837,12 +4904,6 @@ const downloadTicketPdf = async () => {
           ? { ...v, status: approved ? "APPROVED" : "REJECTED", documents: statuses }
           : v,
       ),
-    );
-    recordAdminAudit(
-      approved ? "VEHICLE_APPROVED" : veh.status === "APPROVED" ? "VEHICLE_REVOKED" : "VEHICLE_REJECTED",
-      "vehicle",
-      vehId,
-      "Vehicle " + (veh.regNo || vehId) + " " + (approved ? "APPROVED" : veh.status === "APPROVED" ? "approval REVOKED" : "REJECTED") + (reason ? ": " + reason : "."),
     );
     showToast(
       L("Vehicle {0} marked as {1}.", vehId, approved ? "APPROVED" : "REJECTED"),
@@ -4891,7 +4952,7 @@ const downloadTicketPdf = async () => {
               "error",
             );
           }
-          recordAdminAudit(
+          await recordAdminAudit(
             "DRIVER_PHONE_MIGRATION", "trip", "",
             `Legacy driver numbers moved to private storage: ${cleaned} cleaned, ${remaining} remaining.`,
           );
