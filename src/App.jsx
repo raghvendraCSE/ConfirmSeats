@@ -6595,6 +6595,9 @@ const downloadTicketPdf = async () => {
                   <span className="shrink-0 text-xs sm:text-sm font-extrabold tracking-wide text-[#D4AF37] [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]">{t("hero.routeTo")}</span>
                 </motion.div>
 
+                {/* Mobile spacer pushes CTAs to hero bottom and keeps hero image height unchanged after hiding trust chips (owner, 21 Dec 2026) */}
+                <div aria-hidden="true" className="h-[168px] sm:hidden"></div>
+
                 {/* Hero CTAs */}
                 <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="mt-12 sm:mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                   <motion.button
@@ -6616,9 +6619,6 @@ const downloadTicketPdf = async () => {
                     <i className="fa-solid fa-location-dot"></i> {t("hero.track")}
                   </motion.button>
                 </motion.div>
-
-                {/* Mobile spacer keeps hero image height unchanged after hiding trust chips (owner, 21 Dec 2026) */}
-                <div aria-hidden="true" className="h-[168px] sm:hidden"></div>
 
                 {/* Trust items (design, 20 Dec 2026) */}
                 <motion.div variants={staggerContainer} initial="hidden" animate="show" className="mt-9 hidden sm:grid sm:grid-cols-4 gap-x-4 gap-y-4 max-w-2xl">
