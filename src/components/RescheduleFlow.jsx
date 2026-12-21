@@ -485,7 +485,7 @@ export default function RescheduleFlow({
           {needsCheckout && (
             <p className="text-xs text-slate-500 pt-1">
               {L("The old booking is cancelled first; you will then pay the ₹")}
-              {20 * selectedSeats.length} {L("ConfirmSeats fee for the new trip in checkout.")}
+              {20 * selectedSeats.length} {L("to pay for the new trip in checkout.")}
             </p>
           )}
         </div>
