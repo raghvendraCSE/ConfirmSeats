@@ -10,7 +10,7 @@
 // Props: onBack? — optional back button handler (parent decides where it goes).
 
 const CORE_CANCELLATION_TEXT =
-  "If you cancel more than 2 hours before the scheduled departure from your boarding stop, your ₹20 platform fee is refunded minus a ₹10 per seat processing fee. If you cancel within 2 hours of departure, or do not show up, the platform fee is non-refundable. If the operator cancels the trip or the vehicle breaks down, your platform fee is refunded 100% by ConfirmSeats. Refunds go to your original payment method within 7 working days; bank processing time may vary.";
+  "If you cancel more than 2 hours before the scheduled departure from your boarding stop, your ₹20 seat booking charge is refunded minus a ₹10 per seat processing fee. If you cancel within 2 hours of departure, or do not show up, the seat booking charge is non-refundable. If the operator cancels the trip or the vehicle breaks down, your seat booking charge is refunded 100% by ConfirmSeats — this also applies to a booking still pending verification (PENDING_VERIFICATION) where your payment has already been received. Refunds go to your original payment method within 7 working days; bank processing time may vary.";
 
 export default function RefundPolicy({ onBack, L = (s) => s }) {
   return (
@@ -43,13 +43,10 @@ export default function RefundPolicy({ onBack, L = (s) => s }) {
             <strong>{L("Operator fare at boarding:")}</strong> {L("the operator full fare is paid at boarding, so it is not part of the online refund. Only the ₹20 per passenger seat booking charge is refunded under this policy.")}
           </li>
           <li>
-            <strong>{L("UPI to ConfirmSeats (manual):")}</strong> {L("ConfirmSeats returns your seat booking charge via UPI. The app records the refund amount on the cancelled booking.")}
+            <strong>{L("UPI to ConfirmSeats (manual):")}</strong> {L("ConfirmSeats returns your seat booking charge via UPI within 7 working days. The app records the refund amount on the cancelled booking.")}
           </li>
           <li>
-            <strong>{L("Online payment (Razorpay):")}</strong> {L("the refund goes to your original payment method within 7 working days.")}
-            <span className="block rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs p-3 mt-1">
-              {L("Current status (not a policy change): real money refunds need the Phase 1 server payment flow, which is built but not yet deployed. Until it is live, an online refund is recorded on the booking and support follows up with you — the money does not move automatically yet.")}
-            </span>
+            <strong>{L("Online payment through a payment gateway partner:")}</strong> {L("the refund goes to your original payment method within 7 working days; bank processing time may vary.")}
           </li>
         </ul>
       </section>
@@ -59,7 +56,7 @@ export default function RefundPolicy({ onBack, L = (s) => s }) {
           {L("3. Operator cancels, or the vehicle breaks down")}
         </h2>
         <p>
-          {L("If the operator cancels the trip or the vehicle breaks down, your ₹20 seat booking charge is refunded 100% by ConfirmSeats. You will be notified in the app.")}
+          {L("If the operator cancels the trip or the vehicle breaks down, your ₹20 seat booking charge is refunded 100% by ConfirmSeats. This also applies to a booking still pending verification (PENDING_VERIFICATION) where your payment has already been received. You will be notified in the app.")}
         </p>
       </section>
 
@@ -68,13 +65,22 @@ export default function RefundPolicy({ onBack, L = (s) => s }) {
           {L("4. Rescheduling")}
         </h2>
         <p>
-          {L("Rescheduling cancels your old booking under the rules in section 1 and books the same route on another trip. The seat booking charge stays ₹20 per passenger, paid online for the new booking. The operator full fare for the new trip is paid at boarding.")}
+          {L("Rescheduling cancels your old booking under the rules in section 1 — so where a refund applies, ₹10 per seat is deducted as the processing fee — and books the same route on another trip as a new booking. The new booking carries its own separate ₹20 per passenger seat booking charge, paid online. The operator full fare for the new trip is paid at boarding.")}
         </p>
       </section>
 
       <section className="space-y-2">
         <h2 className="text-base font-extrabold text-slate-900">
-          {L("5. No-show")}
+          {L("5. Failed payments")}
+        </h2>
+        <p>
+          {L("If money is deducted from your account but your booking is not confirmed, the deducted amount will be refunded to your original payment method within 7 working days. If it does not arrive in that time, contact us through Help & Support or at support@confirmseats.in with your booking ID and payment reference.")}
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-base font-extrabold text-slate-900">
+          {L("6. No-show")}
         </h2>
         <p>
           {L("If you do not board, the ₹20 seat booking charge is forfeited. Repeated no-shows may lead to suspension of your account.")}
@@ -83,10 +89,10 @@ export default function RefundPolicy({ onBack, L = (s) => s }) {
 
       <section className="space-y-2">
         <h2 className="text-base font-extrabold text-slate-900">
-          {L("6. Need help with a refund?")}
+          {L("7. Need help with a refund?")}
         </h2>
         <p>
-          {L("Raise a support ticket from Help & Support with your booking ID (for example, CS-123456). Mention the payment mode and the date you cancelled — support can see the recorded refund amount on the booking.")}
+          {L("Raise a support ticket from Help & Support, or email support@confirmseats.in, with your booking ID (for example, CS-123456). Mention the payment mode and the date you cancelled — support can see the recorded refund amount on the booking. For any complaint or grievance about a refund, the same Help & Support and email route applies.")}
         </p>
       </section>
 

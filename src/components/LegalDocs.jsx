@@ -24,7 +24,7 @@ const DOCS = {
     sections: [
       [
         "What ConfirmSeats is",
-        "ConfirmSeats is a booking platform that connects passengers with independent, verified commercial car, taxi, cab and bus operators running scheduled trips on the Purvanchal Expressway and connected routes serving Lucknow, Ayodhya, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur and Ballia. ConfirmSeats is a technology intermediary — it does not own or operate any vehicle, and it is not the transport operator for your journey.",
+        "ConfirmSeats is a booking platform that connects passengers with independent commercial car, taxi, cab and bus operators running scheduled trips on the Purvanchal Expressway and connected routes serving Lucknow, Ayodhya, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur and Ballia. ConfirmSeats is an online seat-booking platform for scheduled road transport. It is not a travel agency and does not sell tour packages, hotels or flights. ConfirmSeats is a technology intermediary — it does not own or operate any vehicle, and it is not the transport operator for your journey.",
       ],
       [
         "Your account",
@@ -36,7 +36,7 @@ const DOCS = {
       ],
       [
         "Fair use",
-        "Do not misuse the Service: no fake bookings, no bulk or automated (bot) access, no scraping, no attempts to break seat locking or payment flows, no abuse of staff, operators or other passengers, and no use of the Service for anything unlawful.",
+        "Do not misuse the Service: no fake bookings, no fraud or impersonation, no bulk or automated (bot) access, no scraping, no attempts to break seat locking or payment flows, no abuse of staff, operators or other passengers, and no use of the Service for anything unlawful. You must not carry or ask an operator to carry prohibited, illegal or dangerous goods, and you must not use a booking made in someone else's name without their permission.",
       ],
       [
         "Content and intellectual property",
@@ -48,11 +48,15 @@ const DOCS = {
       ],
       [
         "Liability",
-        "To the extent permitted by law, ConfirmSeats' total liability for any claim relating to the Service is limited to the amount you paid for the affected booking. Nothing in these terms limits liability that cannot be limited under Indian law.",
+        "To the extent permitted by law, ConfirmSeats' total liability for any claim relating to a booking is limited to the seat booking charge paid for that booking. Nothing in these terms limits liability that cannot be limited under Indian law.",
       ],
       [
         "Changes to these terms",
         "We may update these terms from time to time. The updated terms apply from the date they are published in the app. Continued use of the Service after an update means you accept the updated terms. Material changes will be highlighted in the app.",
+      ],
+      [
+        "Complaints, grievances and disputes",
+        "If you have a complaint or grievance about a booking, payment, refund or operator, raise it through Help & Support inside the app or by email at support@confirmseats.in with your booking ID. We will acknowledge your complaint and work to resolve it; for a dispute with an operator about the journey itself, we will help you contact the operator and review the booking record.",
       ],
       [
         "Governing law",
@@ -71,15 +75,23 @@ const DOCS = {
     sections: [
       [
         "The service",
-        "ConfirmSeats lets you search scheduled commercial cars, taxis, cabs and buses serving Lucknow, Ayodhya, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur and Ballia, reserve seats, hold seats while you complete a booking, pay the ₹20 per passenger seat booking charge online, pay the operator full fare at boarding, track your trip, and rate completed trips. Seat availability and trip details are published by the operator and shown to you before you book.",
+        "ConfirmSeats lets you search scheduled commercial cars, taxis, cabs and buses serving Lucknow, Ayodhya, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur and Ballia, reserve seats, hold seats while you complete a booking, pay the ₹20 per passenger seat booking charge online, pay the operator full fare at boarding, track your trip, and rate completed trips. Seat availability and trip details are published by the operator and shown to you before you book. ConfirmSeats is an online seat-booking platform for scheduled road transport. It is not a travel agency and does not sell tour packages, hotels or flights.",
       ],
       [
         "Fares and the ₹20 seat booking charge",
-        "The fare shown at booking is the operator fare for your segment. Every booking carries a flat ₹20 per passenger seat booking charge, payable online at booking time. The ₹20 goes to ConfirmSeats and is separate from the operator fare — it is not an advance against the fare and is not subtracted from the fare. The operator full fare is paid directly to the operator or conductor when you board. ConfirmSeats does not charge operators a fee to publish a trip.",
+        "The fare shown at booking is the operator fare for your segment. Every booking carries a flat ₹20 per passenger seat booking charge, payable online at booking time. The ₹20 goes to ConfirmSeats and is separate from the operator fare — it is not an advance against the fare and is not subtracted from the fare. The operator full fare is paid directly to the operator or conductor when you board. ConfirmSeats does not charge operators a fee to publish a trip. The total amount payable is shown to you at checkout before you pay. ConfirmSeats does not charge you anything over and above the amounts shown at checkout.",
       ],
       [
         "Payment methods",
-        "You pay the ₹20 per passenger seat booking charge online (Razorpay or UPI to the ConfirmSeats admin UPI ID) and the operator full fare in cash at boarding. Manual UPI bookings stay PENDING_VERIFICATION until the ConfirmSeats admin confirms or rejects the payment; a UTR can be used only once. Always check the ConfirmSeats UPI ID shown at checkout before paying.",
+        "You pay the ₹20 per passenger seat booking charge online using the payment options shown at checkout (such as UPI to the ConfirmSeats UPI ID shown there, or a payment gateway partner where that option is offered) and the operator full fare in cash at boarding. Manual UPI bookings stay PENDING_VERIFICATION until the ConfirmSeats admin confirms or rejects the payment; a UTR can be used only once. Always check the ConfirmSeats UPI ID shown at checkout before paying.",
+      ],
+      [
+        "Booking confirmation and ticket delivery",
+        "When your booking is confirmed, your e-ticket is available immediately in the app under My Bookings and can be downloaded from there; no physical ticket is sent. If you pay by manual UPI, the booking is confirmed only after ConfirmSeats verifies your payment, and the e-ticket appears in the app once the booking is confirmed.",
+      ],
+      [
+        "Failed payments",
+        "If money is deducted from your account but your booking is not confirmed, the deducted amount will be refunded to your original payment method within 7 working days. If it does not arrive in that time, contact us through Help & Support or at support@confirmseats.in with your booking ID and payment reference.",
       ],
       [
         "Seat lock",
@@ -87,11 +99,11 @@ const DOCS = {
       ],
       [
         "Cancellation and refunds",
-        "If you cancel more than 2 hours before the scheduled departure from your boarding stop, your ₹20 platform fee is refunded minus a ₹10 per seat processing fee. If you cancel within 2 hours of departure, or do not show up, the platform fee is non-refundable. If the operator cancels the trip or the vehicle breaks down, your platform fee is refunded 100% by ConfirmSeats. Refunds go to your original payment method within 7 working days; bank processing time may vary.",
+        "If you cancel more than 2 hours before the scheduled departure from your boarding stop, your ₹20 seat booking charge is refunded minus a ₹10 per seat processing fee. If you cancel within 2 hours of departure, or do not show up, the seat booking charge is non-refundable. If the operator cancels the trip or the vehicle breaks down, your seat booking charge is refunded 100% by ConfirmSeats — this also applies to a booking still pending verification (PENDING_VERIFICATION) where your payment has already been received. Refunds go to your original payment method within 7 working days; bank processing time may vary.",
       ],
       [
         "Operator terms",
-        "Operators publish trips only after identity, licence, vehicle RC, permit, fitness and insurance verification. Operators must keep their documents valid, publish accurate timings and fares, and honour confirmed bookings. False details lead to rejection or removal. ConfirmSeats does not charge operators a fee to publish a trip.",
+        "Operators are approved after identity and driving licence checks by the admin. A vehicle is approved for publishing based on verification of its registration certificate (RC); permit, fitness and insurance documents may also be submitted and are optional for vehicle approval on ConfirmSeats. Approval on ConfirmSeats does not replace the operator's legal duty to hold every document the law requires for carrying passengers, and operators must keep their documents valid, publish accurate timings and fares, and honour confirmed bookings. False details lead to rejection or removal. ConfirmSeats does not charge operators a fee to publish a trip.",
       ],
       [
         "Boarding rules",
@@ -111,11 +123,11 @@ const DOCS = {
       ],
       [
         "Our role",
-        "ConfirmSeats is an intermediary. Operators are independent businesses, and the journey itself is provided by the operator. Beyond the refund set out above, ConfirmSeats is not liable for delays, vehicle condition, or the operator's conduct.",
+        "ConfirmSeats is an intermediary. Operators are independent businesses, and the journey itself is provided by the operator. Beyond the refund set out above, ConfirmSeats is not liable for delays, vehicle condition, or the operator's conduct. To the extent permitted by law, ConfirmSeats' total liability for any claim relating to a booking is limited to the seat booking charge paid for that booking. Nothing in these terms limits liability that cannot be limited under Indian law.",
       ],
       [
         "Contact",
-        "For questions about these terms, use Help & Support on confirmseats.in or email us at support@confirmseats.in.",
+        "For questions about these terms, use Help & Support on confirmseats.in or email us at support@confirmseats.in. If you have a complaint or grievance about a booking, payment, refund or operator, raise it through Help & Support inside the app or by email at support@confirmseats.in with your booking ID. We will acknowledge your complaint and work to resolve it; for a dispute with an operator about the journey itself, we will help you contact the operator and review the booking record.",
       ],
     ],
   },
@@ -149,8 +161,8 @@ const DOCS = {
         "Live GPS sharing starts only when the operator chooses to start it for an in-progress trip; it is never switched on automatically. While it is on, the operator phone location is shared only with passengers booked on that trip, and sharing stops when the operator stops it or the trip ends. If you create a trip share link, anyone who has the link can view the shared trip details until the link expires, which is no later than 72 hours after it is created. Photos sent in Help & Support chat are stored as files that can be opened by anyone who has the file link, so please do not send photos you would not want opened from a shared link.",
       ],
       [
-        "Live location, trip sharing and support chat",
-        "Live GPS sharing starts only when the operator chooses to start it for an in-progress trip; it is never switched on automatically. While it is on, the operator phone location is shared only with passengers booked on that trip, and sharing stops when the operator stops it or the trip ends. If you create a trip share link, anyone who has the link can view the shared trip details until the link expires, which is no later than 72 hours after it is created. Photos sent in Help & Support chat are stored as files that can be opened by anyone who has the file link, so please do not send photos you would not want opened from a shared link.",
+        "Payment information",
+        "ConfirmSeats does not collect or store your card number, CVV or net-banking credentials. Where a payment gateway partner is used, your payment is processed by that gateway under its own privacy policy, and we receive only the payment status and reference needed to confirm your booking. For manual UPI payments we store the UTR (transaction reference) you enter, the amount and the verification status, so the payment can be verified and refunded if needed. Never share your UPI PIN, OTP or card details with anyone claiming to be from ConfirmSeats.",
       ],
       [
         "Storage and security",
@@ -174,7 +186,7 @@ const DOCS = {
       ],
       [
         "Changes and contact",
-        "This policy may be updated from time to time; the updated policy applies from the date it is published in the app. Questions about your privacy can be raised through Help & Support inside the app or by email at support@confirmseats.in.",
+        "This policy may be updated from time to time; the updated policy applies from the date it is published in the app. Questions or grievances about your privacy can be raised through Help & Support inside the app or by email at support@confirmseats.in.",
       ],
     ],
   },
@@ -201,7 +213,7 @@ const DOCS = {
       ],
       [
         "Travel at your own risk",
-        "Travel is at your own risk. Follow the operator's safety instructions, board only at authorised stops, and keep your belongings safe. ConfirmSeats is not responsible for loss, injury or delay arising from the journey itself.",
+        "Travel is at your own risk. Follow the operator's safety instructions, board only at authorised stops, and keep your belongings safe — your luggage and valuables remain your own responsibility, and ConfirmSeats is not responsible for loss of or damage to them. Delays can happen because of traffic, weather, road conditions or vehicle issues, and arrival times are estimates only. In an emergency, call 112 first, then inform the operator and ConfirmSeats support. ConfirmSeats is not responsible for loss, injury or delay arising from the journey itself.",
       ],
       [
         "Payments to operators",
@@ -210,6 +222,10 @@ const DOCS = {
       [
         "Limit of liability",
         "To the extent permitted by law, ConfirmSeats' liability for any booking is limited to the seat booking charge paid for that booking. ConfirmSeats is not liable for indirect or consequential losses, including missed connections or onward travel.",
+      ],
+      [
+        "Contact and grievances",
+        "If you have a complaint or grievance about a booking, payment, refund or operator, raise it through Help & Support inside the app or by email at support@confirmseats.in with your booking ID. We will acknowledge your complaint and work to resolve it; for a dispute with an operator about the journey itself, we will help you contact the operator and review the booking record.",
       ],
       [
         "Third-party content",
