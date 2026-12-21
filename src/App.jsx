@@ -6648,7 +6648,7 @@ const downloadTicketPdf = async () => {
                 </motion.div>
 
                 {/* Mobile spacer pushes CTAs to hero bottom and keeps hero image height unchanged after hiding trust chips (owner, 21 Dec 2026) */}
-                <div aria-hidden="true" className="h-[141px] sm:hidden"></div>
+                <div aria-hidden="true" className="h-[106px] sm:hidden"></div>
 
                 {/* Hero CTAs */}
                 <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="mt-12 sm:mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
