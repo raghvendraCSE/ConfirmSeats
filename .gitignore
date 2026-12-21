@@ -4,4 +4,9 @@ dist/
 .env.local
 .DS_Store
 .env.*
-!.env.example
+!.env.example*.pem
+*.key
+*serviceAccount*.json
+.firebase/
+firebase-debug.log
+.wrangler/
