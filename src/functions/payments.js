@@ -20,7 +20,7 @@
 // NOT TESTED against a live Razorpay account — run it in test mode
 // (rzp_test_ keys) end to end before you switch to live keys.
 
-const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentUpdated } = require("firebase-functions/v2/firestore");
 const { defineSecret } = require("firebase-functions/params");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
@@ -75,14 +75,15 @@ function requireVerified(request) {
 async function rzp(path, body) {
   const basic = Buffer.from(`${KEY_ID.value()}:${KEY_SECRET.value()}`).toString("base64");
   const res = await fetch(`https://api.razorpay.com/v1${path}`, {
-    method: "POST",
+    method: body ? "POST" : "GET",
     headers: { Authorization: `Basic ${basic}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(15000),
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
-    console.error("Razorpay error", path, res.status, json?.error);
-    throw new HttpsError("internal", json?.error?.description || "Payment provider error.");
+    console.error("Razorpay error", path, res.status);
+    throw new HttpsError("internal", "Payment provider error.");
   }
   return json;
 }
@@ -184,6 +185,10 @@ exports.confirmPayment = onCall(
       throw new HttpsError("permission-denied", "Payment signature is invalid.");
     }
 
+    const payment = await rzp(`/payments/${paymentId}`);
+    if (payment.order_id !== orderId || !["captured", "authorized"].includes(payment.status)) {
+      throw new HttpsError("permission-denied", "Payment is not captured for this order.");
+    }
     const orderRef = db.doc(`paymentOrders/${orderId}`);
     let refundNeeded = false;
 
@@ -294,7 +299,7 @@ exports.refundCancelledBooking = onDocumentUpdated(
     const after = event.data.after.data();
     if (before.status === "CANCELLED" || after.status !== "CANCELLED") return;
     if (after.paymentMode !== "RAZORPAY" || !after.razorpayPaymentId) return;
-    const amount = Number(after.refundAmount) || 0;
+    const amount = Math.min(Number(after.refundAmount) || 0, Number(after.advancePaid) || 0);
     if (amount <= 0) return;
 
     const db = getFirestore();
@@ -365,5 +370,30 @@ exports.releaseSeatLockForOrder = onCall(
     }
     const released = await releaseSeatHold(db, order.tripId, uid);
     return { released, tripId: order.tripId || null };
+  }
+);
+
+// Razorpay webhook: reconciles paid-but-closed-app orders. Needs
+// RAZORPAY_WEBHOOK_SECRET in Secret Manager + dashboard webhook URL.
+const WEBHOOK_SECRET = defineSecret("RAZORPAY_WEBHOOK_SECRET");
+exports.razorpayWebhook = onRequest(
+  { region: REGION, secrets: [WEBHOOK_SECRET, KEY_ID, KEY_SECRET], timeoutSeconds: 60 },
+  async (req, res) => {
+    const signature = req.get("x-razorpay-signature") || "";
+    const expected = crypto.createHmac("sha256", WEBHOOK_SECRET.value())
+      .update(req.rawBody).digest("hex");
+    const a = Buffer.from(expected); const b = Buffer.from(signature);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) { res.status(400).send("bad signature"); return; }
+    const event = req.body?.event;
+    const payment = req.body?.payload?.payment?.entity;
+    if ((event === "payment.captured" || event === "order.paid") && payment?.order_id) {
+      const db = getFirestore();
+      const ref = db.doc(`paymentOrders/${payment.order_id}`);
+      const snap = await ref.get();
+      if (snap.exists && snap.data().status === "CREATED") {
+        await ref.update({ status: "PAID_UNCONFIRMED", paymentId: payment.id, paidAt: FieldValue.serverTimestamp() });
+      }
+    }
+    res.status(200).send("ok");
   }
 );

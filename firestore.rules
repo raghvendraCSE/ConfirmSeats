@@ -605,19 +605,14 @@ service cloud.firestore {
         && request.resource.data.id == tripId
         // Publishing is free: approved operators create SCHEDULED trips
         // directly (legacy imports keep their historical statuses).
-        && (request.resource.data.status == 'SCHEDULED'
-          || (('legacyImportedAt' in request.resource.data)
-            && request.resource.data.status in ['SCHEDULED', 'IN_PROGRESS', 'COMPLETED']))
+        && request.resource.data.status == 'SCHEDULED'
         // v2.6 (11 Dec 2026, P0 #6 — approved vehicles are snapshots): a
         // new trip must reference an APPROVED vehicle owned by the operator,
         // with the regNo matching the trip doc. Legacy imports are exempt
         // (their vehicles arrive PENDING and are re-reviewed).
-        && (('legacyImportedAt' in request.resource.data)
-          || (
-            get(/databases/$(database)/documents/vehicles/$(request.resource.data.vehicleId)).data.status == 'APPROVED'
-            && get(/databases/$(database)/documents/vehicles/$(request.resource.data.vehicleId)).data.operatorId == request.auth.uid
-            && get(/databases/$(database)/documents/vehicles/$(request.resource.data.vehicleId)).data.regNo == request.resource.data.regNo
-          ))
+        && get(/databases/$(database)/documents/vehicles/$(request.resource.data.vehicleId)).data.status == 'APPROVED'
+        && get(/databases/$(database)/documents/vehicles/$(request.resource.data.vehicleId)).data.operatorId == request.auth.uid
+        && get(/databases/$(database)/documents/vehicles/$(request.resource.data.vehicleId)).data.regNo == request.resource.data.regNo
         // driverPhone is deliberately NOT allowed here: trips are
         // listable without login, so a phone on the trip doc is
         // harvestable. It lives in tripDriverContacts/{tripId}.
@@ -1077,7 +1072,7 @@ service cloud.firestore {
       // v2: strict new-booking path (payment proof + seat claims) or a legacy
       // CANCELLED import.
       allow create: if verifiedUser()
-        && (validNewBooking(bookingId) || validLegacyCancelledBooking());
+        && validNewBooking(bookingId);
       allow update: if verifiedUser() && (
         (resource.data.passengerId == request.auth.uid
           // A pending admin-UPI booking can be cancelled the same way
