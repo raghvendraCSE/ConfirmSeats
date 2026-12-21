@@ -6639,7 +6639,7 @@ const downloadTicketPdf = async () => {
                 </motion.p>
 
                 {/* Animated route strip: Boarding Point -> Destination (owner, 20 Dec 2026) */}
-                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.26, ease: [0.22, 1, 0.36, 1] }} className="mt-5 ml-[42px] flex max-w-md items-center gap-3" aria-hidden="true">
+                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.26, ease: [0.22, 1, 0.36, 1] }} className="cs-route-strip mt-5 ml-[42px] flex max-w-md items-center gap-3" aria-hidden="true">
                   <span className="shrink-0 text-xs sm:text-sm font-extrabold tracking-wide text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]">{t("hero.routeFrom")}</span>
                   <span className="cs-route-track">
                     <span className="cs-route-arrow"><i className="fa-solid fa-arrow-right"></i></span>
@@ -6648,7 +6648,7 @@ const downloadTicketPdf = async () => {
                 </motion.div>
 
                 {/* Mobile spacer pushes CTAs to hero bottom and keeps hero image height unchanged after hiding trust chips (owner, 21 Dec 2026) */}
-                <div aria-hidden="true" className="h-[168px] sm:hidden"></div>
+                <div aria-hidden="true" className="h-[154px] sm:hidden"></div>
 
                 {/* Hero CTAs */}
                 <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="mt-12 sm:mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
