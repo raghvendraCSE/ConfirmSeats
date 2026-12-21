@@ -63,6 +63,7 @@ import {
   where,
   onSnapshot,
   updateDoc,
+  deleteField,
   writeBatch,
   serverTimestamp,
 } from "firebase/firestore";
@@ -817,6 +818,11 @@ function App() {
     insuranceValidUpto: "",
     comfortTags: [],
   });
+  // Editing an existing vehicle (22 Dec 2026): the same form is reused,
+  // prefilled from the vehicle. Saving always sends the vehicle back to
+  // PENDING for admin approval — an approved vehicle is never edited
+  // "in place" while staying approved.
+  const [editingVehicleId, setEditingVehicleId] = useState(null);
   // RC verification for the vehicle form (API Sathi primary, Way2API
   // fallback — both called from the verifyVehicleRc Cloud Function).
   // status: idle | checking | done | error. The result is a pre-submit
@@ -5166,6 +5172,55 @@ const downloadTicketPdf = async () => {
           label: t("rcVerify.verifiedPersonal"),
           cls: "bg-amber-100 text-amber-800",
         };
+  };
+
+  // Start editing one of the operator's own vehicles: prefill the Add
+  // Vehicle form (private fields come from the vehicleDocuments record)
+  // and scroll to it. Nothing is written until the form is submitted.
+  const startEditVehicle = (vehicle) => {
+    const record = vehicleDocumentRecords[vehicle.id] || {};
+    setEditingVehicleId(vehicle.id);
+    setVehicleForm({
+      regNo: vehicle.regNo || "",
+      category: OP_VEHICLE_TYPES.some((x) => x.label === vehicle.category)
+        ? vehicle.category
+        : "Sedan (4 seats)",
+      model: vehicle.model || "",
+      colour: vehicle.colour || "",
+      year: String(vehicle.year || new Date().getFullYear()),
+      capacity: String(vehicle.approvedCapacity || vehicle.capacity || 4),
+      rcOwner: record.rcOwner || vehicle.rcOwner || "",
+      permitNo: record.permitNo || vehicle.permitNo || "",
+      permitValidUpto: record.permitValidUpto || vehicle.permitValidUpto || "",
+      fitnessValidUpto: record.fitnessValidUpto || vehicle.fitnessValidUpto || "",
+      insuranceValidUpto: record.insuranceValidUpto || vehicle.insuranceValidUpto || "",
+      comfortTags: Array.isArray(vehicle.comfortTags) ? vehicle.comfortTags : [],
+    });
+    setVehicleFiles({ rc: null, permit: null, fitness: null, insurance: null, vehiclePhoto: null });
+    setRcVerify({ status: "idle", result: null, error: null });
+    window.setTimeout(() => {
+      document.getElementById("vehicle-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+  };
+
+  const cancelEditVehicle = () => {
+    setEditingVehicleId(null);
+    setVehicleForm({
+      regNo: "",
+      category: "Sedan (4 seats)",
+      model: "",
+      colour: "",
+      year: String(new Date().getFullYear()),
+      capacity: "4",
+      rcOwner: "",
+      permitNo: "",
+      permitValidUpto: "",
+      fitnessValidUpto: "",
+      insuranceValidUpto: "",
+      comfortTags: [],
+    });
+    setVehicleFiles({ rc: null, permit: null, fitness: null, insurance: null, vehiclePhoto: null });
+    setRcVerify({ status: "idle", result: null, error: null });
   };
 
   // Admin Action: Verify Vehicle Document & Approve Vehicle.
@@ -11295,6 +11350,19 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                             </span>
                           );
                         })()}
+                        <button
+                          type="button"
+                          onClick={() => startEditVehicle(v)}
+                          className="block mt-3 rounded-full border border-[#008CFF] text-[#008CFF] hover:bg-blue-50 font-bold px-4 py-1.5 text-xs"
+                        >
+                          <i className="fa-solid fa-pen mr-1.5"></i>
+                          {L("Edit vehicle")}
+                        </button>
+                        {v.status === "APPROVED" && (
+                          <p className="mt-2 text-[11px] text-slate-500">
+                            {L("After editing, this vehicle goes back to admin approval. It cannot publish trips until the admin approves it again.")}
+                          </p>
+                        )}
                       </div>
                     ))}
                   {vehicles.filter((v) => v.operatorId === currentUser?.id)
@@ -11305,6 +11373,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                   )}
                 </div>
                 <form
+                  id="vehicle-form"
                   onSubmit={async (e) => {
                     e.preventDefault();
                     const regNo = formatReg(vehicleForm.regNo);
@@ -11319,7 +11388,9 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     }
                     if (
                       vehicles.some(
-                        (v) => normalizeReg(v.regNo) === normalizeReg(regNo),
+                        (v) =>
+                          v.id !== editingVehicleId &&
+                          normalizeReg(v.regNo) === normalizeReg(regNo),
                       )
                     ) {
                       showToast(
@@ -11366,7 +11437,23 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                       );
                       return;
                     }
-                    if (!vehicleFiles.rc) {
+                    const editingVehicle = editingVehicleId
+                      ? vehicles.find((v) => v.id === editingVehicleId)
+                      : null;
+                    if (editingVehicleId && !editingVehicle) {
+                      showToast(L("This vehicle could not be found. Please refresh and try again."), "error");
+                      return;
+                    }
+                    const existingDocUrls =
+                      vehicleDocumentRecords[editingVehicleId]?.documentUrls || {};
+                    const existingDocStatuses = editingVehicle
+                      ? splitVehicleDocuments(editingVehicle.documents).statuses
+                      : {};
+                    const hasExistingRc = Boolean(
+                      existingDocUrls.rc ||
+                        ["UPLOADED", "VERIFIED"].includes(existingDocStatuses.rc),
+                    );
+                    if (!vehicleFiles.rc && !hasExistingRc) {
                       showToast(L("RC photo is required. Permit, fitness and insurance are optional."), "error");
                       return;
                     }
@@ -11377,6 +11464,112 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                       }
                     } catch {
                       showToast(L("Document upload failed. Please try again."), "error");
+                      return;
+                    }
+                    if (editingVehicle) {
+                      // Edit save (22 Dec 2026): vehicle + private document
+                      // record land in ONE batch, and the vehicle always
+                      // returns to PENDING so the admin reviews the change
+                      // in the vehicle queue before it is approved again.
+                      // Documents the operator did not replace keep their
+                      // existing file/status; replaced ones reset to
+                      // UPLOADED for the admin to verify again.
+                      const documentUrls = { ...existingDocUrls };
+                      const documentStatuses = { ...existingDocStatuses };
+                      for (const key of ["rc", "permit", "fitness", "insurance"]) {
+                        if (uploadedDocs[key]) {
+                          documentUrls[key] = uploadedDocs[key];
+                          documentStatuses[key] = "UPLOADED";
+                        } else if (!documentStatuses[key]) {
+                          documentStatuses[key] = "NOT_UPLOADED";
+                        }
+                      }
+                      const layoutType =
+                        (
+                          OP_VEHICLE_TYPES.find(
+                            (x) => x.label === vehicleForm.category,
+                          ) || {}
+                        ).layout || editingVehicle.layoutType || "car4";
+                      try {
+                        const batch = writeBatch(db);
+                        batch.update(doc(db, "vehicles", editingVehicle.id), {
+                          operatorName:
+                            currentUser.businessName ||
+                            currentUser.operatorName ||
+                            currentUser.fullName ||
+                            editingVehicle.operatorName ||
+                            "",
+                          regNo,
+                          category: vehicleForm.category,
+                          model: vehicleForm.model.trim(),
+                          colour: vehicleForm.colour.trim()
+                            ? vehicleForm.colour.trim()
+                            : deleteField(),
+                          year,
+                          approvedCapacity: capacity,
+                          capacity,
+                          layoutType,
+                          comfortTags: vehicleForm.comfortTags,
+                          documents: documentStatuses,
+                          ...(uploadedDocs.vehiclePhoto
+                            ? { vehiclePhotoUrl: uploadedDocs.vehiclePhoto }
+                            : {}),
+                          status: "PENDING",
+                          submittedAt: new Date().toISOString(),
+                        });
+                        batch.set(
+                          doc(db, "vehicleDocuments", editingVehicle.id),
+                          {
+                            operatorId: currentUser.id,
+                            rcOwner: vehicleForm.rcOwner.trim(),
+                            permitNo: vehicleForm.permitNo.trim(),
+                            permitValidUpto: vehicleForm.permitValidUpto,
+                            fitnessValidUpto: vehicleForm.fitnessValidUpto,
+                            insuranceValidUpto: vehicleForm.insuranceValidUpto,
+                            ...(Object.keys(documentUrls).length
+                              ? { documentUrls }
+                              : {}),
+                            updatedAt: serverTimestamp(),
+                          },
+                          { merge: true },
+                        );
+                        await batch.commit();
+                      } catch (error) {
+                        console.error("Vehicle edit could not be saved:", error);
+                        showToast(
+                          L("Vehicle changes could not be saved. Please try again."),
+                          "error",
+                        );
+                        return;
+                      }
+                      setVehicles((prev) =>
+                        prev.map((v) =>
+                          v.id === editingVehicle.id
+                            ? {
+                                ...v,
+                                regNo,
+                                category: vehicleForm.category,
+                                model: vehicleForm.model.trim(),
+                                colour: vehicleForm.colour.trim() || undefined,
+                                year,
+                                approvedCapacity: capacity,
+                                capacity,
+                                layoutType,
+                                comfortTags: vehicleForm.comfortTags,
+                                documents: documentStatuses,
+                                ...(uploadedDocs.vehiclePhoto
+                                  ? { vehiclePhotoUrl: uploadedDocs.vehiclePhoto }
+                                  : {}),
+                                status: "PENDING",
+                              }
+                            : v,
+                        ),
+                      );
+                      cancelEditVehicle();
+                      showToast(
+                        L("Vehicle updated and sent for admin approval. It cannot publish trips until the admin approves it again."),
+                        "success",
+                      );
                       return;
                     }
                     const item = {
@@ -11779,15 +11972,35 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     </div>
                   )}
                   <div className="sm:col-span-2 lg:col-span-3">
-                    <p className="text-xs text-amber-700 bg-amber-50 rounded-lg p-3 mb-3">
-{L("RC photo is required. Permit, fitness and insurance photos are optional.")}
-                    </p>
-                    <button
-                      type="submit"
-                      className="rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white font-bold px-5 py-3"
-                    >
-                      <i className="fa-solid fa-plus mr-2"></i>{L("Submit additional vehicle")}
-                    </button>
+                    {editingVehicleId ? (
+                      <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-3">
+                        {L("You are editing this vehicle. Saving sends it back to admin approval — it stays pending and cannot publish trips until the admin approves it again. Documents you do not replace stay as they are.")}
+                      </p>
+                    ) : (
+                      <p className="text-xs text-amber-700 bg-amber-50 rounded-lg p-3 mb-3">
+                        {L("RC photo is required. Permit, fitness and insurance photos are optional.")}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap gap-3">
+                      <button
+                        type="submit"
+                        className="rounded-xl bg-brand-teal hover:bg-brand-tealDark text-white font-bold px-5 py-3"
+                      >
+                        <i className={`fa-solid ${editingVehicleId ? "fa-pen" : "fa-plus"} mr-2`}></i>
+                        {editingVehicleId
+                          ? L("Save changes and send for admin approval")
+                          : L("Submit additional vehicle")}
+                      </button>
+                      {editingVehicleId && (
+                        <button
+                          type="button"
+                          onClick={cancelEditVehicle}
+                          className="rounded-xl bg-white border border-slate-300 text-slate-700 font-bold px-5 py-3"
+                        >
+                          {L("Cancel editing")}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </form>
                 </>}
