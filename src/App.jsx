@@ -7069,11 +7069,8 @@ const downloadTicketPdf = async () => {
                         </div>
 
                         <div>
-                          <h4 className="text-lg font-extrabold text-brand-navy flex items-center">
-                            <button type="button" onClick={() => setPublicOperator(trip)} className="hover:text-[#008CFF] hover:underline text-left" title={L("View operator profile")}>
-                              {trip.operatorName}
-                            </button>
-                          </h4>
+                          {(trip.vehiclePhotoUrl || trip.vehicle?.vehiclePhotoUrl || trip.vehicle?.photoUrl) ? (<img src={trip.vehiclePhotoUrl || trip.vehicle?.vehiclePhotoUrl || trip.vehicle?.photoUrl} alt={trip.vehicleModel || trip.regNo} loading="lazy" className="w-40 h-24 rounded-xl object-cover border border-slate-200 shadow-sm" />) : (<div className="w-40 h-24 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center text-3xl" aria-hidden="true"><i className="fa-solid fa-car"></i></div>)}
+                          <p className="text-sm font-bold text-brand-navy mt-2">{L("Driver")}: {trip.driverName || trip.operatorName}{trip.driverPhone ? ` · ${trip.driverPhone}` : ""}</p>
                           <p className="text-xs text-slate-500">
                             {trip.vehicleModel}
                           </p>
