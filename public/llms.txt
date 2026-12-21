@@ -1,6 +1,6 @@
 # ConfirmSeats
 
-> ConfirmSeats (confirmseats.in) is an online booking platform for confirmed commercial cars, taxis, cabs and bus seats on the Purvanchal Expressway in Uttar Pradesh, India. Passengers book a seat (or a whole car where offered) from verified independent operators with a ₹20 per passenger ConfirmSeats platform fee paid online; the operator full fare is paid at boarding as shown on the ticket. Booked passengers can track the vehicle live on a map when the operator starts live sharing.
+> ConfirmSeats (confirmseats.in) is an online booking platform for confirmed commercial cars, taxis, cabs and bus seats on the Purvanchal Expressway in Uttar Pradesh, India. Passengers book a seat (or a whole car where offered) from verified independent operators with a ₹20 per passenger ConfirmSeats seat booking charge paid online; the operator full fare is paid at boarding as shown on the ticket. Booked passengers can track the vehicle live on a map when the operator starts live sharing.
 
 ## Key facts
 
@@ -8,7 +8,7 @@
 - Seat price: one total price per seat; pay ₹20 per seat online to confirm and the rest at boarding.
 - Vehicles: commercial cars, taxis, cabs and buses from verified operators; single-seat and whole-car booking where offered.
 - Live GPS: booked passengers can track the car, taxi, cab or bus when the operator starts live sharing.
-- Cancellation/refund: cancelling more than 2 hours before departure refunds the ₹20 platform fee minus a ₹10 processing fee; cancelling within 2 hours or not showing up makes the platform fee non-refundable; if the operator cancels or the vehicle breaks down, the platform fee is refunded 100% by ConfirmSeats. Refunds go to the original payment method within 7 working days.
+- Cancellation/refund: cancelling more than 2 hours before departure refunds the ₹20 seat booking charge minus a ₹10 processing fee; cancelling within 2 hours or not showing up makes the seat booking charge non-refundable; if the operator cancels or the vehicle breaks down, the seat booking charge is refunded 100% by ConfirmSeats. Refunds go to the original payment method within 7 working days.
 - Help: Help & Support live chat on the site works without login; guests give name and phone number.
 - Languages: English and Hindi.
 - Route pages: 11 route pages plus the Purvanchal Expressway hub are listed below.
