@@ -33,7 +33,14 @@
 
   /* Mobile-first comfort and responsive safeguards */
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
-  body { margin: 0; min-width: 320px; overflow-x: hidden; }
+  /* No sideways page scroll on phones (21 Dec 2026): clip on html+body,
+     not body alone. clip (unlike hidden) creates no scroll container,
+     so the sticky header keeps working. */
+  html, body { overflow-x: hidden; }
+  @supports (overflow: clip) {
+    html, body { overflow-x: clip; }
+  }
+  body { margin: 0; min-width: 320px; }
   *, *::before, *::after { box-sizing: border-box; }
   img, video, canvas, svg { max-width: 100%; }
   input, select, textarea, button { font: inherit; }
@@ -641,7 +648,20 @@ footer {
 
 /* Premium header: keep the mobile row on one clean line (21 Dec 2026). */
 @media (max-width: 480px) {
-  .cs4d-header > div { flex-wrap: nowrap; gap-x: 8px; }
+  .cs4d-header > div { flex-wrap: nowrap; column-gap: 8px; }
   .cs4d-header .cs-switch-btn-lang { min-width: 42px; padding: 0 8px; }
   .cs4d-header .cs-brand-pill { padding: 0.14em 0.5em; }
+}
+
+/* Phone/tablet header overflow fix (21 Dec 2026): the desktop role and
+   language switchers carry Tailwind `hidden xl:inline-flex`, but the
+   custom .cs-switch rule above sets display:inline-flex later in the
+   built CSS at the same specificity, so it beat .hidden and both
+   switchers showed on phones. With the nowrap header row they pushed
+   the whole page wider than the screen (side scroll, blank strip).
+   Higher-specificity rule restores `hidden` below the xl breakpoint;
+   desktop (xl and up) is untouched, and the switchers inside the
+   mobile menu (no `hidden` class) still show. */
+@media (max-width: 1279px) {
+  .cs-switch.hidden { display: none; }
 }

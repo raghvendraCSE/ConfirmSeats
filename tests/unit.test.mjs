@@ -504,3 +504,20 @@ test("OCR failures say why, and the client message stays plain", () => {
   );
   assert.ok(app.includes("imageFileToBase64"), "photo must be shrunk before cloud OCR");
 });
+
+test("desktop header switchers stay hidden below xl (phone overflow)", () => {
+  // 21 Dec 2026: .cs-switch { display:inline-flex } sits later in the
+  // built CSS than Tailwind .hidden at equal specificity, so the
+  // desktop role/language switchers (hidden xl:inline-flex) showed on
+  // phones and, with the nowrap header row, pushed the page wider
+  // than the screen. The guard rule must stay.
+  const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  assert.ok(
+    css.includes(".cs-switch.hidden { display: none; }"),
+    "cs-switch hidden guard missing — desktop switchers will leak onto phones",
+  );
+  assert.ok(
+    css.includes("html, body { overflow-x: clip; }"),
+    "html+body overflow-x clip safeguard missing",
+  );
+});
