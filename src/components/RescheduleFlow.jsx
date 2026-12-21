@@ -335,7 +335,7 @@ export default function RescheduleFlow({
         <p className="text-sm text-slate-600">
           {L("Old booking")} <strong>{done.oldBookingId}</strong> {L("is cancelled")}
           {done.refundAmount > 0 &&
-            L(" — ₹{0} platform fee refund recorded as per the cancellation policy", done.refundAmount)}
+            L(" — ₹{0} seat booking charge refund recorded as per the cancellation policy", done.refundAmount)}
           .
         </p>
         {done.newBooking && (

@@ -3814,7 +3814,7 @@ const downloadTicketPdf = async () => {
       L("Those seats were just taken by another passenger. Please contact ConfirmSeats Help & Support with your UTR for a refund."),
       L("The booking could not be saved. Please contact ConfirmSeats Help & Support with your UTR — your UPI payment went to ConfirmSeats."),
       L("Payment sent! Your seats are held while ConfirmSeats confirms UTR {0}. Pay the full operator fare at boarding.", utr),
-      L("Booking {0} created (UPI manual, UTR {1}): ₹{2} ConfirmSeats platform fee paid to admin UPI, awaiting verification, seats [{3}] on route {4}->{5}.", base.id, utr, base.advancePaid, selectedSeats.join(", "), fromStop.id, toStop.id),
+      L("Booking {0} created (UPI manual, UTR {1}): ₹{2} ConfirmSeats seat booking charge paid to admin UPI, awaiting verification, seats [{3}] on route {4}->{5}.", base.id, utr, base.advancePaid, selectedSeats.join(", "), fromStop.id, toStop.id),
     );
   };
 
@@ -3850,7 +3850,7 @@ const downloadTicketPdf = async () => {
         L("Those seats were just taken by another passenger. Payment {0} will need a refund — please contact support.", razorpayPaymentIdRef.current),
         L("Your payment {0} went through but the booking could not be saved. Please contact support with this payment ID.", razorpayPaymentIdRef.current),
         L("Seat confirmed! ₹{0} paid now. Pay the remaining fare at boarding.", base.advancePaid),
-        L("Booking {0} confirmed: ₹{1} platform fee paid for seats [{2}] on route {3}->{4}.", base.id, base.advancePaid, selectedSeats.join(", "), fromStop.id, toStop.id),
+        L("Booking {0} confirmed: ₹{1} seat booking charge paid for seats [{2}] on route {3}->{4}.", base.id, base.advancePaid, selectedSeats.join(", "), fromStop.id, toStop.id),
       );
     }, 1200);
   };
@@ -3939,7 +3939,7 @@ const downloadTicketPdf = async () => {
     showToast(
       bkg.paymentMode === "CASH"
         ? L("Booking cancelled. No payment had been taken.")
-        : L("Booking cancelled. ₹{0} platform fee refund processed under pilot policy.", refundAmt),
+        : L("Booking cancelled. ₹{0} seat booking charge refund processed under pilot policy.", refundAmt),
       "info",
     );
   };
@@ -4614,7 +4614,7 @@ const downloadTicketPdf = async () => {
     showToast(
       decision === "CONFIRM"
         ? L("UPI payment confirmed for {0}. The ticket is now confirmed.", bookingId)
-        : L("UPI payment rejected for {0}. The booking is cancelled and the seats are released — return the platform fee to the passenger via UPI.", bookingId),
+        : L("UPI payment rejected for {0}. The booking is cancelled and the seats are released — return the seat booking charge to the passenger via UPI.", bookingId),
       decision === "CONFIRM" ? "success" : "info",
     );
   };
@@ -12988,7 +12988,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                       })}>{L("Confirm")}</button>
                       <button type="button" className="bg-rose-600 text-white font-bold px-3 py-1.5 rounded-lg" onClick={() => askAdminConfirm({
                         title: L("Reject this UPI payment?"),
-                        message: L("Booking {0} for {1} will be cancelled and seats released. Return the ₹{2} platform fee via UPI if it was received.", b.id, b.passengerName || "", b.advancePaid || 0),
+                        message: L("Booking {0} for {1} will be cancelled and seats released. Return the ₹{2} seat booking charge via UPI if it was received.", b.id, b.passengerName || "", b.advancePaid || 0),
                         confirmLabel: L("Reject payment"),
                         onConfirm: () => handleDecideUpiPayment(b.id, "REJECT"),
                       })}>{L("Reject")}</button>
