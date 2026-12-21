@@ -105,15 +105,28 @@ export async function verifyOtp(confirmationResult, code) {
 // NOTE: under the current firestore.rules this write is rejected
 // (isOwner requires email_verified). That is expected until the Phase 4
 // rules update lands; the caller must not treat it as a login failure.
-export async function ensurePhoneUserProfile(user) {
+export async function ensurePhoneUserProfile(user, fullName = "") {
   if (!user?.uid) return { profileCreated: false, alreadyExisted: false };
+  const name = String(fullName || "").trim();
   try {
     const ref = doc(db, "users", user.uid);
     const snap = await getDoc(ref);
-    if (snap.exists()) return { profileCreated: false, alreadyExisted: true };
+    if (snap.exists()) {
+      // A name typed at phone signup fills a profile that has none yet;
+      // an existing name is never overwritten here.
+      if (name && !snap.data()?.fullName) {
+        await setDoc(
+          ref,
+          { fullName: name, phone: user.phoneNumber || snap.data()?.phone || "", updatedAt: serverTimestamp() },
+          { merge: true },
+        );
+      }
+      return { profileCreated: false, alreadyExisted: true };
+    }
     await setDoc(
       ref,
       {
+        ...(name ? { fullName: name } : {}),
         phone: user.phoneNumber || "",
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),

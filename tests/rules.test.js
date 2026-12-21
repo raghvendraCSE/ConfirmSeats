@@ -880,20 +880,24 @@ describe("phone OTP users + reschedule (Phase 4)", () => {
     );
   });
 
-  it("phone user cannot create an operator application", async () => {
+  it("phone user can create a PENDING operator application (admin still approves)", async () => {
     const db = testEnv.authenticatedContext(PHONE_USER.sub, PHONE_USER).firestore();
-    await assertFails(
+    await assertSucceeds(
       setDoc(doc(db, "operatorApplications", "phone1"), {
-        sub: "phone1",
+        uid: "phone1",
         fullName: "Phone User",
-        email: "phone@example.com",
-        phone: "+919876543210",
-        operatorProfile: {},
+        email: "",
+        phone: "9876543210",
+        operatorProfile: { businessName: "Phone Travels" },
         status: "PENDING",
         rejectionReason: "",
         createdAt: serverTimestamp(),
         reviewedAt: null,
       }),
+    );
+    // ...but cannot approve their own application.
+    await assertFails(
+      updateDoc(doc(db, "operatorApplications", "phone1"), { status: "APPROVED" }),
     );
   });
 

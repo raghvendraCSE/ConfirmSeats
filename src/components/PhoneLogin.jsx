@@ -1,4 +1,4 @@
-// ConfirmSeats — Phone OTP login UI (Phase 4, Dec 2026).
+// ConfirmSeats — Phone OTP login / signup UI (Phase 4, Dec 2026).
 //
 // Standalone component: it only talks to src/lib/phoneAuth.js and reports
 // the signed-in user upward. It does NOT touch App.jsx state directly.
@@ -29,9 +29,10 @@ import {
 
 const RESEND_COOLDOWN_SECONDS = 30;
 
-export default function PhoneLogin({ onSuccess, onUseEmail, onNoAccount, initialPhone = "", linkMode = false, L = (s) => s }) {
+export default function PhoneLogin({ onSuccess, onUseEmail, initialPhone = "", linkMode = false, signupMode = false, collectName = false, L = (s) => s }) {
   const [step, setStep] = useState("phone"); // "phone" | "otp" | "done"
   const [phone, setPhone] = useState(initialPhone);
+  const [fullName, setFullName] = useState("");
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -87,23 +88,15 @@ export default function PhoneLogin({ onSuccess, onUseEmail, onNoAccount, initial
       setError("Enter a valid 10-digit mobile number.");
       return;
     }
+    if (collectName && !fullName.trim()) {
+      setError("Enter your full name.");
+      return;
+    }
     setBusy(true);
     try {
-      // Login only: unregistered number goes to Sign up BEFORE any OTP
-      // is sent (15 Dec 2026). If the check itself fails, fall through
-      // to the old flow (post-OTP check still protects).
-      if (!linkMode && onNoAccount) {
-        try {
-          const { httpsCallable } = await import("firebase/functions");
-          const { functions } = await import("../lib/firebase.js");
-          const digits = String(phone).replace(/\D/g, "").slice(-10);
-          const res = await httpsCallable(functions, "checkPhoneRegistered")({ phone: digits });
-          if (res.data?.registered === false) {
-            onNoAccount(digits);
-            return;
-          }
-        } catch { /* check unavailable: continue with OTP */ }
-      }
+      // Phone OTP opens the account for a registered number and creates
+      // a new account for a new number (passenger and operator signup,
+      // 22 Dec 2026) — no separate email signup is forced first.
       if (verifierSpentRef.current) {
         clearRecaptcha();
         verifierSpentRef.current = false;
@@ -128,7 +121,7 @@ export default function PhoneLogin({ onSuccess, onUseEmail, onNoAccount, initial
     setBusy(true);
     try {
       const credential = await verifyOtp(confirmationRef.current, otp);
-      const profile = await ensurePhoneUserProfile(credential.user);
+      const profile = await ensurePhoneUserProfile(credential.user, fullName.trim());
       if (!profile.alreadyExisted && !profile.profileCreated) {
         // Login succeeded; only the profile write failed (rules not yet
         // updated for phone users). The app should prompt for name/email.
@@ -164,6 +157,25 @@ export default function PhoneLogin({ onSuccess, onUseEmail, onNoAccount, initial
 
       {step === "phone" && (
         <form onSubmit={handleSendOtp} className="space-y-4">
+          {collectName && (
+            <div>
+              <label
+                htmlFor="phone-signup-name"
+                className="block text-xs font-bold text-slate-600 mb-1.5"
+              >
+                {L("Full name")}
+              </label>
+              <input
+                id="phone-signup-name"
+                type="text"
+                autoComplete="name"
+                placeholder={L("Your full name")}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm outline-none focus:border-brand-teal focus:ring-2 focus:ring-teal-100"
+              />
+            </div>
+          )}
           <div>
             <label
               htmlFor="phone-login-number"
@@ -212,7 +224,7 @@ export default function PhoneLogin({ onSuccess, onUseEmail, onNoAccount, initial
 
           <button
             type="submit"
-            disabled={busy || phone.replace(/\D/g, "").length !== 10}
+            disabled={busy || phone.replace(/\D/g, "").length !== 10 || (collectName && !fullName.trim())}
             className="w-full rounded-xl bg-brand-teal hover:bg-brand-tealDark disabled:opacity-60 text-white font-extrabold py-3.5 text-sm"
           >
             {busy ? L("Sending code…") : L("Send OTP")}
@@ -277,7 +289,7 @@ export default function PhoneLogin({ onSuccess, onUseEmail, onNoAccount, initial
             disabled={busy || otp.replace(/\D/g, "").length !== 6}
             className="w-full rounded-xl bg-brand-teal hover:bg-brand-tealDark disabled:opacity-60 text-white font-extrabold py-3.5 text-sm"
           >
-            {busy ? L("Verifying…") : linkMode ? L("Verify & link phone") : L("Verify & sign in")}
+            {busy ? L("Verifying…") : linkMode ? L("Verify & link phone") : signupMode ? L("Verify & create account") : L("Verify & sign in")}
           </button>
 
           <button

@@ -1789,7 +1789,7 @@ function App() {
     try { sessionStorage.removeItem(GOOGLE_INTENT_KEY); } catch { /* ignore */ }
   };
   const openOperatorApplyForm = ({ uid, email, fullName, phone, businessName, fromPassenger }) => {
-    setPendingOperatorApply({ uid, email: email || "", fromPassenger: !!fromPassenger });
+    setPendingOperatorApply({ uid, email: email || "", phone: phone || "", fromPassenger: !!fromPassenger });
     setOperatorApplyForm({
       businessName: businessName || "",
       fullName: fullName || "",
@@ -1979,7 +1979,7 @@ function App() {
                 firebaseUser.displayName ||
                 email.split("@")[0],
               email,
-              phone: cloudProfile?.phone || "",
+              phone: cloudProfile?.phone || firebaseUser.phoneNumber || "",
               profilePhoto:
                 cloudProfile?.photoURL ||
                 cloudProfile?.profilePhoto ||
@@ -2464,16 +2464,16 @@ function App() {
       operatorApplication?.status !== "REJECTED" &&
       operatorApplication?.status !== "SUSPENDED"
     ) {
-      // No application yet: this is a new operator (Google signup, or an
-      // email account that never applied). Keep the session and open the
-      // application form instead of signing them out as "not approved".
-      // Firestore rules require a verified email for the application, so
-      // a phone-only account is told to use Google/email instead.
-      if (!operatorApplication && firebaseUser.emailVerified) {
+      // No application yet: this is a new operator (Google signup, phone
+      // OTP signup, or an email account that never applied). Keep the
+      // session and open the application form instead of signing them
+      // out as "not approved". A verified email OR a verified phone
+      // number (OTP) can apply; admin approval is still required.
+      if (!operatorApplication && (firebaseUser.emailVerified || firebaseUser.phoneNumber)) {
         openOperatorApplyForm({
           uid: firebaseUser.uid,
           email,
-          fullName: firebaseUser.displayName || email.split("@")[0],
+          fullName: firebaseUser.displayName || (email ? email.split("@")[0] : ""),
           phone: firebaseUser.phoneNumber || "",
           fromPassenger: false,
         });
@@ -2483,9 +2483,7 @@ function App() {
       setAuthError(
         role === "OPERATOR_PENDING"
           ? L("Your operator access request is pending admin approval.")
-          : !operatorApplication
-            ? L("Operator application needs a verified email. Please use Google or email signup to apply as an operator.")
-            : L("This account is not approved for operator access. Use Passenger Login or request operator access."),
+          : L("This account is not approved for operator access. Use Passenger Login or request operator access."),
       );
       return false;
     }
@@ -2585,30 +2583,9 @@ function App() {
     clearGoogleIntent();
     setPhoneLoginOpen(false);
     setAuthError("");
-    // Phone OTP sign-in silently CREATES an account when the number is not
-    // registered. That must not happen: a new number goes to Sign up
-    // instead, and the just-created empty account is removed (14 Dec 2026).
-    const fbUser = credential.user;
-    const createdMs = Date.parse(fbUser.metadata?.creationTime || "");
-    const lastSignInMs = Date.parse(fbUser.metadata?.lastSignInTime || "");
-    const isNewPhoneAccount =
-      credential.additionalUserInfo?.isNewUser === true ||
-      (Number.isFinite(createdMs) &&
-        Number.isFinite(lastSignInMs) &&
-        Math.abs(lastSignInMs - createdMs) < 5000 &&
-        !fbUser.email);
-    if (isNewPhoneAccount) {
-      const phoneDigits = (fbUser.phoneNumber || "").replace(/\D/g, "").slice(-10);
-      try { await fbUser.delete(); } catch { try { await signOut(auth); } catch { /* ignore */ } }
-      setCurrentUser(null);
-      setAuthMode("signup");
-      setAuthForm((prev) => ({ ...prev, phone: phoneDigits || prev.phone }));
-      setCurrentView("AUTH");
-      setAuthError(
-        "No account found with this phone number. Please sign up first, then log in.",
-      );
-      return;
-    }
+    // A new number creates a new account here (22 Dec 2026): passenger
+    // signup lands in the passenger session, operator signup opens the
+    // admin-approval application form in completeSignIn.
     try {
       await completeSignIn(credential.user, credential.user.email || "");
     } catch (err) {
@@ -5416,7 +5393,7 @@ const downloadTicketPdf = async () => {
             {L("Apply as operator")}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            {L("You are signed in as {0}. Add your business details to request operator access. An admin will review your application.", pendingOperatorApply?.email || "")}
+            {L("You are signed in as {0}. Add your business details to request operator access. An admin will review your application.", pendingOperatorApply?.email || pendingOperatorApply?.phone || "")}
           </p>
         </div>
         <div>
@@ -6419,9 +6396,9 @@ const downloadTicketPdf = async () => {
                         </button>
                       </div>
                     )}
-                    {authMode === "signup" && authPurpose === "OPERATOR" ? (
+                    {(authMode === "login" || authMode === "signup") && phoneLoginOpen ? null : authMode === "signup" && authPurpose === "OPERATOR" ? (
                       renderOperatorSignupForm()
-                    ) : authMode === "login" && phoneLoginOpen ? null : (
+                    ) : (
                       <form onSubmit={handleAuthSubmit} className="space-y-2.5">
                         {authMode === "signup" && (
                           <div className="grid grid-cols-2 gap-2.5">
@@ -6576,10 +6553,11 @@ const downloadTicketPdf = async () => {
                         {authMode === "signup" && renderConsentLine()}
                       </form>
                     )}
-                    {/* Phase 4: phone OTP login — passenger login only
-                        (operator login stays email-based). */}
-                    {authMode === "login" && phoneLoginOpen && (
-                      <PhoneLogin onSuccess={handlePhoneLoginSuccess} L={L} onNoAccount={(digits) => { setAuthMode("signup"); setAuthForm((prev) => ({ ...prev, phone: digits })); setAuthError("No account found with this phone number. Please sign up first, then log in."); }} />
+                    {/* Phone OTP login AND signup for both roles: a new
+                        number creates the account (operator then applies
+                        for admin approval). */}
+                    {(authMode === "login" || authMode === "signup") && phoneLoginOpen && (
+                      <PhoneLogin onSuccess={handlePhoneLoginSuccess} L={L} signupMode={authMode === "signup"} collectName={authMode === "signup" && authPurpose === "PASSENGER"} />
                     )}
                     {(authMode === "login" || authMode === "signup") && (
                       <>
@@ -6597,7 +6575,7 @@ const downloadTicketPdf = async () => {
                           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FACC15" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#B91C1C" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
                           {L("Continue with Google")}
                         </button>
-                        {authMode === "login" && (
+                        {(authMode === "login" || authMode === "signup") && (
                           <button
                             type="button"
                             onClick={() => {
