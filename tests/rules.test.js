@@ -1085,6 +1085,98 @@ describe("vehicle document privacy (16 Dec 2026)", () => {
   });
 });
 
+describe("operator vehicle edit re-approval (22 Dec 2026)", () => {
+  it("operator edits own APPROVED vehicle: lands PENDING with documents in one batch", async () => {
+    const db = testEnv.authenticatedContext(OPERATOR.sub, OPERATOR).firestore();
+    const batch = writeBatch(db);
+    batch.update(doc(db, "vehicles", "VEH1"), {
+      model: "Innova Crysta",
+      colour: "White",
+      year: 2023,
+      capacity: 7,
+      approvedCapacity: 7,
+      documents: { rc: "UPLOADED", fitness: "NOT_UPLOADED", permit: "NOT_UPLOADED", insurance: "NOT_UPLOADED" },
+      status: "PENDING",
+      submittedAt: "2026-12-22T00:00:00.000Z",
+    });
+    batch.set(doc(db, "vehicleDocuments", "VEH1"), {
+      operatorId: "op1",
+      rcOwner: "Op One",
+      permitNo: "P-123",
+      documentUrls: { rc: "https://storage.example/rc-new.jpg" },
+      updatedAt: serverTimestamp(),
+    }, { merge: true });
+    await assertSucceeds(batch.commit());
+    const snap = await getDoc(doc(db, "vehicles", "VEH1"));
+    assert.equal(snap.data().status, "PENDING");
+    assert.equal(snap.data().model, "Innova Crysta");
+  });
+
+  it("operator cannot edit an APPROVED vehicle and keep it APPROVED", async () => {
+    const db = testEnv.authenticatedContext(OPERATOR.sub, OPERATOR).firestore();
+    await assertFails(updateDoc(doc(db, "vehicles", "VEH1"), { model: "Sneaky" }));
+    await assertFails(updateDoc(doc(db, "vehicles", "VEH1"), {
+      model: "Sneaky", status: "APPROVED",
+    }));
+  });
+
+  it("operator cannot swap documents while the vehicle stays APPROVED", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "vehicleDocuments", "VEH1"), {
+        operatorId: "op1",
+        documentUrls: { rc: "https://storage.example/rc-old.jpg" },
+        documentStatus: { rc: "VERIFIED" },
+        reviewedBy: "admin1",
+        reviewedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    });
+    const db = testEnv.authenticatedContext(OPERATOR.sub, OPERATOR).firestore();
+    await assertFails(setDoc(doc(db, "vehicleDocuments", "VEH1"), {
+      operatorId: "op1",
+      documentUrls: { rc: "https://storage.example/rc-swapped.jpg" },
+      updatedAt: serverTimestamp(),
+    }, { merge: true }));
+    // Same swap inside an edit batch that returns the vehicle to PENDING
+    // succeeds, and the admin review stamp on the record stays untouched.
+    const batch = writeBatch(db);
+    batch.update(doc(db, "vehicles", "VEH1"), { status: "PENDING" });
+    batch.set(doc(db, "vehicleDocuments", "VEH1"), {
+      operatorId: "op1",
+      documentUrls: { rc: "https://storage.example/rc-swapped.jpg" },
+      updatedAt: serverTimestamp(),
+    }, { merge: true });
+    await assertSucceeds(batch.commit());
+  });
+
+  it("operator cannot forge the admin review stamp while editing", async () => {
+    const db = testEnv.authenticatedContext(OPERATOR.sub, OPERATOR).firestore();
+    const batch = writeBatch(db);
+    batch.update(doc(db, "vehicles", "VEH2"), { model: "Edited", status: "PENDING" });
+    batch.set(doc(db, "vehicleDocuments", "VEH2"), {
+      operatorId: "op1",
+      documentStatus: { rc: "VERIFIED" },
+      reviewedBy: "op1",
+      updatedAt: serverTimestamp(),
+    }, { merge: true });
+    await assertFails(batch.commit());
+  });
+
+  it("admin can approve the edited vehicle again from the queue", async () => {
+    const opDb = testEnv.authenticatedContext(OPERATOR.sub, OPERATOR).firestore();
+    await assertSucceeds(updateDoc(doc(opDb, "vehicles", "VEH1"), {
+      model: "Innova Crysta", status: "PENDING",
+    }));
+    const adminDb = testEnv.authenticatedContext(ADMIN.sub, ADMIN).firestore();
+    await assertSucceeds(updateDoc(doc(adminDb, "vehicles", "VEH1"), {
+      status: "APPROVED",
+      documents: { rc: "VERIFIED", fitness: "NOT_UPLOADED", permit: "NOT_UPLOADED", insurance: "NOT_UPLOADED" },
+      reviewedBy: "admin1",
+      reviewedAt: serverTimestamp(),
+    }));
+  });
+});
+
 // CI rerun marker: vehicle document privacy + batch 1 security rules.
 
 describe("admin batch 2 (16 Dec 2026)", () => {

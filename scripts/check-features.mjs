@@ -32,6 +32,9 @@ const REQUIRED = [
   "This is an operator account. Choose Operator Login to sign in.",
   // Header/footer branding.
   "confirmseats-logo.svg",
+  // Operator vehicle edit returns to admin approval (22 Dec 2026).
+  "Save changes and send for admin approval",
+  "startEditVehicle",
 ];
 
 function collect(dir) {

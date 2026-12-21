@@ -1010,18 +1010,26 @@ service cloud.firestore {
           || request.resource.data.reviewedBy == request.auth.uid)
         && (!('reviewedAt' in request.resource.data)
           || request.resource.data.reviewedAt is timestamp);
-      // v2.6 (11 Dec 2026, P0 #6 — approved vehicles are snapshots): the
-      // operator may edit their vehicle ONLY while it is still PENDING.
-      // Once APPROVED (or REJECTED) no operator edit is possible — a change
-      // means submitting a new vehicle for review. (Admins may still change
-      // status/documents via the rule above; rcVerification via its own rule.)
+      // Operator edit (22 Dec 2026): the operator may add/modify details
+      // of their OWN vehicle in any state (PENDING, APPROVED or REJECTED),
+      // but saving ALWAYS returns it to PENDING — the edit lands in the
+      // admin vehicle queue and only an admin decision (rule above) can
+      // make it APPROVED again. The operator can never approve their own
+      // vehicle, change its owner/id, rating or reviewer stamp, or put
+      // document URLs on this public doc (statuses only, valid values).
       allow update: if isApprovedOperator()
         && resource.data.operatorId == request.auth.uid
-        && resource.data.status == 'PENDING'
+        && resource.data.status in ['PENDING', 'APPROVED', 'REJECTED']
         && request.resource.data.operatorId == resource.data.operatorId
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.status == 'PENDING'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'operatorName', 'regNo', 'category', 'model', 'colour', 'approvedCapacity', 'layoutType', 'comfortTags'
-        ]);
+          'operatorName', 'regNo', 'category', 'model', 'colour', 'year',
+          'capacity', 'approvedCapacity', 'layoutType', 'comfortTags',
+          'vehiclePhotoUrl', 'documents', 'status', 'submittedAt'
+        ])
+        && (!('documents' in request.resource.data)
+          || validDocumentStatuses(request.resource.data.documents));
       // v2.5: RC verification write-back from the Cloudflare Worker flow.
       // The Worker cannot write to Firestore, so the app writes the
       // verification it returned onto the vehicle document itself. Only
@@ -1236,8 +1244,10 @@ service cloud.firestore {
     // v2: vehicleDocuments/{vehicleId} — document download URLs, RC owner /
     // permit numbers and the admin review stamp, readable only by the
     // owning operator and admins. The operator may write their own record
-    // only while the vehicle is still PENDING (no swapping documents after
-    // approval); only an admin may stamp reviewedBy/reviewedAt.
+    // only while the vehicle is PENDING after the write (22 Dec 2026: an
+    // edit of an APPROVED vehicle returns it to PENDING in the same batch,
+    // so getAfter() sees PENDING; documents can never be swapped while the
+    // vehicle stays APPROVED); only an admin may stamp reviewedBy/reviewedAt.
     match /vehicleDocuments/{vehicleId} {
       allow get, list: if verifiedUser()
         && (resource.data.operatorId == request.auth.uid || isAdmin());
@@ -1254,14 +1264,15 @@ service cloud.firestore {
         && (!('reviewedBy' in request.resource.data)
           || request.resource.data.reviewedBy == request.auth.uid);
       // Operator create only for their OWN vehicle that already exists
-      // and is still PENDING. Without this, any approved operator could
-      // pre-create vehicleDocuments/{someone-else's-vehicle-id} and block
-      // the real owner's record (and the admin approve batch) forever.
+      // and is PENDING after this write (a same-batch edit returning an
+      // APPROVED vehicle to PENDING counts). Without this, any approved
+      // operator could pre-create vehicleDocuments/{someone-else's-vehicle-id}
+      // and block the real owner's record (and the admin approve batch) forever.
       allow create: if isApprovedOperator()
         && request.resource.data.operatorId == request.auth.uid
         && exists(/databases/$(database)/documents/vehicles/$(vehicleId))
-        && get(/databases/$(database)/documents/vehicles/$(vehicleId)).data.status == 'PENDING'
-        && get(/databases/$(database)/documents/vehicles/$(vehicleId)).data.operatorId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/vehicles/$(vehicleId)).data.status == 'PENDING'
+        && getAfter(/databases/$(database)/documents/vehicles/$(vehicleId)).data.operatorId == request.auth.uid
         && request.resource.data.keys().hasOnly([
           'operatorId', 'rcOwner', 'permitNo', 'permitValidUpto',
           'fitnessValidUpto', 'insuranceValidUpto', 'documentUrls', 'updatedAt'
@@ -1281,13 +1292,23 @@ service cloud.firestore {
           || validDocumentStatuses(request.resource.data.documentStatus))
         && (!('reviewedBy' in request.resource.data)
           || request.resource.data.reviewedBy == request.auth.uid);
+      // Operator update: own record, vehicle PENDING after the write
+      // (same-batch edit of an APPROVED vehicle included). The admin's
+      // documentStatus/reviewedBy/reviewedAt may already be on the record
+      // and stay untouched — the diff allowlist means the operator can
+      // never change or forge them.
       allow update: if isApprovedOperator()
         && resource.data.operatorId == request.auth.uid
         && request.resource.data.operatorId == request.auth.uid
         && exists(/databases/$(database)/documents/vehicles/$(vehicleId))
-        && get(/databases/$(database)/documents/vehicles/$(vehicleId)).data.status == 'PENDING'
-        && get(/databases/$(database)/documents/vehicles/$(vehicleId)).data.operatorId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/vehicles/$(vehicleId)).data.status == 'PENDING'
+        && getAfter(/databases/$(database)/documents/vehicles/$(vehicleId)).data.operatorId == request.auth.uid
         && request.resource.data.keys().hasOnly([
+          'operatorId', 'rcOwner', 'permitNo', 'permitValidUpto',
+          'fitnessValidUpto', 'insuranceValidUpto', 'documentUrls',
+          'documentStatus', 'reviewedBy', 'reviewedAt', 'updatedAt'
+        ])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'operatorId', 'rcOwner', 'permitNo', 'permitValidUpto',
           'fitnessValidUpto', 'insuranceValidUpto', 'documentUrls', 'updatedAt'
         ])
