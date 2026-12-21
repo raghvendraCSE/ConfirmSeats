@@ -159,18 +159,16 @@ service cloud.firestore {
     }
     // The operator fare for a booking, recomputed from the TRIP doc —
     // same formula as calculateFare() in bookingLogic.js: segment
-    // distance x farePerKm + baseFare, rounded to the nearest ₹10,
+    // distance x farePerKm, rounded to the nearest ₹10,
     // times the seat count (whole-car is every seat at the normal
     // per-seat fare; there is no whole-car price or coupon discount
-    // in the fare flow). Defaults mirror the client (`|| 1.2` / `|| 50`).
+    // in the fare flow). Default mirrors the client (`|| 1.2`).
     // math.floor(x + 0.5) is Math.round for the values involved.
     function expectedTotalFare(b, trip, oKm, dKm) {
       let dist = math.abs(dKm - oKm);
       let fpkRaw = trip.get('farePerKm', 0);
       let fpk = fpkRaw is number && fpkRaw != 0 ? fpkRaw : 1.2;
-      let baseRaw = trip.get('baseFare', 0);
-      let base = baseRaw is number && baseRaw != 0 ? baseRaw : 50;
-      let perSeat = math.floor((dist * fpk + base) / 10 + 0.5) * 10;
+      let perSeat = math.floor((dist * fpk) / 10 + 0.5) * 10;
       return perSeat * b.seats.size();
     }
     // The booking segment must lie inside the trip's own route, in the

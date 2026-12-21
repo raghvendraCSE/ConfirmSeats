@@ -107,14 +107,14 @@ function validBooking(overrides = {}) {
     destinationId: "GZP",
     originSeq: 0,
     destSeq: 6,
-    // LKO->GZP: 340 km x 1.2 + 50 = 458, rounded to 460 (fare rules
+    // LKO->GZP: 340 km x 1.2 = 408, rounded to 410 (fare rules
     // recompute this from the trip doc; keep in sync with TRIP).
-    totalFare: 460,
-    operatorFare: 460,
+    totalFare: 410,
+    operatorFare: 410,
     advancePaid: 20,
     platformFee: 20,
-    totalPayable: 480,
-    balanceDue: 460,
+    totalPayable: 430,
+    balanceDue: 410,
     paymentStatus: "ADVANCE_PAID",
     balanceStatus: "PENDING",
     balanceMethod: "ON_BOARD",
@@ -313,7 +313,7 @@ describe("bookings (verified passenger)", () => {
   // or the same seat could be sold again on the middle segment.
   it("rejects a booking that skips a middle seat-claim key", async () => {
     const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    const booking = validBooking({ destinationId: "GKP", destSeq: 3, totalFare: 380, operatorFare: 380, balanceDue: 380, totalPayable: 400 }); // seat 1, units 0,1,2
+    const booking = validBooking({ destinationId: "GKP", destSeq: 3, totalFare: 330, operatorFare: 330, balanceDue: 330, totalPayable: 350 }); // seat 1, units 0,1,2
     await assertFails(runTransaction(db, async (tx) => {
       tx.set(doc(db, "bookings", booking.id), booking);
       tx.set(doc(db, "seatMaps", booking.tripId), {
@@ -332,8 +332,8 @@ describe("bookings (verified passenger)", () => {
     // Two seats over three segment units: 6 claim keys.
     await assertSucceeds(createBookingTx(db, validBooking({
       seats: [1, 2], groupSize: 2, destinationId: "GKP", destSeq: 3,
-      totalFare: 760, operatorFare: 760, balanceDue: 760,
-      advancePaid: 40, platformFee: 40, totalPayable: 800,
+      totalFare: 660, operatorFare: 660, balanceDue: 660,
+      advancePaid: 40, platformFee: 40, totalPayable: 700,
     })));
   });
 
@@ -357,7 +357,7 @@ describe("bookings (verified passenger)", () => {
   it("same seat cannot be re-sold on a middle segment, but can after drop", async () => {
     const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
     // Seat 1 sold for units 0,1,2 (Lucknow -> Gorakhpur span).
-    await assertSucceeds(createBookingTx(db, validBooking({ destinationId: "GKP", destSeq: 3, totalFare: 380, operatorFare: 380, balanceDue: 380, totalPayable: 400 })));
+    await assertSucceeds(createBookingTx(db, validBooking({ destinationId: "GKP", destSeq: 3, totalFare: 330, operatorFare: 330, balanceDue: 330, totalPayable: 350 })));
 
     const db2 = testEnv.authenticatedContext(PASSENGER2.sub, PASSENGER2).firestore();
     const base2 = {
@@ -368,7 +368,7 @@ describe("bookings (verified passenger)", () => {
     const middle = validBooking({
       ...base2, id: "CS-MID1", originId: "AYD", destinationId: "AZM",
       originSeq: 1, destSeq: 2,
-      totalFare: 210, operatorFare: 210, balanceDue: 210, totalPayable: 230,
+      totalFare: 160, operatorFare: 160, balanceDue: 160, totalPayable: 180,
     });
     await assertFails(runTransaction(db2, async (tx) => {
       tx.set(doc(db2, "bookings", middle.id), middle);
@@ -382,7 +382,7 @@ describe("bookings (verified passenger)", () => {
     const after = validBooking({
       ...base2, id: "CS-AFT1", originId: "GKP", destinationId: "MAU",
       originSeq: 3, destSeq: 4,
-      totalFare: 100, operatorFare: 100, balanceDue: 100, totalPayable: 120,
+      totalFare: 50, operatorFare: 50, balanceDue: 50, totalPayable: 70,
     });
     await assertSucceeds(runTransaction(db2, async (tx) => {
       tx.set(doc(db2, "bookings", after.id), after);
@@ -396,7 +396,7 @@ describe("bookings (verified passenger)", () => {
 
   it("cancel release must remove exactly its own claim keys", async () => {
     const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    const booking = validBooking({ destinationId: "GKP", destSeq: 3, totalFare: 380, operatorFare: 380, balanceDue: 380, totalPayable: 400 }); // claims 1_0,1_1,1_2
+    const booking = validBooking({ destinationId: "GKP", destSeq: 3, totalFare: 330, operatorFare: 330, balanceDue: 330, totalPayable: 350 }); // claims 1_0,1_1,1_2
     await assertSucceeds(createBookingTx(db, booking));
     // Another booking's claim sits beside it.
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
@@ -467,7 +467,7 @@ describe("bookings (verified passenger)", () => {
   });
 
   // Fare integrity (20 Dec 2026): totalFare is recomputed in the rules
-  // from the trip doc (segment km x farePerKm + baseFare, nearest ₹10,
+  // from the trip doc (segment km x farePerKm, nearest ₹10,
   // x seats). A hand-crafted client writing fare 0 — or any fare other
   // than the trip's real fare — must fail, or the operator is unpaid
   // at boarding.
@@ -486,20 +486,20 @@ describe("bookings (verified passenger)", () => {
 
   it("segment fare succeeds (Ayodhya -> Ghazipur on a Lucknow trip)", async () => {
     const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    // 205 km x 1.2 + 50 = 296 -> 300.
+    // 205 km x 1.2 = 246 -> 250.
     await assertSucceeds(createBookingTx(db, validBooking({
       id: "CS-SEG1", originId: "AYD", originSeq: 1,
-      totalFare: 300, operatorFare: 300, balanceDue: 300, totalPayable: 320,
+      totalFare: 250, operatorFare: 250, balanceDue: 250, totalPayable: 270,
     })));
   });
 
   it("whole-car fare succeeds (every seat at the per-seat fare)", async () => {
     const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    // Whole car = every seat at the normal per-seat fare (4 x 460).
+    // Whole car = every seat at the normal per-seat fare (4 x 410).
     await assertSucceeds(createBookingTx(db, validBooking({
       id: "CS-WHOLE1", seats: [1, 2, 3, 4], groupSize: 4,
-      totalFare: 1840, operatorFare: 1840, balanceDue: 1840,
-      advancePaid: 80, platformFee: 80, totalPayable: 1920,
+      totalFare: 1640, operatorFare: 1640, balanceDue: 1640,
+      advancePaid: 80, platformFee: 80, totalPayable: 1720,
     })));
   });
 
@@ -521,7 +521,7 @@ describe("bookings (verified passenger)", () => {
     // Beyond the trip's destination is refused.
     await assertFails(createBookingTx(db, validBooking({
       id: "CS-BEYOND", seats: [6], destinationId: "BUI", destSeq: 7,
-      totalFare: 510, operatorFare: 510, balanceDue: 510, totalPayable: 530,
+      totalFare: 460, operatorFare: 460, balanceDue: 460, totalPayable: 480,
     })));
   });
 

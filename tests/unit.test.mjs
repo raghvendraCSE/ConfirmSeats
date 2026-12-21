@@ -447,14 +447,14 @@ test("stops: seedData, payments.js and firestore.rules agree", () => {
 
 test("calculateFare: segment, reverse and whole-car amounts", () => {
   const trip = { farePerKm: 1.2, baseFare: 50 };
-  assert.equal(calculateFare(trip, "LKO", "GZP"), 460); // 340x1.2+50=458->460
-  assert.equal(calculateFare(trip, "GZP", "LKO"), 460); // wapsi, same fare
-  assert.equal(calculateFare(trip, "AYD", "GZP"), 300); // segment 205 km
-  assert.equal(calculateFare(trip, "LKO", "GKP"), 380); // Gorakhpur exists
-  assert.equal(calculateFare(trip, "LKO", "BUI"), 510); // Ballia exists
-  assert.equal(calculateFare(trip, "AZM", "VNS"), 110); // Varanasi segment
+  assert.equal(calculateFare(trip, "LKO", "GZP"), 410); // 340x1.2=408->410, baseFare ignored
+  assert.equal(calculateFare(trip, "GZP", "LKO"), 410); // wapsi, same fare
+  assert.equal(calculateFare(trip, "AYD", "GZP"), 250); // segment 205 km
+  assert.equal(calculateFare(trip, "LKO", "GKP"), 330); // Gorakhpur exists
+  assert.equal(calculateFare(trip, "LKO", "BUI"), 460); // Ballia exists
+  assert.equal(calculateFare(trip, "AZM", "VNS"), 60); // Varanasi segment
   // Whole car = per-seat fare x every seat, no special price.
-  assert.equal(calculateFare(trip, "LKO", "GZP") * 4, 1840);
+  assert.equal(calculateFare(trip, "LKO", "GZP") * 4, 1640);
 });
 
 test("authDomain is the site domain, not firebaseapp.com (phone Google redirect)", () => {

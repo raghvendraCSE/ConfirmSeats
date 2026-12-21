@@ -10,7 +10,7 @@ export const calculateFare = (trip, origId, destId) => {
         || AUTHORIZED_STOPS.find(s => s.id === 'GZP')
         || AUTHORIZED_STOPS[AUTHORIZED_STOPS.length - 1];
       const dist = Math.abs(dest.km - orig.km);
-      const rawFare = (dist * (trip.farePerKm || 1.2)) + (trip.baseFare || 50);
+      const rawFare = dist * (trip.farePerKm || 1.2);
       return Math.round(rawFare / 10) * 10; // Rounded to nearest ₹10
     };
 

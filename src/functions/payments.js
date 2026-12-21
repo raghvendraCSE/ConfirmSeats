@@ -54,7 +54,7 @@ function perSeatFare(trip, originId, destId) {
   const o = STOPS[originId];
   const d = STOPS[destId];
   if (!o || !d || d.seq === o.seq) throw new HttpsError("invalid-argument", "Invalid route.");
-  const raw = Math.abs(d.km - o.km) * (Number(trip.farePerKm) || 1.2) + (Number(trip.baseFare) || 50);
+  const raw = Math.abs(d.km - o.km) * (Number(trip.farePerKm) || 1.2);
   return Math.round(raw / 10) * 10;
 }
 
