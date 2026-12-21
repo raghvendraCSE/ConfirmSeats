@@ -11,8 +11,8 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     // Phase 4 (Dec 2026): a phone-OTP user has no email, so email_verified
     // can never be true for them. A phone sign-in counts as verified — the
-    // OTP itself is the verification. Operator signup stays email-only:
-    // operatorApplications create additionally requires email_verified.
+    // OTP itself is the verification. Since 22 Dec 2026 a phone-verified
+    // account may also apply as an operator (admin approval still decides).
     function verifiedUser() {
       return signedIn()
         && (request.auth.token.email_verified == true
@@ -544,13 +544,10 @@ service cloud.firestore {
       // app lowercases the form email before writing, while the auth token
       // keeps the case typed at sign-up, so the check could reject a real
       // application.
-      // Phase 4 (Dec 2026): email_verified is required instead — operator
-      // applications are only ever submitted after email verification
-      // (completeSignupAfterVerification in App.jsx), and a phone-OTP user
-      // has no verified email, so this keeps operator signup email-only
-      // now that verifiedUser() also accepts phone sign-ins.
+      // Verified email OR verified phone (OTP) may apply; isOwner() already
+      // requires verifiedUser(). The application is PENDING until an admin
+      // approves it — the applicant cannot approve themselves.
       allow create: if isOwner(uid)
-        && request.auth.token.email_verified == true
         && request.resource.data.keys().hasOnly([
           'uid', 'fullName', 'email', 'phone', 'operatorProfile',
           'status', 'rejectionReason', 'createdAt', 'reviewedAt'
@@ -575,7 +572,6 @@ service cloud.firestore {
       // to PENDING. They cannot approve/suspend themselves or stamp a
       // reviewer.
       allow update: if isOwner(uid)
-        && request.auth.token.email_verified == true
         && resource.data.status == 'REJECTED'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'fullName', 'email', 'phone', 'operatorProfile',

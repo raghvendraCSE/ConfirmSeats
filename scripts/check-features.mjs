@@ -22,6 +22,8 @@ const REQUIRED = [
   "Continue with Google",
   "handleGoogleSignIn",
   "Continue with phone OTP",
+  // Phone OTP signup for passenger + operator (22 Dec 2026).
+  "Verify & create account",
   // Phone linking: signup step + profile link, so phone sign-in
   // opens the same account instead of creating a duplicate.
   "Link your phone number",
