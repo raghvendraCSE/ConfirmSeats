@@ -792,6 +792,7 @@ function App() {
     estimatedArrivalTime: "13:00",
     farePerKm: "1.2",
     baseFare: "50",
+    seatPrice: "",
     acceptedPaymentMethods: "BOTH",
     womenOnly: false,
     alsoReturnTrip: true,
@@ -9690,8 +9691,8 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                       departureTime: tripForm.departureTime,
                       estimatedArrivalTime: tripForm.estimatedArrivalTime,
                       date: tripForm.date,
-                      farePerKm: Number(tripForm.farePerKm),
-                      baseFare: Number(tripForm.baseFare),
+                      farePerKm: Number(tripForm.seatPrice) > 0 && Math.abs(to.km - from.km) > 0 ? Number(tripForm.seatPrice) / Math.abs(to.km - from.km) : Number(tripForm.farePerKm),
+                      baseFare: Number(tripForm.seatPrice) > 0 ? 0 : Number(tripForm.baseFare),
                       acceptedPaymentMethods: tripForm.acceptedPaymentMethods,
                       ...(tripForm.womenOnly ? { womenOnly: true } : {}),
                       ...(selectedApprovedDriver
@@ -10016,35 +10017,18 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                           />
                         </label>
                         <label className="text-xs font-bold text-slate-600">
-                          {L("Fare per km (₹)")}
+                          {L("Seat price for full route (₹)")}
                           <input
                             required
                             type="number"
                             min="0.1"
                             step="0.05"
                             className={fieldClass + " mt-1"}
-                            value={tripForm.farePerKm}
+                            value={tripForm.seatPrice}
                             onChange={(e) =>
                               setTripForm((p) => ({
                                 ...p,
-                                farePerKm: e.target.value,
-                              }))
-                            }
-                          />
-                        </label>
-                        <label className="text-xs font-bold text-slate-600">
-                          {L("Base fare (₹)")}
-                          <input
-                            required
-                            type="number"
-                            min="0"
-                            step="10"
-                            className={fieldClass + " mt-1"}
-                            value={tripForm.baseFare}
-                            onChange={(e) =>
-                              setTripForm((p) => ({
-                                ...p,
-                                baseFare: e.target.value,
+                                seatPrice: e.target.value,
                               }))
                             }
                           />
