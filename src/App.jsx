@@ -968,6 +968,9 @@ function App() {
   const [expandedOperatorId, setExpandedOperatorId] = useState(null);
   const [expandedTripId, setExpandedTripId] = useState(null);
   const [adminSectionOpen, setAdminSectionOpen] = useState({});
+  const [adminStatement, setAdminStatement] = useState("");
+  const [adminAnnouncement, setAdminAnnouncement] = useState("");
+  const [refundRefDrafts, setRefundRefDrafts] = useState({});
   const [expandedPassengerId, setExpandedPassengerId] = useState(null);
   const [expandedBookingId, setExpandedBookingId] = useState(null);
   const [expandedSosId, setExpandedSosId] = useState(null);
@@ -12405,10 +12408,11 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
               {/* Suspended operators */}
               {firestoreOperatorRequests.some((r) => r.status === "SUSPENDED") && (
                 <div className="bg-white rounded-2xl border border-rose-200 p-5 shadow-sm">
-                  <h3 className="text-lg font-extrabold text-rose-700">{L("Suspended operators")}</h3>
-                  <p className="text-xs text-slate-500 mt-1 mb-4">
-                    {L("Suspended operators cannot publish trips and their scheduled trips are hidden from passengers.")}
-                  </p>
+                  <div className="cursor-pointer" onClick={() => setAdminSectionOpen((prev) => ({ ...prev, suspendedOperators: !prev.suspendedOperators }))}>
+                    <h3 className="text-lg font-extrabold text-rose-700">{L("Suspended operators")} <span className="text-slate-400 text-sm">{adminSectionOpen.suspendedOperators ? "▲" : "▼"}</span></h3>
+                    <p className="text-xs text-slate-500 mt-1 mb-4">{L("Suspended operators cannot publish trips and their scheduled trips are hidden from passengers.")}</p>
+                  </div>
+                  {adminSectionOpen.suspendedOperators && (
                   <div className="space-y-3">
                     {firestoreOperatorRequests.filter((r) => r.status === "SUSPENDED").map((r) => (
                       <div key={r.uid || r.id} className="flex flex-wrap items-center justify-between gap-3 border border-rose-100 rounded-xl p-4">
@@ -12426,6 +12430,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                       </div>
                     ))}
                   </div>
+                  )}
                 </div>
               )}
 
@@ -12442,10 +12447,35 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     {L("Review operator vehicles and documents before they can publish trips.")}
                   </p>
                 </div>
+                <button type="button" onClick={() => setCurrentView("ADMIN_REPORTS")} className="rounded-full bg-amber-500 text-slate-900 font-bold text-xs px-4 py-2">{L("Reports & more")}</button>
                 <span className="text-xs bg-slate-800 text-slate-300 px-3 py-1 rounded font-mono">
                   {L("Admin")}
                 </span>
               </div>
+
+              {(() => {
+                const todayStr = new Date().toISOString().slice(0, 10);
+                const todayTrips = trips.filter((t) => t.date === todayStr);
+                const lateTrips = todayTrips.filter((t) => t.status === "SCHEDULED" && t.departureTime && new Date(`${t.date}T${t.departureTime}`) < new Date());
+                const pendingPayments = bookings.filter((b) => b.status === "PENDING_VERIFICATION");
+                const openSos = adminSosIncidents.filter((i) => i.status !== "RESOLVED");
+                const refunds = bookings.filter((b) => b.status === "CANCELLED" && (Number(b.refundAmount) > 0 || b.refundStatus));
+                const expiring = [];
+                vehicles.forEach((v) => [["Fitness", v.fitnessValidUpto], ["Insurance", v.insuranceValidUpto], ["Permit", v.permitValidUpto]].forEach(([label, d]) => { if (d && new Date(d) < new Date(Date.now() + 30 * 864e5)) expiring.push(`${v.regNo || v.id} ${label} ${d}`); }));
+                driverApplications.forEach((d) => { if (d.dlValidUpto && new Date(d.dlValidUpto) < new Date(Date.now() + 30 * 864e5)) expiring.push(`${d.name} Licence ${d.dlValidUpto}`); });
+                const sec = (key, title, body) => (
+                  <div key={key} className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-3">
+                    <div className="cursor-pointer" onClick={() => setAdminSectionOpen((prev) => ({ ...prev, [key]: !prev[key] }))}>
+                      <h3 className="text-lg font-bold text-brand-navy">{L(title)} <span className="text-slate-400 text-sm">{adminSectionOpen[key] ? "▲" : "▼"}</span></h3>
+                    </div>
+                    {adminSectionOpen[key] && body}
+                  </div>
+                );
+                return (<>
+                  {sec("today", "Today", <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">{[[L("Today trips"), todayTrips.length], [L("Late departures"), lateTrips.length], [L("Pending payments"), pendingPayments.length], [L("Open SOS"), openSos.length], [L("Pending drivers"), driverApplications.filter((d) => d.status === "PENDING").length]].map(([label, n]) => (<div key={label} className="rounded-xl bg-slate-50 border border-slate-200 p-3"><div className="text-2xl font-black text-brand-navy">{n}</div><div className="text-xs text-slate-500">{label}</div></div>))}</div>)}
+                  {sec("refunds", "Refund queue", refunds.length === 0 ? <p className="text-xs text-slate-500">{L("No refunds due.")}</p> : <div className="space-y-2">{refunds.map((b) => (<div key={b.id} className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-2"><div className="flex flex-wrap gap-x-4 gap-y-1"><strong>{b.id}</strong><span>{b.passengerName} {b.passengerPhone}</span><span>₹{b.refundAmount || 0}</span><span>{L(b.refundStatus || "PENDING")}</span><span>{b.refundId || b.utr || ""}</span><span>{b.paymentMode === "RAZORPAY" ? L("Verified payment") : L("Manual payment — verify first")}</span>{b.refundPaidAt && <span>{L("Paid on:")} {new Date(b.refundPaidAt.toDate ? b.refundPaidAt.toDate() : b.refundPaidAt).toLocaleString("en-IN")}</span>}</div>{b.refundStatus !== "REFUNDED" && (<div className="flex flex-wrap gap-2 items-center"><input value={refundRefDrafts[b.id] || ""} onChange={(e) => setRefundRefDrafts((prev) => ({ ...prev, [b.id]: e.target.value }))} onClick={(e) => e.stopPropagation()} placeholder={L("Refund UTR / reference")} className="border border-slate-300 rounded-full px-3 py-1.5 text-xs" /><button type="button" className="rounded-full bg-emerald-600 text-white font-bold px-3 py-1.5" onClick={async (e) => { e.stopPropagation(); try { await updateDoc(doc(db, "bookings", b.id), { refundStatus: "REFUNDED", refundId: refundRefDrafts[b.id] || b.refundId || "", refundPaidAt: serverTimestamp(), updatedAt: serverTimestamp() }); showToast(L("Refund marked paid."), "success"); } catch { showToast(L("Could not update refund."), "error"); } }}>{L("Mark refund paid")}</button><button type="button" className="rounded-full bg-rose-600 text-white font-bold px-3 py-1.5" onClick={async (e) => { e.stopPropagation(); try { await updateDoc(doc(db, "bookings", b.id), { refundStatus: "FAILED", updatedAt: serverTimestamp() }); showToast(L("Refund marked failed."), "success"); } catch { showToast(L("Could not update refund."), "error"); } }}>{L("Mark failed")}</button>{b.passengerPhone && <a className="rounded-full bg-slate-800 text-white font-bold px-3 py-1.5" target="_blank" rel="noreferrer" href={`https://wa.me/91${String(b.passengerPhone).replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(`Your ConfirmSeats refund of ₹${b.refundAmount || 0} for booking ${b.id} is being processed.`)}`}>{L("WhatsApp passenger")}</a>}</div>)}</div>))}</div>)}
+                </>);
+              })()}
 
               {/* Vehicle Verification Queue */}
               <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4 overflow-hidden">
@@ -13393,8 +13423,41 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                   ))}
                 </div>
               </div>
+
             </div>
           )}
+
+        {isAdminVerified && currentView === "ADMIN_REPORTS" && (
+          <div className="max-w-7xl mx-auto space-y-6">
+            <button type="button" onClick={() => setCurrentView("ADMIN_DASH")} className="rounded-full bg-slate-900 text-white font-bold text-xs px-4 py-2">{L("← Back to Admin")}</button>
+              {(() => {
+                const pendingPayments = bookings.filter((b) => b.status === "PENDING_VERIFICATION");
+                const openSos = adminSosIncidents.filter((i) => i.status !== "RESOLVED");
+                const expiring = [];
+                vehicles.forEach((v) => [["Fitness", v.fitnessValidUpto], ["Insurance", v.insuranceValidUpto], ["Permit", v.permitValidUpto]].forEach(([label, d]) => { if (d && new Date(d) < new Date(Date.now() + 30 * 864e5)) expiring.push(`${v.regNo || v.id} ${label} ${d}`); }));
+                driverApplications.forEach((d) => { if (d.dlValidUpto && new Date(d.dlValidUpto) < new Date(Date.now() + 30 * 864e5)) expiring.push(`${d.name} Licence ${d.dlValidUpto}`); });
+                const sec = (key, title, body) => (
+                  <div key={key} className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-3">
+                    <div className="cursor-pointer" onClick={() => setAdminSectionOpen((prev) => ({ ...prev, [key]: !prev[key] }))}>
+                      <h3 className="text-lg font-bold text-brand-navy">{L(title)} <span className="text-slate-400 text-sm">{adminSectionOpen[key] ? "▲" : "▼"}</span></h3>
+                    </div>
+                    {adminSectionOpen[key] && body}
+                  </div>
+                );
+                return (<>
+                  {sec("docexpiry", "Document expiry (next 30 days)", expiring.length === 0 ? <p className="text-xs text-slate-500">{L("Nothing expiring in 30 days.")}</p> : <ul className="text-xs space-y-1">{expiring.map((x, i) => <li key={i} className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 font-semibold text-amber-800">{x}</li>)}</ul>)}
+                  {sec("routereports", "Route reports", (() => { const byRoute = {}; bookings.filter((b) => b.status === "CONFIRMED").forEach((b) => { const k = `${b.originId} → ${b.destinationId}`; byRoute[k] = byRoute[k] || { n: 0, seats: 0, rev: 0, cancel: 0 }; byRoute[k].n += 1; byRoute[k].seats += (b.seats || []).length; byRoute[k].rev += Number(b.advancePaid) || 0; }); bookings.filter((b) => b.status === "CANCELLED").forEach((b) => { const k = `${b.originId} → ${b.destinationId}`; if (byRoute[k]) byRoute[k].cancel += 1; }); const rows = Object.entries(byRoute).sort((a, b) => b[1].seats - a[1].seats); return rows.length === 0 ? <p className="text-xs text-slate-500">{L("No bookings yet.")}</p> : <div className="space-y-2">{rows.map(([route, r]) => (<div key={route} className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs flex flex-wrap gap-x-4"><strong>{route}</strong><span>{L("Bookings:")} {r.n}</span><span>{L("Seats:")} {r.seats}</span><span>{L("Collected online:")} ₹{r.rev}</span><span>{L("Cancelled:")} {r.cancel}</span></div>))}</div>; })())}
+                  {sec("scorecard", "Operator scorecard", (() => { const byOp = {}; trips.forEach((t) => { const k = t.operatorName || t.operatorId; byOp[k] = byOp[k] || { trips: 0, completed: 0, cancelled: 0, delay: 0 }; byOp[k].trips += 1; if (t.status === "COMPLETED") byOp[k].completed += 1; if (t.status === "CANCELLED") byOp[k].cancelled += 1; byOp[k].delay += Number(t.delayMinutes) || 0; }); const rows = Object.entries(byOp); return rows.length === 0 ? <p className="text-xs text-slate-500">{L("No operators yet.")}</p> : <div className="space-y-2">{rows.map(([op, r]) => (<div key={op} className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs flex flex-wrap gap-x-4"><strong>{op}</strong><span>{L("Trips:")} {r.trips}</span><span>{L("Completed:")} {r.completed}</span><span>{L("Cancelled:")} {r.cancelled}</span><span>{L("Total delay:")} {r.delay} min</span></div>))}</div>; })())}
+                  {sec("demand", "Demand view (waitlist)", (() => { const wl = trips.filter((t) => (t.waitlistCount || 0) > 0); return wl.length === 0 ? <p className="text-xs text-slate-500">{L("No waitlist demand right now.")}</p> : <div className="space-y-2">{wl.map((t) => (<div key={t.id} className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs flex flex-wrap gap-x-4"><strong>{t.originId} → {t.destinationId}</strong><span>{t.date} {t.departureTime}</span><span>{L("Waiting:")} {t.waitlistCount}</span></div>))}</div>; })())}
+                  {sec("upipending", "UPI pending (30 min expiry watch)", pendingPayments.length === 0 ? <p className="text-xs text-slate-500">{L("No pending UPI payments.")}</p> : <div className="space-y-2">{pendingPayments.map((b) => (<div key={b.id} className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs flex flex-wrap gap-x-4"><strong>{b.id}</strong><span>{b.passengerName} {b.passengerPhone}</span><span>UTR {b.utr || ""}</span><span>{b.bookingTime || ""}</span></div>))}</div>)}
+                  {sec("paymatch", "Payment matching (statement)", (() => { const text = adminStatement.toUpperCase(); const rows = pendingPayments.map((b) => ({ b, found: b.utr && text.includes(String(b.utr).toUpperCase()) })); return (<div className="space-y-2"><textarea value={adminStatement} onChange={(e) => setAdminStatement(e.target.value)} onClick={(e) => e.stopPropagation()} placeholder={L("Paste bank / UPI statement text here")} className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs h-24" />{rows.length === 0 ? <p className="text-xs text-slate-500">{L("No pending UPI payments.")}</p> : rows.map(({ b, found }) => (<div key={b.id} className={`rounded-xl border p-3 text-xs flex flex-wrap gap-x-4 ${found ? "bg-emerald-50 border-emerald-200" : "bg-rose-50 border-rose-200"}`}><strong>{b.id}</strong><span>UTR {b.utr || ""}</span><span>{found ? L("Matched in statement") : L("Not found — check before approving")}</span></div>))}</div>); })())}
+                  {sec("announce", "Offers and announcements", <div className="space-y-2"><textarea value={adminAnnouncement} onChange={(e) => setAdminAnnouncement(e.target.value)} onClick={(e) => e.stopPropagation()} placeholder={L("Announcement text for passengers")} className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs h-20" /><p className="text-xs text-slate-500">{L("Draft only in preview. Sending needs your approval and a route selection.")}</p></div>)}
+                  {sec("staffroles", "Staff roles", <p className="text-xs text-slate-500">{L("Support, verification and finance logins need separate accounts and rules. This section is a placeholder in preview — no access changed.")}</p>)}
+                  {sec("alerts", "Urgent alerts", <div className="text-xs space-y-1"><p>{L("Open SOS:")} <strong>{openSos.length}</strong></p><p>{L("Pending UPI payments:")} <strong>{pendingPayments.length}</strong></p><p className="text-slate-500">{L("WhatsApp/push sending needs a provider setup. Counts above are live from admin data.")}</p></div>)}
+                </>);
+              })()}
+          </div>
+        )}
 
         {currentView === "ADMIN_DASH" &&
           currentUser &&
