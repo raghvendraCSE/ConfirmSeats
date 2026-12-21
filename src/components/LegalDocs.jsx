@@ -2,8 +2,8 @@ import React from "react";
 
 // Legal documents for ConfirmSeats — shown in the Policies view and linked
 // from the MakeMyTrip-style consent line on the sign-up / log-in screen.
-// English only, matching the Expressway Regulations page. Last updated
-// 11 December 2026.
+// English source text, matching the Expressway Regulations page. Last
+// updated 21 December 2026.
 
 export const LEGAL_TABS = [
   { id: "regulations", label: "Regulations" },
@@ -24,7 +24,7 @@ const DOCS = {
     sections: [
       [
         "What ConfirmSeats is",
-        "ConfirmSeats is a booking platform that connects passengers with independent, verified bus and van operators running scheduled trips on the Purvanchal Expressway between Lucknow and Ghazipur. ConfirmSeats is a technology intermediary — it does not own or operate any vehicle, and it is not the transport operator for your journey.",
+        "ConfirmSeats is a booking platform that connects passengers with independent, verified commercial car, taxi, cab and bus operators running scheduled trips on the Purvanchal Expressway and connected routes serving Lucknow, Ayodhya, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur and Ballia. ConfirmSeats is a technology intermediary — it does not own or operate any vehicle, and it is not the transport operator for your journey.",
       ],
       [
         "Your account",
@@ -32,7 +32,7 @@ const DOCS = {
       ],
       [
         "Using the Service",
-        "You may search scheduled vehicles, reserve seats, pay the ₹20 per passenger ConfirmSeats fee, track your trip, rate completed trips and contact support. You must board only at the authorised stop shown on your ticket. Boarding from the expressway carriageway, ramps or unauthorised kilometre stones is strictly prohibited. You must follow the operator's reasonable instructions during the journey.",
+        "You may search scheduled commercial cars, taxis, cabs and buses, reserve seats, pay the ₹20 per passenger seat booking charge, track your trip, rate completed trips and contact support. You must board only at the authorised stop shown on your ticket. Boarding from the expressway carriageway, ramps or unauthorised kilometre stones is strictly prohibited. You must follow the operator's reasonable instructions during the journey.",
       ],
       [
         "Fair use",
@@ -71,15 +71,15 @@ const DOCS = {
     sections: [
       [
         "The service",
-        "ConfirmSeats lets you search scheduled passenger vehicles, reserve seats, hold seats while you complete a booking, pay the ₹20 per passenger ConfirmSeats fee online, pay the operator full fare at boarding, track your trip, and rate completed trips. Seat availability and trip details are published by the operator and shown to you before you book.",
+        "ConfirmSeats lets you search scheduled commercial cars, taxis, cabs and buses serving Lucknow, Ayodhya, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur and Ballia, reserve seats, hold seats while you complete a booking, pay the ₹20 per passenger seat booking charge online, pay the operator full fare at boarding, track your trip, and rate completed trips. Seat availability and trip details are published by the operator and shown to you before you book.",
       ],
       [
-        "Fares and the ₹20 ConfirmSeats fee",
-        "The fare shown at booking is the operator fare for your segment. Every booking carries a flat ₹20 per passenger ConfirmSeats platform fee, payable online at booking time. The ₹20 goes to ConfirmSeats and is separate from the operator fare — it is not subtracted from the fare. The operator full fare is paid directly to the operator or conductor when you board.",
+        "Fares and the ₹20 seat booking charge",
+        "The fare shown at booking is the operator fare for your segment. Every booking carries a flat ₹20 per passenger seat booking charge, payable online at booking time. The ₹20 goes to ConfirmSeats and is separate from the operator fare — it is not an advance against the fare and is not subtracted from the fare. The operator full fare is paid directly to the operator or conductor when you board. ConfirmSeats does not charge operators a fee to publish a trip.",
       ],
       [
         "Payment methods",
-        "You pay the ₹20 per passenger ConfirmSeats fee online (Razorpay or UPI to the ConfirmSeats admin UPI ID) and the operator full fare in cash at boarding. Manual UPI bookings stay PENDING_VERIFICATION until the ConfirmSeats admin confirms or rejects the payment; a UTR can be used only once. Always check the ConfirmSeats UPI ID shown at checkout before paying.",
+        "You pay the ₹20 per passenger seat booking charge online (Razorpay or UPI to the ConfirmSeats admin UPI ID) and the operator full fare in cash at boarding. Manual UPI bookings stay PENDING_VERIFICATION until the ConfirmSeats admin confirms or rejects the payment; a UTR can be used only once. Always check the ConfirmSeats UPI ID shown at checkout before paying.",
       ],
       [
         "Seat lock",
@@ -87,11 +87,11 @@ const DOCS = {
       ],
       [
         "Cancellation and refunds",
-        "If you cancel more than 2 hours before the scheduled departure from your boarding stop, your ₹20 platform fee is refunded minus a ₹10 processing fee. If you cancel within 2 hours of departure, or do not show up, the platform fee is non-refundable. If the operator cancels the trip or the vehicle breaks down, your platform fee is refunded 100% by ConfirmSeats. Refunds go to your original payment method within 7 working days; bank processing time may vary.",
+        "If you cancel more than 2 hours before the scheduled departure from your boarding stop, your ₹20 platform fee is refunded minus a ₹10 per seat processing fee. If you cancel within 2 hours of departure, or do not show up, the platform fee is non-refundable. If the operator cancels the trip or the vehicle breaks down, your platform fee is refunded 100% by ConfirmSeats. Refunds go to your original payment method within 7 working days; bank processing time may vary.",
       ],
       [
         "Operator terms",
-        "Operators publish trips only after identity, licence, vehicle RC, permit, fitness and insurance verification. Operators must keep their documents valid, publish accurate timings and fares, and honour confirmed bookings. False details lead to rejection or removal.",
+        "Operators publish trips only after identity, licence, vehicle RC, permit, fitness and insurance verification. Operators must keep their documents valid, publish accurate timings and fares, and honour confirmed bookings. False details lead to rejection or removal. ConfirmSeats does not charge operators a fee to publish a trip.",
       ],
       [
         "Boarding rules",
@@ -99,7 +99,7 @@ const DOCS = {
       ],
       [
         "No-show and conduct",
-        "If you do not board, the ₹20 platform fee is forfeited. Abusive behaviour towards operators, conductors or fellow passengers, or repeated no-shows, may lead to suspension of your account.",
+        "If you do not board, the ₹20 seat booking charge is forfeited. Abusive behaviour towards operators, conductors or fellow passengers, or repeated no-shows, may lead to suspension of your account.",
       ],
       [
         "Ratings",
@@ -107,11 +107,15 @@ const DOCS = {
       ],
       [
         "Trip changes by the operator",
-        "An operator may change or cancel a trip. If your trip is cancelled by the operator, you will be notified in the app and your ₹20 platform fee will be refunded in full by ConfirmSeats as per the cancellation section above.",
+        "An operator may change or cancel a trip. If your trip is cancelled by the operator, you will be notified in the app and your ₹20 seat booking charge will be refunded in full by ConfirmSeats as per the cancellation section above.",
       ],
       [
         "Our role",
         "ConfirmSeats is an intermediary. Operators are independent businesses, and the journey itself is provided by the operator. Beyond the refund set out above, ConfirmSeats is not liable for delays, vehicle condition, or the operator's conduct.",
+      ],
+      [
+        "Contact",
+        "For questions about these terms, use Help & Support on confirmseats.in or email us at support@confirmseats.in.",
       ],
     ],
   },
@@ -122,7 +126,7 @@ const DOCS = {
     sections: [
       [
         "What we collect",
-        "When you create an account and book, we collect your name, phone number, email address and password (stored hashed, never in plain text), your bookings and trips, ratings and support messages. Operators additionally provide identity and licence details, an Aadhaar number (only the last 4 digits of the Aadhaar number are stored, and it is checked by the admin during operator approval), vehicle RC, permit, fitness and insurance details,  When you use Track Bus we use your trip details and approximate device information to show the trip status.",
+        "When you create an account and book, we collect your name, phone number, email address and password (stored hashed, never in plain text), your bookings and trips, ratings and support messages. If you add a profile photo, we store that photo; a driver photo provided for a trip may be shown on the trip card so passengers can recognise the driver. If you use Help & Support as a guest, we collect the name and phone number you enter and any photos you send in the chat. If you allow notifications, we store a push notification token for your device or browser. Operators additionally provide identity and licence details, an Aadhaar number (only the last 4 digits of the Aadhaar number are stored, and it is checked by the admin during operator approval), vehicle RC, permit, fitness and insurance details, and their UPI ID where applicable so payments can reach them. When you use Track Bus/Car we use your trip details and approximate device information to show the trip status.",
       ],
       [
         "How we use it",
@@ -130,7 +134,7 @@ const DOCS = {
       ],
       [
         "What we share",
-        "Your name and phone number are shared with the operator of your booked trip only, so they can identify you at boarding. Payment details go to the payment processor for that payment. Vehicle registration numbers are checked against official or licensed vehicle databases for verification. We share information with authorities only when legally required. We do not sell your personal information to anyone.",
+        "Your name and phone number are shared with the operator of your booked trip only, so they can identify you at boarding. The driver phone number for a trip is shown only to passengers booked on that trip. Payment details go to the payment processor for that payment. Vehicle registration numbers are checked against official or licensed vehicle databases for verification. We share information with authorities only when legally required. We do not sell your personal information to anyone.",
       ],
       [
         "RC verification results",
@@ -138,7 +142,15 @@ const DOCS = {
       ],
       [
         "Document photos and AI/OCR services",
-        "When an operator or driver uploads a driving licence or vehicle RC photo for verification, the photo (or the text read from it) may be sent to third-party OCR and AI services (such as OCR.space, Google Gemini and Groq) only to read the details printed on the document and fill the verification form. We do not sell this information, and it is not used for advertising. The document itself stays in access-controlled storage; only the operator and the ConfirmSeats admin can open it.",
+        "When an operator or driver uploads a driving licence or vehicle RC photo for verification, the photo (or the text read from it) may be sent to third-party OCR and AI services (such as OCR.space, Google Gemini, Google Vision and Groq) only to read the details printed on the document and fill the verification form. We do not sell this information, and it is not used for advertising. The document itself stays in access-controlled storage; only the operator and the ConfirmSeats admin can open it.",
+      ],
+      [
+        "Live location, trip sharing and support chat",
+        "Live GPS sharing starts only when the operator chooses to start it for an in-progress trip; it is never switched on automatically. While it is on, the operator phone location is shared only with passengers booked on that trip, and sharing stops when the operator stops it or the trip ends. If you create a trip share link, anyone who has the link can view the shared trip details until the link expires, which is no later than 72 hours after it is created. Photos sent in Help & Support chat are stored as files that can be opened by anyone who has the file link, so please do not send photos you would not want opened from a shared link.",
+      ],
+      [
+        "Live location, trip sharing and support chat",
+        "Live GPS sharing starts only when the operator chooses to start it for an in-progress trip; it is never switched on automatically. While it is on, the operator phone location is shared only with passengers booked on that trip, and sharing stops when the operator stops it or the trip ends. If you create a trip share link, anyone who has the link can view the shared trip details until the link expires, which is no later than 72 hours after it is created. Photos sent in Help & Support chat are stored as files that can be opened by anyone who has the file link, so please do not send photos you would not want opened from a shared link.",
       ],
       [
         "Storage and security",
@@ -158,7 +170,7 @@ const DOCS = {
       ],
       [
         "Cookies and analytics",
-        "We use only the session and security data needed to keep you signed in and the Service working. We do not use third-party advertising trackers.",
+        "We use only the session and security data needed to keep you signed in and the Service working. If you allow notifications, the push notification token mentioned above is used only to send ConfirmSeats notifications to that device or browser. We do not use third-party advertising trackers.",
       ],
       [
         "Changes and contact",
@@ -173,15 +185,15 @@ const DOCS = {
     sections: [
       [
         "ConfirmSeats is an intermediary",
-        "ConfirmSeats is a technology platform that connects passengers with independent bus and van operators. It does not own, operate or control any vehicle, driver or conductor. The journey itself is provided by the operator, not by ConfirmSeats.",
+        "ConfirmSeats is a technology platform that connects passengers with independent commercial car, taxi, cab and bus operators. It does not own, operate or control any vehicle, driver or conductor. The journey itself is provided by the operator, not by ConfirmSeats.",
       ],
       [
         "Accuracy of trip information",
         "Trip timings, routes, fares, seat availability and vehicle details are published by the operator and displayed as given. ConfirmSeats cannot guarantee that this information is complete, current or error-free, and the operator may change it.",
       ],
       [
-        "Track Bus is an estimate",
-        "The Track Bus feature shows an estimated trip status based on the published schedule. It is not live GPS tracking, and the actual arrival time may differ from the estimate.",
+        "Track Bus/Car and live location",
+        "Track Bus/Car shows trip status based on the published schedule. When the operator starts live sharing for an in-progress trip, passengers booked on that trip can see the vehicle live location on a map. Live location depends on the operator phone, network and GPS signal, so it may be delayed, interrupted or unavailable, and the actual arrival time may differ from any estimate shown.",
       ],
       [
         "Verification is not a guarantee",
@@ -193,11 +205,11 @@ const DOCS = {
       ],
       [
         "Payments to operators",
-        "Cash and UPI payments are made directly to the operator. Before paying by UPI, always confirm the operator's UPI ID shown on your ticket. ConfirmSeats is not responsible for payments made to a wrong UPI ID.",
+        "The operator full fare is paid directly to the operator at boarding; the ₹20 per passenger seat booking charge is paid to ConfirmSeats. Before paying by UPI, always confirm the UPI ID shown for that payment. ConfirmSeats is not responsible for payments made to a wrong UPI ID.",
       ],
       [
         "Limit of liability",
-        "To the extent permitted by law, ConfirmSeats' liability for any booking is limited to the advance paid for that booking. ConfirmSeats is not liable for indirect or consequential losses, including missed connections or onward travel.",
+        "To the extent permitted by law, ConfirmSeats' liability for any booking is limited to the seat booking charge paid for that booking. ConfirmSeats is not liable for indirect or consequential losses, including missed connections or onward travel.",
       ],
       [
         "Third-party content",
@@ -213,7 +225,7 @@ export default function LegalDocContent({ doc, L = (s) => s }) {
   return (
     <div className="space-y-4 text-xs text-slate-600 leading-relaxed">
       <h3 className="text-lg font-bold text-brand-navy">{L(d.title)}</h3>
-      <p className="text-slate-400">{L("Last updated: 20 December 2026")}</p>
+      <p className="text-slate-400">{L("Last updated: 21 December 2026")}</p>
       <p>{L(d.intro)}</p>
       <p>{L("ConfirmSeats is a proprietorship owned by Raghavendra Nath Chaturvedi.")}</p>
       {d.sections.map(([heading, text], i) => (
