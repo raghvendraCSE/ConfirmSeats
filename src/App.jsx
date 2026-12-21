@@ -12455,7 +12455,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                       {L("Vehicle Fleet Document Verification Queue")} <span className="text-slate-400 text-sm">{adminSectionOpen.vehicles ? "▲" : "▼"}</span>
                     </h3>
                     <p className="text-xs text-slate-500">
-                      {L("Only vehicles with verified RC, Fitness, and Permit may be published.")}
+                      {L("Vehicles are approved for publishing based on RC verification; permit, fitness and insurance documents are optional.")}
                     </p>
                     <button
                       type="button"
@@ -13455,7 +13455,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     {L("2. The ₹20 ConfirmSeats Fee Model")}
                   </h4>
                   <p>
-                    {L("Every passenger pays a flat ₹20 per passenger ConfirmSeats platform fee online at booking time to guarantee their seat. This ₹20 goes to ConfirmSeats and is separate from the operator fare — it is not subtracted from the fare. The operator receives their full fare directly from the passenger upon boarding.")}
+                    {L("Every passenger pays a flat ₹20 per passenger ConfirmSeats seat booking charge online at booking time to guarantee their seat. This ₹20 goes to ConfirmSeats and is separate from the operator fare — it is not an advance against the fare and is not subtracted from the fare. The operator receives their full fare directly from the passenger upon boarding. The total amount payable is shown at checkout before you pay, and ConfirmSeats does not charge anything over and above the amounts shown at checkout.")}
                   </p>
                 </div>
 
@@ -13464,7 +13464,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     {L("3. Cancellation & Refund Policy")}
                   </h4>
                   <p>
-                    {L("Cancellations made more than 2 hours prior to scheduled origin departure are entitled to a refund of the ₹20 platform fee minus a ₹10 processing fee. In the rare event of operator cancellation or vehicle breakdown, the platform fee is refunded 100% in full by ConfirmSeats.")}
+                    {L("Cancellations made more than 2 hours before the scheduled departure from your boarding stop are entitled to a refund of the ₹20 seat booking charge minus a ₹10 per seat processing fee. Cancellations within 2 hours of departure, and no-shows, are non-refundable. In the event of operator cancellation or vehicle breakdown, the seat booking charge is refunded 100% in full by ConfirmSeats, including a booking still pending verification where payment has already been received. Refunds go to the original payment method within 7 working days.")}
                   </p>
                 </div>
 
@@ -13473,7 +13473,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     {L("4. Operator Trip Fee & Commercial Terms")}
                   </h4>
                   <p>
-                    {L("The operator receives their full fare from passengers at boarding; ConfirmSeats charges passengers a separate ₹20 per passenger platform fee online.")}
+                    {L("The operator receives their full fare from passengers at boarding; ConfirmSeats charges passengers a separate ₹20 per passenger seat booking charge online. ConfirmSeats does not charge operators a fee to publish a trip.")}
                   </p>
                 </div>
 
@@ -13482,7 +13482,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                     {L("5. Operator Identity & Vehicle Verification")}
                   </h4>
                   <p>
-                    {L("Operators must submit a valid driving licence with a PSV badge, an Aadhaar number, and the vehicle's RC, permit, fitness certificate and insurance before they can publish trips. Only the last 4 digits of an Aadhaar number are stored, and all details are used for verification only.")}
+                    {L("Operators are approved after identity and driving licence checks by the admin. A vehicle is approved for publishing based on verification of its registration certificate (RC); permit, fitness and insurance documents may also be submitted and are optional for vehicle approval on ConfirmSeats. This does not replace the operator's legal duty to hold every document the law requires for carrying passengers. Only the last 4 digits of an Aadhaar number are stored, and all details are used for verification only.")}
                   </p>
                 </div>
                   </div>
