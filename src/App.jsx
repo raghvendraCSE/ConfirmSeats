@@ -10910,19 +10910,6 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
 
                 <div className="overflow-x-auto hidden sm:block">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-50 text-slate-500 uppercase text-xs font-bold border-b border-slate-200">
-                      <tr>
-                        <th className="py-2.5 px-3">{L("S.No.")}</th>
-                        <th className="py-2.5 px-3">{L("Booking ID")}</th>
-                        <th className="py-2.5 px-3">{L("Passenger")}</th>
-                        <th className="py-2.5 px-3">{L("Segment (Board → Drop)")}</th>
-                        <th className="py-2.5 px-3">{L("Seats")}</th>
-                        <th className="py-2.5 px-3">{L("ConfirmSeats fee")}</th>
-                        <th className="py-2.5 px-3">{t("operator.payment")}</th>
-                        <th className="py-2.5 px-3">{L("Balance Status")}</th>
-                        <th className="py-2.5 px-3 text-right">{L("Action")}</th>
-                      </tr>
-                    </thead>
                     <tbody className="divide-y divide-slate-100">
                       {displayBookings.map((bkg, idx) => (
                         <React.Fragment key={bkg.id}>
@@ -10935,6 +10922,19 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                             </td>
                           </tr>
                         ); })()}
+                        {isPastTripOpen(bkg) && (
+                          <tr className="bg-slate-50 text-slate-500 uppercase text-xs font-bold border-b border-slate-200">
+                            <th className="py-2.5 px-3 text-left">{L("S.No.")}</th>
+                            <th className="py-2.5 px-3 text-left">{L("Booking ID")}</th>
+                            <th className="py-2.5 px-3 text-left">{L("Passenger")}</th>
+                            <th className="py-2.5 px-3 text-left">{L("Segment (Board → Drop)")}</th>
+                            <th className="py-2.5 px-3 text-left">{L("Seats")}</th>
+                            <th className="py-2.5 px-3 text-left">{L("ConfirmSeats fee")}</th>
+                            <th className="py-2.5 px-3 text-left">{t("operator.payment")}</th>
+                            <th className="py-2.5 px-3 text-left">{L("Balance Status")}</th>
+                            <th className="py-2.5 px-3 text-right">{L("Action")}</th>
+                          </tr>
+                        )}
                         {(!isPastTripBooking(bkg) || isPastTripOpen(bkg)) && (
                         <tr className="hover:bg-slate-50/80">
                           <td className="py-3 px-3 font-bold text-slate-500">
