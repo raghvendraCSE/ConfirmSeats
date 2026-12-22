@@ -468,6 +468,21 @@ function shortStopName(name) {
     .trim();
 }
 
+// Auto estimated arrival for Add Trip (22 Dec 2026): route distance
+// from the stops' km values at an average 45 km/h, added to the
+// departure time. Lucknow (0 km) -> Ghazipur (340 km) at 08:00
+// gives 15:33. Returns "" when route/departure is incomplete.
+function autoArrivalTime(originId, destinationId, departureTime) {
+  const from = AUTHORIZED_STOPS.find((st) => st.id === originId);
+  const to = AUTHORIZED_STOPS.find((st) => st.id === destinationId);
+  const m = String(departureTime || "").match(/^(\d{1,2}):(\d{2})/);
+  if (!from || !to || !m) return "";
+  const distanceKm = Math.abs((Number(to.km) || 0) - (Number(from.km) || 0));
+  const travelMinutes = Math.round((distanceKm / 45) * 60);
+  const total = ((Number(m[1]) * 60 + Number(m[2]) + travelMinutes) % 1440 + 1440) % 1440;
+  return String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
+}
+
 
 // From/To type-ahead (14 Dec 2026): opening the field shows only
 // the popular enabled cities; typing searches ALL 75 UP districts
@@ -790,7 +805,7 @@ function App() {
     destinationId: "GZP",
     date: "",
     departureTime: "08:00",
-    estimatedArrivalTime: "13:00",
+    estimatedArrivalTime: autoArrivalTime("LKO", "GZP", "08:00"),
     farePerKm: "1.2",
     baseFare: "50",
     seatPrice: "",
@@ -804,6 +819,9 @@ function App() {
     dropPoint: defaultBoardingPoint("GZP"),
     customDropPoint: "",
   });
+  // Estimated arrival stays auto-calculated (45 km/h) until the
+  // operator edits it by hand; then their time is kept.
+  const [arrivalAuto, setArrivalAuto] = useState(true);
   const [vehicleForm, setVehicleForm] = useState({
     regNo: "",
     category: "Sedan (4 seats)",
@@ -9956,6 +9974,9 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                                 originId: e.target.value,
                                 boardingPoint: defaultBoardingPoint(e.target.value),
                                 customBoardingPoint: "",
+                                estimatedArrivalTime: arrivalAuto
+                                  ? autoArrivalTime(e.target.value, p.destinationId, p.departureTime) || p.estimatedArrivalTime
+                                  : p.estimatedArrivalTime,
                               }))
                             }
                           >
@@ -9977,6 +9998,9 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                                 destinationId: e.target.value,
                                 dropPoint: defaultBoardingPoint(e.target.value),
                                 customDropPoint: "",
+                                estimatedArrivalTime: arrivalAuto
+                                  ? autoArrivalTime(p.originId, e.target.value, p.departureTime) || p.estimatedArrivalTime
+                                  : p.estimatedArrivalTime,
                               }))
                             }
                           >
@@ -10056,23 +10080,32 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                               setTripForm((p) => ({
                                 ...p,
                                 departureTime: e.target.value,
+                                estimatedArrivalTime: arrivalAuto
+                                  ? autoArrivalTime(p.originId, p.destinationId, e.target.value) || p.estimatedArrivalTime
+                                  : p.estimatedArrivalTime,
                               }))
                             }
                           />
                         </label>
                         <label className="text-xs font-bold text-slate-600">
-                          {L("Estimated arrival")}
+                          {L("Estimated arrival")}{" "}
+                          {arrivalAuto && (
+                            <span className="ml-1 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">
+                              AUTO
+                            </span>
+                          )}
                           <input
                             required
                             type="time"
                             className={fieldClass + " mt-1"}
                             value={tripForm.estimatedArrivalTime}
-                            onChange={(e) =>
+                            onChange={(e) => {
+                              setArrivalAuto(false);
                               setTripForm((p) => ({
                                 ...p,
                                 estimatedArrivalTime: e.target.value,
-                              }))
-                            }
+                              }));
+                            }}
                           />
                         </label>
                         <label className="text-xs font-bold text-slate-600">
@@ -10332,6 +10365,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                                               acceptedPaymentMethods: trip.acceptedPaymentMethods || "BOTH",
                                               womenOnly: Boolean(trip.womenOnly),
                                             });
+                                            setArrivalAuto(false);
                                             setAddTripOpen(true); showToast(L("Trip copied — just pick a date and publish."), "success");
                                             document.querySelector('input[type="date"]')?.scrollIntoView({ behavior: "smooth" });
                                           }}
@@ -10609,7 +10643,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                 };
                 return (
               <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4 overflow-hidden">
-                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 cursor-pointer" onClick={() => setAdminSectionOpen((v) => ({ ...v, vehicles: !v.vehicles }))}>
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 cursor-pointer" onClick={() => setManifestOpen((v) => !v)}>
                   <div>
                     <h3 className="text-lg font-bold text-brand-navy">
                       {L("Live Passenger Manifest & On-Board Check-In")}
