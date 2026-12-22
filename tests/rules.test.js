@@ -138,7 +138,7 @@ function validBooking(overrides = {}) {
 function seatMapFor(bookingId) {
   return {
     tripId: "TRIP1",
-    claims: { "1_0": bookingId, "1_1": bookingId, "1_2": bookingId, "1_3": bookingId, "1_4": bookingId, "1_5": bookingId, "1_6": bookingId },
+    claims: { "1_0": bookingId, "1_1": bookingId, "1_2": bookingId, "1_3": bookingId, "1_4": bookingId, "1_5": bookingId, "1_6": bookingId, "1_7": bookingId },
     lastBookingId: bookingId,
     updatedAt: serverTimestamp(),
   };
@@ -1414,7 +1414,7 @@ describe("admin batch 4 — trip/booking control, passenger block, guest spam gu
       "claims.1_0": deleteField(), "claims.1_1": deleteField(),
       "claims.1_2": deleteField(), "claims.1_3": deleteField(),
       "claims.1_4": deleteField(), "claims.1_5": deleteField(),
-      "claims.1_6": deleteField(),
+      "claims.1_6": deleteField(), "claims.1_7": deleteField(),
       lastBookingId: "CS-SEED", updatedAt: serverTimestamp(),
     });
     await assertSucceeds(batch.commit());
