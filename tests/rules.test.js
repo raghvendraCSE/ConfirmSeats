@@ -138,7 +138,7 @@ function validBooking(overrides = {}) {
 function seatMapFor(bookingId) {
   return {
     tripId: "TRIP1",
-    claims: { "1_0": bookingId, "1_1": bookingId, "1_2": bookingId, "1_3": bookingId, "1_4": bookingId, "1_5": bookingId, "1_6": bookingId, "1_7": bookingId },
+    claims: { "1_1": bookingId, "1_2": bookingId, "1_3": bookingId, "1_4": bookingId, "1_5": bookingId, "1_6": bookingId, "1_7": bookingId, "1_8": bookingId },
     lastBookingId: bookingId,
     updatedAt: serverTimestamp(),
   };
@@ -414,9 +414,9 @@ describe("bookings (verified passenger)", () => {
     });
     // Keeping the middle key and freeing the other booking's key
     // instead: same count, first/last removed — must fail.
-    await assertFails(cancelTx(["1_0", "1_2", "1_3", "1_4", "2_1"]));
+    await assertFails(cancelTx(["1_1", "1_3", "1_4", "1_5", "2_1"]));
     // Honest release of exactly its own five keys succeeds.
-    await assertSucceeds(cancelTx(["1_0", "1_1", "1_2", "1_3", "1_4"]));
+    await assertSucceeds(cancelTx(["1_1", "1_2", "1_3", "1_4", "1_5"]));
   });
 
   it("test mode: non-admin RAZORPAY blocked, admin-UPI works, CASH rejected", async () => {
@@ -1435,10 +1435,10 @@ describe("admin batch 4 — trip/booking control, passenger block, guest spam gu
     });
     const { deleteField } = await import("firebase/firestore");
     batch.update(doc(db, "seatMaps", "TRIP1"), {
-      "claims.1_0": deleteField(), "claims.1_1": deleteField(),
-      "claims.1_2": deleteField(), "claims.1_3": deleteField(),
-      "claims.1_4": deleteField(), "claims.1_5": deleteField(),
-      "claims.1_6": deleteField(), "claims.1_7": deleteField(),
+      "claims.1_1": deleteField(), "claims.1_2": deleteField(),
+      "claims.1_3": deleteField(), "claims.1_4": deleteField(),
+      "claims.1_5": deleteField(), "claims.1_6": deleteField(),
+      "claims.1_7": deleteField(), "claims.1_8": deleteField(),
       lastBookingId: "CS-SEED", updatedAt: serverTimestamp(),
     });
     await assertSucceeds(batch.commit());
