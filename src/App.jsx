@@ -10053,10 +10053,16 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                             className={fieldClass + " mt-1"}
                             value={tripForm.departureTime}
                             onChange={(e) =>
-                              setTripForm((p) => ({
-                                ...p,
-                                departureTime: e.target.value,
-                              }))
+                              setTripForm((p) => {
+                                const from = AUTHORIZED_STOPS.find((st) => st.id === p.originId);
+                                const to = AUTHORIZED_STOPS.find((st) => st.id === p.destinationId);
+                                const km = from && to ? Math.abs(to.km - from.km) : 0;
+                                const mins = Math.round((km / 45) * 60);
+                                const m = String(e.target.value || "").match(/^(\d{1,2}):(\d{2})/);
+                                const total = m ? (Number(m[1]) * 60 + Number(m[2]) + mins) % 1440 : null;
+                                const arrival = total === null ? p.estimatedArrivalTime : String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
+                                return { ...p, departureTime: e.target.value, estimatedArrivalTime: arrival };
+                              })
                             }
                           />
                         </label>
@@ -10609,10 +10615,10 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                 };
                 return (
               <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4 overflow-hidden">
-                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 cursor-pointer" onClick={() => setAdminSectionOpen((v) => ({ ...v, vehicles: !v.vehicles }))}>
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 cursor-pointer" onClick={() => setManifestOpen((v) => !v)}>
                   <div>
                     <h3 className="text-lg font-bold text-brand-navy">
-                      {L("Live Passenger Manifest & On-Board Check-In")}
+                      {L("Live Passenger Manifest & On-Board Check-In")} <span className="text-slate-400 text-sm">{manifestOpen ? "▲" : "▼"}</span>
                     </h3>
                     <p className="text-xs text-slate-500">
                       {L("Record cash / direct UPI collections for outstanding balances")}
