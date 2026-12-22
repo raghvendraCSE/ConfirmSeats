@@ -537,10 +537,11 @@ describe("bookings (verified passenger)", () => {
     // Lucknow -> Bahraich branch trip: 128 km x 1.2 = 153.6 -> 150,
     // seq stored min/max 0..1 (Bahraich is sequence 0, before Lucknow).
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), "trips", "TRIP-BHR"), {
+      const adminDb = ctx.firestore();
+      await setDoc(doc(adminDb, "trips", "TRIP-BHR"), {
         ...TRIP, id: "TRIP-BHR", originId: "LKO", destinationId: "BHR",
       });
-      await setDoc(doc(ctx.firestore(), "trips", "TRIP-BHR-REV"), {
+      await setDoc(doc(adminDb, "trips", "TRIP-BHR-REV"), {
         ...TRIP, id: "TRIP-BHR-REV", originId: "BHR", destinationId: "LKO",
       });
     });
