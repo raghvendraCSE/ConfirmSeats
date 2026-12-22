@@ -1445,6 +1445,35 @@ function App() {
       (error) => console.warn("Vehicle documents loading failed:", error),
     );
   }, [currentUser?.id, currentUser?.role, isAdminVerified]);
+  // Rejected vehicles are fully deleted 7 days after the rejection
+  // (vehicle record + private documents record). Runs when an admin is
+  // signed in; rules only allow deleting REJECTED vehicles older than
+  // 7 days, so this can never remove a live vehicle.
+  const rejectedCleanupRef = useRef(new Set());
+  useEffect(() => {
+    if (!currentUser?.id || !isAdminVerified) return;
+    const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const stale = vehicles.filter((v) => {
+      if (v?.status !== "REJECTED" || rejectedCleanupRef.current.has(v.id)) return false;
+      const at = v.reviewedAt?.toDate ? v.reviewedAt.toDate().getTime() : Date.parse(v.reviewedAt || "");
+      return Number.isFinite(at) && at < cutoff;
+    });
+    if (!stale.length) return;
+    stale.forEach((v) => rejectedCleanupRef.current.add(v.id));
+    (async () => {
+      try {
+        const batch = writeBatch(db);
+        stale.forEach((v) => {
+          batch.delete(doc(db, "vehicles", v.id));
+          batch.delete(doc(db, "vehicleDocuments", v.id));
+        });
+        await batch.commit();
+      } catch (error) {
+        console.warn("Rejected vehicle cleanup failed:", error);
+        stale.forEach((v) => rejectedCleanupRef.current.delete(v.id));
+      }
+    })();
+  }, [vehicles, currentUser?.id, isAdminVerified]);
   // Operator requests are sourced from Firestore only.
   const [firestoreOperatorRequests, setFirestoreOperatorRequests] = useState(
     [],
@@ -11368,6 +11397,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                       vehicles.some(
                         (v) =>
                           v.id !== editingVehicleId &&
+                          v.status !== "REJECTED" &&
                           normalizeReg(v.regNo) === normalizeReg(regNo),
                       )
                     ) {
@@ -12696,7 +12726,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
 
                 {adminSectionOpen.vehicles && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {vehicles.map((veh, vehIndex) => (
+                  {[...vehicles].sort((a, b) => ({ PENDING: 0, APPROVED: 1, REJECTED: 2 }[a?.status] ?? 3) - ({ PENDING: 0, APPROVED: 1, REJECTED: 2 }[b?.status] ?? 3) || String(a?.submittedAt || "").localeCompare(String(b?.submittedAt || ""))).map((veh, vehIndex) => (
                     <ErrorBoundary
                       key={veh?.id || veh?.regNo || vehIndex}
                       compact

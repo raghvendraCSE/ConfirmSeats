@@ -1070,7 +1070,12 @@ service cloud.firestore {
         && request.resource.data.rcVerification.rcNumber is string
         && request.resource.data.rcVerification.rcNumber.matches('^[A-Z]{2}[0-9]{1,2}[A-Z]{0,3}[0-9]{1,4}$')
         && request.resource.data.rcVerification.verifiedAt is string;
-      allow delete: if false;
+      // Rejected vehicles are fully deleted 7 days after rejection
+      // (admin cleanup in the app); nothing else may be deleted.
+      allow delete: if isAdmin()
+        && resource.data.status == 'REJECTED'
+        && resource.data.reviewedAt is timestamp
+        && resource.data.reviewedAt < request.time - duration.value(7, 'd');
     }
 
     // Each user/operator sees only their own bookings; admin can reconcile all.
@@ -1332,7 +1337,11 @@ service cloud.firestore {
         ])
         && (!('documentUrls' in request.resource.data)
           || validDocumentUrls(request.resource.data.documentUrls));
-      allow delete: if false;
+      // Deleted together with its rejected vehicle after 7 days.
+      allow delete: if isAdmin()
+        && resource.data.reviewedAt is timestamp
+        && resource.data.reviewedAt < request.time - duration.value(7, 'd')
+        && !existsAfter(/databases/$(database)/documents/vehicles/$(vehicleId));
     }
 
     // utrClaims/CONFIRMSEATS_<UTR> — one document per UTR across the whole
