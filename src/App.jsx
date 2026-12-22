@@ -10392,21 +10392,35 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                                             <button type="button" className="text-xs font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-full px-3 py-2 text-center sm:bg-transparent sm:border-0 sm:rounded-none sm:px-0 sm:py-0 sm:text-left hover:underline" onClick={async () => {
                                               const time = window.prompt(L("Departure time (HH:MM)"), trip.departureTime || "");
                                               if (time === null) return;
-                                              const fare = window.prompt(L("Base fare (₹)"), String(trip.baseFare ?? ""));
-                                              if (fare === null) return;
-                                              const newFare = Number(fare) || trip.baseFare;
                                               const changes = [];
                                               if (time && time !== trip.departureTime) changes.push(L("Departure time changed to {0}", time));
-                                              if (newFare !== trip.baseFare) changes.push(L("Base fare changed to ₹{0}", newFare));
                                               // Time/fare changes are surfaced to passengers
                                               // through trip.lastChange (banner + alerts).
-                                              const patch = { departureTime: time, baseFare: newFare };
+                                              const patch = { departureTime: time };
                                               if (changes.length) {
-                                                patch.lastChange = { type: time && time !== trip.departureTime ? "time" : "fare", message: changes.join(" · "), at: serverTimestamp() };
+                                                patch.lastChange = { type: "time", message: changes.join(" · "), at: serverTimestamp() };
                                               }
                                               try { await updateDoc(doc(db, "trips", trip.id), patch); showToast(L("Trip updated."), "success"); }
                                               catch { showToast(L("Could not update trip."), "error"); }
-                                            }}>{L("Edit time / fare")}</button>
+                                            }}>{L("Edit time")}</button>
+                                            <button type="button" className="text-xs font-bold text-blue-600 bg-slate-50 border border-slate-200 rounded-full px-3 py-2 text-center sm:bg-transparent sm:border-0 sm:rounded-none sm:px-0 sm:py-0 sm:text-left hover:underline" onClick={async () => {
+                                              const myBookings = bookings.filter((b) => b.tripId === trip.id && b.status === "CONFIRMED");
+                                              if (!myBookings.length) { showToast(L("No confirmed bookings to transfer."), "warning"); return; }
+                                              const options = trips.filter((t) => t.id !== trip.id && t.status === "SCHEDULED" && t.date === trip.date && t.originId === trip.originId && t.destinationId === trip.destinationId);
+                                              if (!options.length) { showToast(L("No other trip on this route today."), "warning"); return; }
+                                              const list = options.map((t, i) => `${i + 1}. ${t.departureTime} · ${t.operatorName || ""} · ${t.vehicleRegNo || t.regNo || ""}`).join("\n");
+                                              const pick = window.prompt(L("Transfer passengers to which trip? Type the number:") + "\n" + list, "1");
+                                              if (pick === null) return;
+                                              const target = options[Number(pick) - 1];
+                                              if (!target) { showToast(L("Wrong number."), "error"); return; }
+                                              if (!window.confirm(L("Transfer {0} booking(s) to the {1} trip? Passengers will see the new vehicle, driver and time.", myBookings.length, target.departureTime))) return;
+                                              try {
+                                                for (const b of myBookings) {
+                                                  await updateDoc(doc(db, "bookings", b.id), { tripId: target.id, operatorId: target.operatorId || b.operatorId, vehicleId: target.vehicleId || b.vehicleId, boardingPoint: target.boardingPoint || b.boardingPoint || "", dropPoint: target.dropPoint || b.dropPoint || "", transferredFromTripId: trip.id, updatedAt: serverTimestamp() });
+                                                }
+                                                showToast(L("Passengers transferred. Their booking now shows the new trip."), "success");
+                                              } catch { showToast(L("Could not transfer. Please try again."), "error"); }
+                                            }}>{L("Transfer passengers")}</button>
                                             <span className="text-xs text-slate-500 self-center text-center sm:text-left">{L("Waitlist:")} {trip.waitlistCount || 0}</span>
                                             <button type="button" className="col-span-2 sm:col-span-1 text-xs font-bold text-rose-600 bg-slate-50 border border-slate-200 rounded-full px-3 py-2 text-center sm:bg-transparent sm:border-0 sm:rounded-none sm:px-0 sm:py-0 sm:text-left hover:underline" onClick={async () => {
                                               const reason = window.prompt(L("Reason for cancelling this trip (passengers will see it)"));
@@ -10597,7 +10611,12 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                 // Past-trip passengers live with the trip in Past Trips
                 // above; repeating them in the manifest is pointless
                 // (Giri, 14 Dec 2026). Manifest = active + upcoming only.
-                const displayBookings = manifestBookings.filter((b) => tripRank(b) < 2).filter((b) =>
+                const todayStr = new Date().toISOString().slice(0, 10);
+                const displayBookings = manifestBookings.filter((b) => tripRank(b) < 2).sort((a, b) => {
+                  const ta = tripById[a.tripId]; const tb = tripById[b.tripId];
+                  const da = ta?.date === todayStr ? 0 : 1; const db2 = tb?.date === todayStr ? 0 : 1;
+                  return da - db2 || String(ta?.date || "").localeCompare(String(tb?.date || ""));
+                }).filter((b) =>
                   manifestFilter === "BOOKED"
                     ? (b.status === "CONFIRMED" && !b.checkedIn) || b.status === "PENDING_VERIFICATION"
                     : manifestFilter === "CHECKED_IN"
@@ -10627,7 +10646,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                 // Past/cancelled trip passengers stay hidden until the
                 // operator clicks that trip row (14 Dec 2026).
                 const isPastTripBooking = () => true; // every trip group (active/upcoming/past) opens on row click
-                const isPastTripOpen = (bkg) => openPastManifestTrips.includes(bkg.tripId);
+                const isPastTripOpen = (bkg) => tripById[bkg.tripId]?.date === todayStr || openPastManifestTrips.includes(bkg.tripId);
                 const togglePastTrip = (bkg) => setOpenPastManifestTrips((prev) =>
                   prev.includes(bkg.tripId) ? prev.filter((id) => id !== bkg.tripId) : [...prev, bkg.tripId]);
                 // Cash/balance can be marked collected only once the trip
@@ -10693,30 +10712,6 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
 
                 {manifestOpen && (<>
 
-                {(() => {
-                  const confirmed = manifestBookings.filter((b) => b.status === "CONFIRMED");
-                  return (
-                    <div className="space-y-3">
-                      <div className="flex flex-wrap gap-2 text-xs">
-                        <span className="bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 rounded-full">
-                          {L("Bookings:")} {confirmed.length} {L("confirmed ·")} {manifestBookings.filter((b) => b.status === "CANCELLED").length} {L("cancelled")}
-                        </span>
-                        <span className="bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 rounded-full">
-                          {L("Cash pending: ₹")}{confirmed.filter((b) => b.paymentMode === "CASH" && !b.cashCollected && !b.operatorReportedCollected).reduce((a, b) => a + (Number(b.totalFare) || (Number(b.advancePaid) || 0) + (Number(b.balanceDue) || 0)), 0)}
-                        </span>
-                        {vehicles.filter((v) => v.operatorId === currentUser?.id).flatMap((v) =>
-                          [[L("Permit"), v.permitValidUpto], [L("Fitness"), v.fitnessValidUpto], [L("Insurance"), v.insuranceValidUpto]]
-                            .filter(([, d]) => d && (new Date(d) - new Date()) / 86400000 <= 30)
-                            .map(([label, d]) => (
-                              <span key={v.id + label} className="bg-rose-50 text-rose-700 font-bold px-2.5 py-1 rounded-full">
-                                {v.regNo} {label} {L("expires")} {d}
-                              </span>
-                            )),
-                        )}
-                      </div>
-                    </div>
-                  );
-                })()}
 
                 <div className="flex flex-wrap gap-2">
                   {[                    ["BOOKED", L("Booking list"), manifestBookings.filter((b) => (b.status === "CONFIRMED" && !b.checkedIn) || b.status === "PENDING_VERIFICATION").length],
@@ -10775,7 +10770,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                             {idx + 1}. {bkg.id}
                           </div>
                           <div className="font-bold text-slate-800 text-sm">
-                            {bkg.passengerName}
+                            <a href={`tel:${bkg.passengerPhone || ""}`} className="hover:text-[#008CFF] hover:underline">{bkg.passengerName}</a>
                           </div>
                           <div className="text-xs text-slate-400">
                             {bkg.passengerPhone}
@@ -10808,7 +10803,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                           >
                             {L("UPI")}
                             {bkg.status === "PENDING_VERIFICATION"
-                              ? ` — ${t("bookings.payUpiUtr")} ${bkg.utr}`
+                              ? ""
                               : ""}
                           </span>
                         ) : (
@@ -10827,7 +10822,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                         )}
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        {bkg.status === "PENDING_VERIFICATION" ? (<span className="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-2 rounded">{L("Admin verification pending")}</span>) : null}
+                        {bkg.status === "PENDING_VERIFICATION" ? (<span className="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-2 rounded">{L("Pending")}</span>) : null}
                         {bkg.paymentMode === "CASH" &&
                         bkg.status === "CONFIRMED" &&
                         !bkg.cashCollected &&
@@ -10950,7 +10945,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                           </td>
                           <td className="py-3 px-3">
                             <div className="font-bold text-slate-800">
-                              {bkg.passengerName}
+                              <a href={`tel:${bkg.passengerPhone || ""}`} className="hover:text-[#008CFF] hover:underline">{bkg.passengerName}</a>
                             </div>
                             <div className="text-xs text-slate-400">
                               {bkg.passengerPhone}
@@ -10982,7 +10977,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                               >
                                 {L("UPI")}
                                 {bkg.status === "PENDING_VERIFICATION"
-                                  ? ` — ${t("bookings.payUpiUtr")} ${bkg.utr}`
+                                  ? ""
                                   : ""}
                               </span>
                             ) : (
@@ -11004,7 +10999,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                           </td>
                           <td className="py-3 px-3 text-right">
                             <div className="flex flex-col items-end gap-1.5">
-                              {bkg.status === "PENDING_VERIFICATION" ? (<span className="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-2 rounded">{L("Admin verification pending")}</span>) : null}
+                              {bkg.status === "PENDING_VERIFICATION" ? (<span className="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-2 rounded">{L("Pending")}</span>) : null}
                               {bkg.paymentMode === "CASH" &&
                               bkg.status === "CONFIRMED" &&
                               !bkg.cashCollected &&
@@ -11054,12 +11049,6 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                   </table>
                 </div>
 
-                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-500 flex items-center justify-between">
-                  <span>
-                    <i className="fa-solid fa-lock mr-1 text-slate-400"></i>{" "}
-                    {L("Automatic Inventory Rule: Operators cannot manually type available seats. The backend auto-calculates free seats from confirmed manifests.")}
-                  </span>
-                </div>
                 </>)}
               </div>
                 );
@@ -11284,7 +11273,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                             <div key={b.id} className="flex flex-wrap items-center gap-2 bg-white border border-amber-200 rounded-lg px-3 py-2">
                               <span className="font-bold">{b.passengerName}</span><span>{b.passengerPhone}</span>
                               <span>UTR {b.utr}</span><span className="font-extrabold">₹{b.advancePaid}</span>
-                              <span className="bg-amber-100 text-amber-800 font-bold px-3 py-1.5 rounded-lg">{L("Admin verification pending")}</span>
+                              <span className="bg-amber-100 text-amber-800 font-bold px-3 py-1.5 rounded-lg">{L("Pending")}</span>
                             </div>
                           ))}
                         </div>

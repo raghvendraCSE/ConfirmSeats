@@ -1173,6 +1173,12 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['checkedIn', 'checkedInAt', 'updatedAt'])
           && request.resource.data.checkedIn == true
           && request.resource.data.checkedInAt is timestamp)
+        ||
+        // Operator transfers confirmed bookings to another trip (own trip
+        // cancelled): only trip/operator/vehicle/points may change.
+        (resource.data.operatorId == request.auth.uid
+          && resource.data.status == 'CONFIRMED'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tripId', 'operatorId', 'vehicleId', 'boardingPoint', 'dropPoint', 'transferredFromTripId', 'updatedAt']))
         || isAdmin()
       );
       allow delete: if false;
