@@ -5666,7 +5666,7 @@ const downloadTicketPdf = async () => {
     (isAdminVerified && !adminCheckLoading);
   return (
     <Suspense fallback={null}>
-    <div className="min-h-screen flex flex-col bg-[linear-gradient(180deg,#08142B_0%,#0B1F3F_340px,#EBF0F7_720px,#EAF4FF_100%)] text-brand-navy pb-20 md:pb-0">
+    <div className="min-h-screen flex flex-col bg-[linear-gradient(180deg,#2A4470_0%,#3D5A8A_340px,#EBF0F7_720px,#EAF4FF_100%)] text-brand-navy pb-20 md:pb-0">
       {!splashDone && (
         <div
           className="cs-splash fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[radial-gradient(640px_340px_at_50%_32%,#12305F,#08142B_68%)]"
