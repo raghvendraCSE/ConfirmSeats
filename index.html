@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="ConfirmSeats" />
-    <meta name="description" content="ConfirmSeats — Book confirmed commercial cars, taxis, cabs &amp; bus seats on the Purvanchal Expressway across Lucknow, Sultanpur, Ayodhya, Ambedkar Nagar, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur &amp; Ballia. Pay ₹20 per seat online to confirm, rest at boarding, verified operators, live GPS. लखनऊ से गाज़ीपुर कमर्शियल कार, टैक्सी व बस बुकिंग।" />
+    <meta name="description" content="ConfirmSeats — Book confirmed commercial cars, taxis, cabs &amp; bus seats on the Purvanchal Expressway across Bahraich, Lucknow, Sultanpur, Ayodhya, Ambedkar Nagar, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur &amp; Ballia. Pay ₹20 per seat online to confirm, rest at boarding, verified operators, live GPS. लखनऊ से गाज़ीपुर कमर्शियल कार, टैक्सी व बस बुकिंग।" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="keywords" content="Lucknow to Ghazipur commercial car booking, Lucknow Ghazipur taxi booking, Purvanchal Expressway commercial car, cab booking, seat booking, whole car booking, return trip, Lucknow to Ghazipur bus booking, लखनऊ गाज़ीपुर बस बुकिंग, कार बुकिंग, कमर्शियल कार, टैक्सी बुकिंग, कैब, सीट बुकिंग, पूरी कार, पूर्वांचल एक्सप्रेसवे" />
     <link rel="canonical" href="https://confirmseats.in/" />
@@ -22,20 +22,20 @@
     <meta property="og:url" content="https://confirmseats.in/" />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:locale:alternate" content="hi_IN" />
-    <meta property="og:image" content="https://confirmseats.in/logo.png" />
+    <meta property="og:image" content="https://confirmseats.in/icons/icon-512.png" />
     <meta property="og:image:width" content="512" />
     <meta property="og:image:height" content="512" />
     <meta property="og:image:alt" content="ConfirmSeats — Purvanchal Expressway bus and car booking" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="ConfirmSeats — Lucknow to Ghazipur Commercial Car, Taxi &amp; Bus Booking" />
     <meta name="twitter:description" content="Confirmed commercial cars, taxis, cabs &amp; bus seats on the Purvanchal Expressway. Pay ₹20 per seat online to confirm, rest at boarding, verified operators, live GPS tracking." />
-    <meta name="twitter:image" content="https://confirmseats.in/logo.png" />
+    <meta name="twitter:image" content="https://confirmseats.in/icons/icon-512.png" />
     <meta name="twitter:image:alt" content="ConfirmSeats logo" />
     <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"WebSite","name":"ConfirmSeats","url":"https://confirmseats.in/","description":"Commercial car, taxi, cab and bus seat booking on and around the Purvanchal Expressway across Bahraich, Lucknow, Sultanpur, Ayodhya, Ambedkar Nagar, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur and Ballia.","inLanguage":["en-IN","hi-IN"]}
     </script>
     <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"Organization","name":"ConfirmSeats","url":"https://confirmseats.in/","logo":"https://confirmseats.in/logo.png","areaServed":["Bahraich","Lucknow","Sultanpur","Ayodhya","Ambedkar Nagar","Azamgarh","Gorakhpur","Mau","Varanasi","Ghazipur","Ballia"],"knowsAbout":["commercial car booking","taxi booking","cab booking","seat booking","whole car booking","bus booking","Purvanchal Expressway travel"]}
+    {"@context":"https://schema.org","@type":"Organization","name":"ConfirmSeats","url":"https://confirmseats.in/","logo":"https://confirmseats.in/icons/icon-512.png","areaServed":["Bahraich","Lucknow","Sultanpur","Ayodhya","Ambedkar Nagar","Azamgarh","Gorakhpur","Mau","Varanasi","Ghazipur","Ballia"],"knowsAbout":["commercial car booking","taxi booking","cab booking","seat booking","whole car booking","bus booking","Purvanchal Expressway travel"]}
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=3" />
@@ -54,7 +54,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://firestore.googleapis.com" />
     <link rel="preconnect" href="https://images.unsplash.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Inter loads non-blocking so the first paint is not held up. -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" />
+    </noscript>
     <!-- Hero photo starts downloading with the JS, not after React renders. -->
     <link rel="preload" as="image" fetchpriority="high" imagesrcset="https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=800&q=80 800w, https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=1400&q=80 1400w, https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=1920&q=82 1920w, https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=2560&q=82 2560w, https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=3840&q=80 3840w" imagesizes="(max-width: 768px) 100vw, 1400px" />
       <script type="application/ld+json">
