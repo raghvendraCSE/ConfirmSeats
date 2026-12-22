@@ -35,3 +35,4 @@
 - [Commercial car, taxi & cab booking](https://confirmseats.in/commercial-car-booking): commercial car booking information, single seat vs whole car, cities covered.
 - [Privacy Policy](https://confirmseats.in/privacy-policy)
 - [Terms of Service](https://confirmseats.in/terms-of-service)
+- [Delete your account](https://confirmseats.in/delete-account): how to delete a ConfirmSeats account and associated personal data, in the app or by email.
