@@ -11,7 +11,7 @@ import {
   assertSucceeds,
   assertFails,
 } from "@firebase/rules-unit-testing";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { ref, uploadBytes, getDownloadURL, deleteObject, listAll } from "firebase/storage";
 
 const STORAGE_RULES = readFileSync(
   new URL("../storage.rules", import.meta.url),
@@ -122,5 +122,31 @@ describe("live chat photo storage rules", () => {
     await assertSucceeds(
       getDownloadURL(ref(ctx.storage(), "support-chat-images/user_passenger1/a.png")),
     );
+  });
+});
+
+describe("account deletion file cleanup (23 Dec 2026)", () => {
+  const owner = () => testEnv.authenticatedContext("passenger1", {
+    email: "passenger@example.com", email_verified: true,
+  });
+  const other = () => testEnv.authenticatedContext("passenger2", {
+    email: "passenger2@example.com", email_verified: true,
+  });
+
+  it("owner can list and delete own profile photo, operator doc and chat photo", async () => {
+    await assertSucceeds(upload(owner(), "profile-photos/passenger1/me.png"));
+    await assertSucceeds(upload(owner(), "operator-docs/passenger1/dl/licence.png"));
+    await assertSucceeds(upload(owner(), "support-chat-images/user_passenger1/del.png"));
+    await assertSucceeds(listAll(ref(owner().storage(), "profile-photos/passenger1")));
+    await assertSucceeds(listAll(ref(owner().storage(), "operator-docs/passenger1")));
+    await assertSucceeds(deleteObject(ref(owner().storage(), "profile-photos/passenger1/me.png")));
+    await assertSucceeds(deleteObject(ref(owner().storage(), "operator-docs/passenger1/dl/licence.png")));
+    await assertSucceeds(deleteObject(ref(owner().storage(), "support-chat-images/user_passenger1/del.png")));
+  });
+
+  it("another user cannot delete someone else's files", async () => {
+    await assertSucceeds(upload(owner(), "profile-photos/passenger1/keep.png"));
+    await assertFails(deleteObject(ref(other().storage(), "profile-photos/passenger1/keep.png")));
+    await assertFails(deleteObject(ref(other().storage(), "support-chat-images/user_passenger1/a.png")));
   });
 });

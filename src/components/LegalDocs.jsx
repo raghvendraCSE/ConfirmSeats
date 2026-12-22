@@ -170,11 +170,11 @@ const DOCS = {
       ],
       [
         "How long we keep it",
-        "Booking records are kept while your account is active and as long as required by law or for accounting and safety records. You may ask for deletion through Help & Support; some records must be retained for legal or accounting reasons even after deletion.",
+        "Booking records are kept while your account is active and as long as required by law or for accounting and safety records. You can delete your account and its associated personal data from your Profile in the app, or by email as explained on confirmseats.in/delete-account; booking and payment records must be retained for legal or accounting reasons even after deletion.",
       ],
       [
         "Your rights",
-        "You can view and correct your profile details in the app, and you can ask us to access, correct or delete your personal information through Help & Support. You can withdraw consent by deleting your account — the Service will then no longer be available to you.",
+        "You can view and correct your profile details in the app, delete your account and its associated personal data from your Profile, and ask us to access, correct or delete your personal information through Help & Support or by email. You can withdraw consent by deleting your account — the Service will then no longer be available to you.",
       ],
       [
         "Children",

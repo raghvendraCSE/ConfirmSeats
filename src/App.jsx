@@ -45,6 +45,7 @@ import {
   setPassengerBlocked,
 } from "./lib/adminControl.js";
 import { getOperatorStaff, getOperatorExpenses, addOperatorStaff, addOperatorExpense } from "./lib/operatorRecords.js";
+import { deleteAccountData } from "./lib/accountDeletion.js";
 import { uploadOperatorDoc } from "./lib/storageUpload.js";
 import {
   subscribeAdminPaymentConfig,
@@ -2891,6 +2892,12 @@ function App() {
     if (!auth.currentUser || deleteAccountBusy) return;
     setDeleteAccountBusy(true);
     try {
+      // Delete the account's data (profile, documents, chat, push
+      // token) while still signed in; the sign-in account goes last.
+      // Booking/payment records are kept as the delete-account page
+      // explains. A stale session is refused before anything is
+      // deleted (auth/requires-recent-login).
+      await deleteAccountData(auth.currentUser.uid);
       await deleteUser(auth.currentUser);
       setCurrentUser(null);
       setProfilePhoto("");
@@ -8890,9 +8897,12 @@ const downloadTicketPdf = async () => {
                   <button type="button" onClick={() => setLinkPhoneOpen(true)} className="rounded-xl border border-slate-300 px-4 py-2.5 font-bold hover:bg-slate-50"><i className="fa-solid fa-phone mr-2"></i>{L("Link phone number")}</button>
                 )}
                 {deleteAccountConfirm ? (
-                  <div className="flex flex-wrap gap-2">
+                  <div className="space-y-2">
+                    <p className="text-sm text-rose-600">{L("This deletes your account, profile, documents and support chat. Booking and payment records may be kept for legal and accounting reasons. This cannot be undone.")}</p>
+                    <div className="flex flex-wrap gap-2">
                     <button type="button" disabled={deleteAccountBusy} onClick={handleDeleteAccount} className="rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white px-4 py-2.5 font-bold">{deleteAccountBusy ? L("Deleting…") : L("Yes, delete my account")}</button>
                     <button type="button" onClick={() => setDeleteAccountConfirm(false)} className="rounded-xl border border-slate-300 px-4 py-2.5 font-bold hover:bg-slate-50">{L("Cancel")}</button>
+                    </div>
                   </div>
                 ) : (
                   <button type="button" onClick={() => setDeleteAccountConfirm(true)} className="block rounded-xl border border-rose-300 text-rose-600 px-4 py-2.5 font-bold hover:bg-rose-50"><i className="fa-solid fa-trash mr-2"></i>{L("Delete my account")}</button>
