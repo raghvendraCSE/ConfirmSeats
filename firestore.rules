@@ -146,17 +146,21 @@ service cloud.firestore {
     // AUTHORIZED_STOPS in src/data/seedData.js and STOPS in
     // src/functions/payments.js — a unit test compares all three and
     // fails CI if they drift. Unknown/legacy ids return -1.
+    // Branch order is by booking frequency, not sequence: this chain
+    // is evaluated several times per booking and the rules expression
+    // budget is tight on whole-car bookings.
     function stopInfo(id) {
-      return id == 'LKO' ? [0, 0]
-        : id == 'SLN' ? [1, 122]
-        : id == 'AYD' ? [2, 135]
-        : id == 'ABN' ? [3, 161]
-        : id == 'AZM' ? [4, 270]
-        : id == 'GKP' ? [5, 275]
-        : id == 'MAU' ? [6, 320]
-        : id == 'VNS' ? [7, 320]
-        : id == 'GZP' ? [8, 340]
-        : id == 'BUI' ? [9, 380]
+      return id == 'LKO' ? [1, 0]
+        : id == 'GZP' ? [9, 340]
+        : id == 'BHR' ? [0, 128]
+        : id == 'SLN' ? [2, 122]
+        : id == 'AYD' ? [3, 135]
+        : id == 'ABN' ? [4, 161]
+        : id == 'AZM' ? [5, 270]
+        : id == 'GKP' ? [6, 275]
+        : id == 'MAU' ? [7, 320]
+        : id == 'VNS' ? [8, 320]
+        : id == 'BUI' ? [10, 380]
         : [-1, -1];
     }
     // The operator fare for a booking, recomputed from the TRIP doc —
@@ -176,7 +180,7 @@ service cloud.firestore {
     // The booking segment must lie inside the trip's own route, in the
     // trip's direction (a Lucknow->Ghazipur booking cannot ride a
     // Ghazipur->Lucknow trip). Legacy trips whose origin/destination
-    // ids predate the 10-stop list (TND/AMH...) skip this check —
+    // ids predate the 11-stop list (TND/AMH...) skip this check —
     // they are not offered in search, and blocking them here would
     // only break old data; the fare check above still applies.
     function bookingSegmentOnTrip(bFrom, bTo, trip) {
@@ -230,11 +234,12 @@ service cloud.firestore {
         && b.destSeq is int
         && b.destSeq > b.originSeq
         // Seat-claim units live in the global stop-sequence space
-        // (AUTHORIZED_STOPS, 0..9). The bound is what lets
+        // (AUTHORIZED_STOPS, 0..10). The bound is what lets
         // seatClaimKeysOk() below check EVERY seat-segment key by
-        // unrolling; adding a stop beyond sequence 9 must extend both.
+        // unrolling; the widest real span is 9 (Lucknow->Ballia), so
+        // seatClaimRowOk needs no span-10 branch.
         && b.originSeq >= 0
-        && b.destSeq <= 9
+        && b.destSeq <= 10
         && b.groupSize == b.seats.size()
         && b.advancePaid == 20 * b.seats.size()
         && b.platformFee == b.advancePaid
@@ -346,7 +351,7 @@ service cloud.firestore {
     // cancelled or its payment is rejected.
     // Full enforcement (20 Dec 2026, audit point C): Rules cannot loop,
     // but the claim space is bounded — at most 12 seats (validNewBooking)
-    // and at most 9 segment units (stop sequences 0..9) — so every
+    // and at most 9 segment units (widest real span Lucknow->Ballia) — so every
     // expected key is checked by unrolling seatClaimRowOk/UnitOk below.
     // Together with the exact added/removed COUNT and the
     // added-only/removed-only delta, the changed keys must be EXACTLY
@@ -442,7 +447,7 @@ service cloud.firestore {
             && bk.originSeq is int
             && bk.destSeq is int
             && bk.originSeq >= 0
-            && bk.destSeq <= 9
+            && bk.destSeq <= 10
             && bk.destSeq > bk.originSeq
             && bk.seats.size() <= 12
             && delta.affectedKeys() == delta.addedKeys()
@@ -464,7 +469,7 @@ service cloud.firestore {
             && bk.originSeq is int
             && bk.destSeq is int
             && bk.originSeq >= 0
-            && bk.destSeq <= 9
+            && bk.destSeq <= 10
             && bk.destSeq > bk.originSeq
             && bk.seats.size() <= 12
             && delta.affectedKeys() == delta.removedKeys()

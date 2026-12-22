@@ -4,23 +4,31 @@
 // its real route position (by km) with sequences renumbered, never appended
 // at the end. lat/lng power GPS auto current-stop detection — keep them.
 export const AUTHORIZED_STOPS = [
-      { id: 'LKO', lat: 26.8467, lng: 80.9462, name: 'Lucknow', km: 0, sequence: 0, hub: 'Lucknow' },
+      // Bahraich (22 Dec 2026): NOT on the Purvanchal Expressway — a
+      // north branch from Lucknow via Barabanki (NH-27/NH-927, ~128 km
+      // by road). km is the road distance from Lucknow (the only
+      // city Bahraich connects to, so |km difference| is exact for
+      // that pair); sequence 0 (before Lucknow) keeps the Lucknow-
+      // Bahraich seat-claim span at 1 unit, and every later stop
+      // renumbered +1 per the rule above.
+      { id: 'BHR', lat: 27.5752, lng: 81.5954, name: 'Bahraich', km: 128, sequence: 0, hub: 'Bahraich' },
+      { id: 'LKO', lat: 26.8467, lng: 80.9462, name: 'Lucknow', km: 0, sequence: 1, hub: 'Lucknow' },
       // Sultanpur (22 Dec 2026): Purvanchal Expressway Sultanpur
       // interchange chainage 121+860 (SH-9 Sultanpur-Faizabad Road),
       // before Ayodhya on the expressway — km 122, sequence 1, and
       // every later stop renumbered +1 per the rule above.
-      { id: 'SLN', lat: 26.2589, lng: 82.0717, name: 'Sultanpur', km: 122, sequence: 1, hub: 'Sultanpur' },
-      { id: 'AYD', lat: 26.7922, lng: 82.1998, name: 'Ayodhya', km: 135, sequence: 2, hub: 'Ayodhya' },
+      { id: 'SLN', lat: 26.2589, lng: 82.0717, name: 'Sultanpur', km: 122, sequence: 2, hub: 'Sultanpur' },
+      { id: 'AYD', lat: 26.7922, lng: 82.1998, name: 'Ayodhya', km: 135, sequence: 3, hub: 'Ayodhya' },
       // Ambedkar Nagar (22 Dec 2026): Purvanchal Expressway Akbarpur-
       // Dostpur cut chainage 161 (MDR-113E), after Ayodhya and before
       // Azamgarh — km 161, sequence 3, later stops renumbered +1.
-      { id: 'ABN', lat: 26.4201, lng: 82.5383, name: 'Ambedkar Nagar', km: 161, sequence: 3, hub: 'Ambedkar Nagar' },
-      { id: 'AZM', lat: 26.0666, lng: 83.1859, name: 'Azamgarh', km: 270, sequence: 4, hub: 'Azamgarh' },
-      { id: 'GKP', lat: 26.7606, lng: 83.3732, name: 'Gorakhpur', km: 275, sequence: 5, hub: 'Gorakhpur' },
-      { id: 'MAU', lat: 25.9417, lng: 83.5619, name: 'Mau', km: 320, sequence: 6, hub: 'Mau' },
-      { id: 'VNS', lat: 25.3176, lng: 82.9739, name: 'Varanasi', km: 320, sequence: 7, hub: 'Varanasi' },
-      { id: 'GZP', lat: 25.584, lng: 83.577, name: 'Ghazipur', km: 340, sequence: 8, hub: 'Ghazipur' },
-      { id: 'BUI', lat: 25.7588, lng: 84.1489, name: 'Ballia', km: 380, sequence: 9, hub: 'Ballia' }
+      { id: 'ABN', lat: 26.4201, lng: 82.5383, name: 'Ambedkar Nagar', km: 161, sequence: 4, hub: 'Ambedkar Nagar' },
+      { id: 'AZM', lat: 26.0666, lng: 83.1859, name: 'Azamgarh', km: 270, sequence: 5, hub: 'Azamgarh' },
+      { id: 'GKP', lat: 26.7606, lng: 83.3732, name: 'Gorakhpur', km: 275, sequence: 6, hub: 'Gorakhpur' },
+      { id: 'MAU', lat: 25.9417, lng: 83.5619, name: 'Mau', km: 320, sequence: 7, hub: 'Mau' },
+      { id: 'VNS', lat: 25.3176, lng: 82.9739, name: 'Varanasi', km: 320, sequence: 8, hub: 'Varanasi' },
+      { id: 'GZP', lat: 25.584, lng: 83.577, name: 'Ghazipur', km: 340, sequence: 9, hub: 'Ghazipur' },
+      { id: 'BUI', lat: 25.7588, lng: 84.1489, name: 'Ballia', km: 380, sequence: 10, hub: 'Ballia' }
     ];
 
     // Default search date (kept for compatibility with the existing App import).

@@ -1,8 +1,8 @@
 // ConfirmSeats — route stop order + boarding points (14 Dec 2026).
 //
 // Why this file exists: the enabled cities used to share ONE global
-// sequence (now LKO 0, SLN 1, AYD 2, ABN 3, AZM 4, GKP 5, MAU 6, VNS 7,
-// GZP 8, BUI 9) with
+// sequence (now BHR 0, LKO 1, SLN 2, AYD 3, ABN 4, AZM 5, GKP 6, MAU 7,
+// VNS 8, GZP 9, BUI 10) with
 // the branch cities Gorakhpur/Varanasi interleaved into the main line.
 // Search never checked the trip's origin/destination, so a Lucknow ->
 // Ghazipur car showed up for a Lucknow -> Gorakhpur search, and a reverse
@@ -16,8 +16,9 @@
 // Seat-claim units deliberately stay in the global `sequence` space of
 // AUTHORIZED_STOPS: existing bookings, seatMaps claims ("<seat>_<unit>")
 // and live holds already use those numbers, and along any single route
-// the global sequence is monotonic (main 0,1,2,3,4,6,8,9; Gorakhpur branch
-// 0,1,2,3,5; Varanasi branch 0,1,2,3,4,7), so segment-overlap maths on one trip
+// the global sequence is monotonic (main 1,2,3,4,5,7,9,10; Gorakhpur branch
+// 1,2,3,4,6; Varanasi branch 1,2,3,4,5,8; Bahraich branch 0,1), so
+// segment-overlap maths on one trip
 // is identical to route-index maths. Sultanpur was inserted at sequence 1
 // on 22 Dec 2026 and later stops renumbered +1 (seedData rule); seatMaps
 // claims written before that carry the old units, so active trips must be
@@ -35,6 +36,14 @@ export const ROUTES = [
   {
     id: "varanasi-branch",
     stops: ["LKO", "SLN", "AYD", "ABN", "AZM", "VNS"],
+  },
+  {
+    // Bahraich (22 Dec 2026): north branch off Lucknow (NH-27/NH-927
+    // via Barabanki), not on the Purvanchal Expressway. Only the
+    // Lucknow <-> Bahraich pair runs; Bahraich does not connect to
+    // the expressway cities in one trip.
+    id: "bahraich-branch",
+    stops: ["BHR", "LKO"],
   },
 ];
 
@@ -101,6 +110,7 @@ export function tripHasCrossedStop(trip, stopId) {
 // L() so Hindi mode stays fully Hindi; a custom operator-written point is
 // shown as entered, like other operator data.
 export const BOARDING_POINTS = {
+  BHR: ["Bahraich Bus Stand", "Bahraich Railway Station", "Bahraich Main Chauraha", "Bahraich Highway Point"],
   LKO: ["Charbagh", "Alambagh", "Gomti Nagar", "Polytechnic Chauraha", "Awadh Chauraha"],
   SLN: ["Sultanpur Bus Stand", "Sultanpur Railway Station", "Sultanpur Main Chauraha", "Sultanpur Highway Point"],
   ABN: ["Ambedkar Nagar Bus Stand", "Ambedkar Nagar Railway Station", "Ambedkar Nagar Main Chauraha", "Ambedkar Nagar Highway Point"],
@@ -125,6 +135,7 @@ export function defaultBoardingPoint(cityId) {
 // has no separate point (some bus stands), the city centre is used —
 // close enough for nearest-point distance, labelled approximate in UI.
 export const BOARDING_POINT_COORDS = {
+  BHR: { "Bahraich Bus Stand": [27.5752, 81.5954], "Bahraich Railway Station": [27.5821, 81.6074], "Bahraich Main Chauraha": [27.5752, 81.5954], "Bahraich Highway Point": [27.5752, 81.5954] },
   LKO: { "Charbagh": [26.8335, 80.9264], "Alambagh": [26.814, 80.9025], "Gomti Nagar": [26.8612, 81.0039], "Polytechnic Chauraha": [26.8734, 80.996], "Awadh Chauraha": [26.8381, 80.9346] },
   SLN: { "Sultanpur Bus Stand": [26.2589, 82.0717], "Sultanpur Railway Station": [26.2652, 82.067], "Sultanpur Main Chauraha": [26.2589, 82.0717], "Sultanpur Highway Point": [26.2589, 82.0717] },
   ABN: { "Ambedkar Nagar Bus Stand": [26.4201, 82.5383], "Ambedkar Nagar Railway Station": [26.4297, 82.5393], "Ambedkar Nagar Main Chauraha": [26.4201, 82.5383], "Ambedkar Nagar Highway Point": [26.4201, 82.5383] },

@@ -1,6 +1,6 @@
 // ConfirmSeats — UP 75-district master list + road corridors (14 Dec 2026).
-// DATA ONLY: enabledInFromTo stays true ONLY for the current 10 cities
-// (LKO, SLN, AYD, ABN, AZM, MAU, GZP, BUI, GKP, VNS). Every other district is
+// DATA ONLY: enabledInFromTo stays true ONLY for the current 11 cities
+// (BHR, LKO, SLN, AYD, ABN, AZM, MAU, GZP, BUI, GKP, VNS). Every other district is
 // arranged in at least one corridor below, in true road order, but
 // stays DISABLED in From/To until a real car runs that route and
 // the route is added to ROUTES in routes.js. Source: district list
@@ -12,6 +12,7 @@
 import { distanceKm, boardingPointsFor, BOARDING_POINT_COORDS } from "./routes.js";
 
 export const CITY_MASTER_LIST = [
+  { id: "BHR", name: "Bahraich", district: "Bahraich", nameHi: "बहराइच", division: "Devipatan", lat: 27.5752, lng: 81.5954, enabledInFromTo: true },
   { id: "AYD", name: "Ayodhya", district: "Ayodhya", nameHi: "अयोध्या", division: "Ayodhya", lat: 26.7991, lng: 82.2052, enabledInFromTo: true },
   { id: "ABN", name: "Ambedkar Nagar", district: "Ambedkar Nagar", nameHi: "अम्बेडकर नगर", division: "Ayodhya", lat: 26.4201, lng: 82.5383, enabledInFromTo: true },
   { id: "AZM", name: "Azamgarh", district: "Azamgarh", nameHi: "आजमगढ़", division: "Azamgarh", lat: 26.0654, lng: 83.1844, enabledInFromTo: true },
@@ -28,7 +29,6 @@ export const CITY_MASTER_LIST = [
   { id: "UP-AMROHA", name: "Amroha", district: "Amroha", nameHi: "अमरोहा", division: "Moradabad", lat: 28.8922, lng: 78.4744, enabledInFromTo: false },
   { id: "UP-AURAIYA", name: "Auraiya", district: "Auraiya", nameHi: "औरैया", division: "Kanpur", lat: 26.5201, lng: 79.4714, enabledInFromTo: false },
   { id: "UP-BAGPAT", name: "Bagpat", district: "Bagpat", nameHi: "बागपत", division: "Meerut", lat: 29.0375, lng: 77.3063, enabledInFromTo: false },
-  { id: "UP-BAHRAICH", name: "Bahraich", district: "Bahraich", nameHi: "बहराइच", division: "Devipatan", lat: 27.5752, lng: 81.5954, enabledInFromTo: false },
   { id: "UP-BALRAMPUR", name: "Balrampur", district: "Balrampur", nameHi: "बलरामपुर", division: "Devipatan", lat: 27.4156, lng: 82.161, enabledInFromTo: false },
   { id: "UP-BANDA", name: "Banda", district: "Banda", nameHi: "बांदा", division: "Chitrakoot Dham", lat: 25.4775, lng: 80.3349, enabledInFromTo: false },
   { id: "UP-BARABANKI", name: "Barabanki", district: "Barabanki", nameHi: "बाराबंकी", division: "Ayodhya", lat: 26.9274, lng: 81.1948, enabledInFromTo: false },
@@ -118,8 +118,8 @@ export const UP_CORRIDORS = [
   { id: "raebareli-amethi-sultanpur", name: "Raebareli - Amethi - Sultanpur", stops: ["UP-RAEBARELI", "UP-AMETHI", "SLN"] },
   { id: "gorakhpur-maharajganj", name: "Gorakhpur - Maharajganj", stops: ["GKP", "UP-MAHARAJGANJ"] },
   { id: "basti-siddharthnagar-maharajganj", name: "Basti - Siddharthnagar - Maharajganj", stops: ["UP-BASTI", "UP-SIDDHARTHNAGAR", "UP-MAHARAJGANJ"] },
-  { id: "lucknow-gonda-bahraich", name: "Lucknow - Barabanki - Gonda - Bahraich", stops: ["LKO", "UP-BARABANKI", "UP-GONDA", "UP-BAHRAICH"] },
-  { id: "gonda-balrampur-shravasti-bahraich", name: "Gonda - Balrampur - Shravasti - Bahraich", stops: ["UP-GONDA", "UP-BALRAMPUR", "UP-SHRAVASTI", "UP-BAHRAICH"] },
+  { id: "lucknow-gonda-bahraich", name: "Lucknow - Barabanki - Gonda - Bahraich", stops: ["LKO", "UP-BARABANKI", "UP-GONDA", "BHR"] },
+  { id: "gonda-balrampur-shravasti-bahraich", name: "Gonda - Balrampur - Shravasti - Bahraich", stops: ["UP-GONDA", "UP-BALRAMPUR", "UP-SHRAVASTI", "BHR"] },
   { id: "bundelkhand", name: "Jhansi - Jalaun - Hamirpur - Mahoba - Banda - Chitrakoot", stops: ["UP-JHANSI", "UP-JALAUN", "UP-HAMIRPUR", "UP-MAHOBA", "UP-BANDA", "UP-CHITRAKOOT"] },
   { id: "lalitpur-jhansi", name: "Lalitpur - Jhansi", stops: ["UP-LALITPUR", "UP-JHANSI"] },
   { id: "kanpur-hamirpur", name: "Kanpur - Hamirpur", stops: ["UP-KANPUR-NAGAR", "UP-HAMIRPUR"] },
@@ -140,7 +140,7 @@ export function corridorsForCity(cityId) {
 // (marked "cars do not run from here yet") and picking one selects
 // the nearest enabled city instead — they never become a bookable
 // From/To until a real car runs there.
-export const POPULAR_CITY_IDS = ["LKO", "SLN", "AYD", "ABN", "AZM", "MAU", "GZP", "VNS"];
+export const POPULAR_CITY_IDS = ["LKO", "BHR", "SLN", "AYD", "ABN", "AZM", "MAU", "GZP", "VNS"];
 
 // Partial match across all 75 districts by English name, district
 // name or Hindi name. Enabled cities come first so bookable places
@@ -238,7 +238,7 @@ export const DISTRICT_POINTS = {
     { name: "Bagpat Main Chauraha", nameHi: "बागपत मुख्य चौराहा", lat: 29.0375, lng: 77.3063 },
     { name: "Bagpat Highway Point", nameHi: "बागपत हाईवे पॉइंट", lat: 29.0375, lng: 77.3063 },
   ],
-  "UP-BAHRAICH": [
+  "BHR": [
     { name: "Bahraich Bus Stand", nameHi: "बहराइच बस स्टैंड", lat: 27.5752, lng: 81.5954 },
     { name: "Bahraich Railway Station", nameHi: "बहराइच रेलवे स्टेशन", lat: 27.5821, lng: 81.6074 },
     { name: "Bahraich Main Chauraha", nameHi: "बहराइच मुख्य चौराहा", lat: 27.5752, lng: 81.5954 },

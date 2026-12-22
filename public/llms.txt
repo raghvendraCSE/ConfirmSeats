@@ -4,7 +4,7 @@
 
 ## Key facts
 
-- Cities covered (10, both directions, return trips available): Lucknow, Sultanpur, Ayodhya, Ambedkar Nagar, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur, Ballia. Only these 10 cities are bookable; other district names in search help users find their nearest city.
+- Cities covered (11, both directions, return trips available): Bahraich, Lucknow, Sultanpur, Ayodhya, Ambedkar Nagar, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur, Ballia. Only these 11 cities are bookable; other district names in search help users find their nearest city.
 - Seat price: pay the ₹20 per seat booking charge online to confirm; the full operator fare is paid at boarding. The ₹20 is a seat booking charge, not an advance against the fare.
 - Vehicles: commercial cars, taxis, cabs and buses from verified operators; single-seat and whole-car booking where offered.
 - Live GPS: booked passengers can track the car, taxi, cab or bus when the operator starts live sharing.

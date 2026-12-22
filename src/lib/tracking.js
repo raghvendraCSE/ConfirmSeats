@@ -17,6 +17,7 @@ import { AUTHORIZED_STOPS } from "../data/seedData.js";
 
 // Approximate lat/lng per stop id (public geography, demo accuracy).
 export const STOP_COORDS = {
+  BHR: [27.5752, 81.5954], // Bahraich
   LKO: [26.8467, 80.9462], // Lucknow
   BBK: [26.9245, 81.1875], // Barabanki
   AMH: [26.165, 81.8], // Amethi / Inhauna

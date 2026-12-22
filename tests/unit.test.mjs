@@ -79,6 +79,11 @@ test("routes: main line and branches in road order", () => {
   assert.equal(routeBetween("AZM", "VNS").route.id, "varanasi-branch");
   assert.equal(routeBetween("GKP", "VNS"), null); // no car runs this pair
   assert.equal(routeBetween("MAU", "GKP"), null);
+  // Bahraich branch: only Lucknow <-> Bahraich runs.
+  assert.equal(routeBetween("BHR", "LKO").route.id, "bahraich-branch");
+  assert.equal(routeBetween("LKO", "BHR").forward, false);
+  assert.equal(routeBetween("BHR", "GZP"), null);
+  assert.equal(routeBetween("BHR", "BHR"), null);
 });
 
 test("trip publish: both directions valid on one route", () => {
@@ -89,6 +94,9 @@ test("trip publish: both directions valid on one route", () => {
   assert.equal(isValidTripRoute("LKO", "LKO"), false);
   assert.equal(isValidTripRoute("LKO", "SLN"), true);
   assert.equal(isValidTripRoute("SLN", "LKO"), true);
+  assert.equal(isValidTripRoute("LKO", "BHR"), true);
+  assert.equal(isValidTripRoute("BHR", "LKO"), true);
+  assert.equal(isValidTripRoute("BHR", "AYD"), false);
 });
 
 test("search: intermediate boarding allowed, reverse/branch blocked", () => {
@@ -112,7 +120,7 @@ test("search: intermediate boarding allowed, reverse/branch blocked", () => {
 });
 
 test("seat overlap case: Lucknow->Ghazipur vs Ayodhya->Ghazipur share seat segment", () => {
-  // Global sequence units (existing claims space): LKO 0, SLN 1, AYD 2, ABN 3, GZP 8.
+  // Global sequence units (existing claims space): BHR 0, LKO 1, SLN 2, AYD 3, ABN 4, GZP 9.
   const seq = Object.fromEntries(AUTHORIZED_STOPS.map((s) => [s.id, s.sequence]));
   const a = seatClaimKeys([1], seq.LKO, seq.GZP);
   const b = seatClaimKeys([1], seq.AYD, seq.GZP);
@@ -196,11 +204,15 @@ test("search: typing searches all 75 districts, enabled first", () => {
   const ambedkar = searchMasterList("ambedkar");
   assert.ok(ambedkar.some((c) => c.id === "ABN" && c.enabledInFromTo));
   assert.ok(searchMasterList("अम्बेडकर").some((c) => c.id === "ABN"));
+  // Bahraich is enabled/bookable (22 Dec 2026), Hindi match too.
+  const bahraich = searchMasterList("bahraich");
+  assert.ok(bahraich.some((c) => c.id === "BHR" && c.enabledInFromTo));
+  assert.ok(searchMasterList("बहराइच").some((c) => c.id === "BHR"));
   // Enabled matches rank before non-enabled ones.
   const mixed = searchMasterList("a");
   const firstDisabled = mixed.findIndex((c) => !c.enabledInFromTo);
   assert.ok(mixed.slice(0, firstDisabled).every((c) => c.enabledInFromTo));
-  assert.ok(mixed.length > 10, "search must reach beyond the 10 enabled cities");
+  assert.ok(mixed.length > 10, "search must reach beyond the 11 enabled cities");
 });
 
 test("search: non-enabled district resolves to nearest enabled city, never itself", () => {
@@ -417,6 +429,8 @@ test("calculateFare: unknown/legacy stop id falls back, never crashes", () => {
   assert.equal(calculateFare({ farePerKm: 1.2 }, "SLN", "LKO"), 150); // reverse same fare
   assert.equal(calculateFare({ farePerKm: 1.2 }, "LKO", "ABN"), 190); // 161 km x 1.2 -> 190
   assert.equal(calculateFare({ farePerKm: 1.2 }, "ABN", "LKO"), 190); // reverse same fare
+  assert.equal(calculateFare({ farePerKm: 1.2 }, "LKO", "BHR"), 150); // 128 km x 1.2 -> 150
+  assert.equal(calculateFare({ farePerKm: 1.2 }, "BHR", "LKO"), 150); // reverse same fare
   assert.equal(calculateFare(trip, "XXX", "GZP"), calculateFare(trip, "LKO", "GZP"));
   assert.ok(calculateFare(trip, "LKO", "GZP") > calculateFare(trip, "LKO", "AYD"));
 });
