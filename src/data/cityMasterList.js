@@ -1,6 +1,6 @@
 // ConfirmSeats — UP 75-district master list + road corridors (14 Dec 2026).
-// DATA ONLY: enabledInFromTo stays true ONLY for the current 8 cities
-// (LKO, AYD, AZM, MAU, GZP, BUI, GKP, VNS). Every other district is
+// DATA ONLY: enabledInFromTo stays true ONLY for the current 9 cities
+// (LKO, SLN, AYD, AZM, MAU, GZP, BUI, GKP, VNS). Every other district is
 // arranged in at least one corridor below, in true road order, but
 // stays DISABLED in From/To until a real car runs that route and
 // the route is added to ROUTES in routes.js. Source: district list
@@ -19,6 +19,7 @@ export const CITY_MASTER_LIST = [
   { id: "GKP", name: "Gorakhpur", district: "Gorakhpur", nameHi: "गोरखपुर", division: "Gorakhpur", lat: 26.76, lng: 83.3668, enabledInFromTo: true },
   { id: "LKO", name: "Lucknow", district: "Lucknow", nameHi: "लखनऊ", division: "Lucknow", lat: 26.8381, lng: 80.9346, enabledInFromTo: true },
   { id: "MAU", name: "Mau", district: "Mau", nameHi: "मऊ", division: "Azamgarh", lat: 25.9381, lng: 83.5634, enabledInFromTo: true },
+  { id: "SLN", name: "Sultanpur", district: "Sultanpur", nameHi: "सुल्तानपुर", division: "Ayodhya", lat: 26.2589, lng: 82.0717, enabledInFromTo: true },
   { id: "VNS", name: "Varanasi", district: "Varanasi", nameHi: "वाराणसी", division: "Varanasi", lat: 25.3356, lng: 83.0076, enabledInFromTo: true },
   { id: "UP-AGRA", name: "Agra", district: "Agra", nameHi: "आगरा", division: "Agra", lat: 27.1753, lng: 78.0098, enabledInFromTo: false },
   { id: "UP-AMBEDKAR-NAGAR", name: "Akbarpur", district: "Ambedkar Nagar", nameHi: "अंबेडकर नगर", division: "Ayodhya", lat: 26.4201, lng: 82.5383, enabledInFromTo: false },
@@ -85,7 +86,6 @@ export const CITY_MASTER_LIST = [
   { id: "UP-SHAHJAHANPUR", name: "Shahjahanpur", district: "Shahjahanpur", nameHi: "शाहजहांपुर", division: "Bareilly", lat: 27.8934, lng: 79.9049, enabledInFromTo: false },
   { id: "UP-SHAMLI", name: "Shamli", district: "Shamli", nameHi: "शामली", division: "Saharanpur", lat: 29.4483, lng: 77.3088, enabledInFromTo: false },
   { id: "UP-SITAPUR", name: "Sitapur", district: "Sitapur", nameHi: "सीतापुर", division: "Lucknow", lat: 27.5616, lng: 80.684, enabledInFromTo: false },
-  { id: "UP-SULTANPUR", name: "Sultanpur", district: "Sultanpur", nameHi: "सुल्तानपुर", division: "Ayodhya", lat: 26.2589, lng: 82.0717, enabledInFromTo: false },
   { id: "UP-UNNAO", name: "Unnao", district: "Unnao", nameHi: "उन्नाव", division: "Lucknow", lat: 26.5436, lng: 80.4871, enabledInFromTo: false },
 ];
 
@@ -95,7 +95,7 @@ export const ENABLED_CITY_IDS = CITY_MASTER_LIST.filter((c) => c.enabledInFromTo
 // (either direction). Operational routes live in routes.js ROUTES;
 // a corridor becomes bookable only when copied there + enabled.
 export const UP_CORRIDORS = [
-  { id: "purvanchal-main", name: "Lucknow - Ayodhya - Azamgarh - Mau - Ghazipur - Ballia", stops: ["LKO", "UP-BARABANKI", "AYD", "UP-AMBEDKAR-NAGAR", "AZM", "MAU", "GZP", "BUI"] },
+  { id: "purvanchal-main", name: "Lucknow - Sultanpur - Ayodhya - Azamgarh - Mau - Ghazipur - Ballia", stops: ["LKO", "UP-BARABANKI", "SLN", "AYD", "UP-AMBEDKAR-NAGAR", "AZM", "MAU", "GZP", "BUI"] },
   { id: "gorakhpur-branch", name: "Lucknow - Ayodhya - Basti - Gorakhpur - Deoria - Kushinagar", stops: ["LKO", "UP-BARABANKI", "AYD", "UP-BASTI", "UP-SANT-KABIR-NAGAR", "GKP", "UP-DEORIA", "UP-KUSHINAGAR"] },
   { id: "varanasi-branch", name: "Lucknow - Ayodhya - Azamgarh - Varanasi", stops: ["LKO", "AYD", "AZM", "VNS"] },
   { id: "lucknow-kanpur-agra-delhi", name: "Lucknow - Kanpur - Etawah - Agra - Mathura - Noida - Ghaziabad", stops: ["LKO", "UP-UNNAO", "UP-KANPUR-NAGAR", "UP-KANPUR-DEHAT", "UP-AURAIYA", "UP-ETAWAH", "UP-FIROZABAD", "UP-AGRA", "UP-MATHURA", "UP-GAUTAM-BUDDHA-NAGAR", "UP-GHAZIABAD"] },
@@ -114,8 +114,8 @@ export const UP_CORRIDORS = [
   { id: "kanpur-kannauj-farrukhabad", name: "Kanpur - Kannauj - Farrukhabad - Mainpuri", stops: ["UP-KANPUR-NAGAR", "UP-KANNAUJ", "UP-FARRUKHABAD", "UP-MAINPURI"] },
   { id: "prayagraj-mirzapur-sonbhadra", name: "Prayagraj - Mirzapur - Sonbhadra", stops: ["UP-PRAYAGRAJ", "UP-MIRZAPUR", "UP-SONBHADRA"] },
   { id: "varanasi-jaunpur-azamgarh", name: "Varanasi - Jaunpur - Azamgarh", stops: ["VNS", "UP-JAUNPUR", "AZM"] },
-  { id: "lucknow-sultanpur-jaunpur-varanasi", name: "Lucknow - Sultanpur - Jaunpur - Varanasi", stops: ["LKO", "UP-SULTANPUR", "UP-JAUNPUR", "VNS"] },
-  { id: "raebareli-amethi-sultanpur", name: "Raebareli - Amethi - Sultanpur", stops: ["UP-RAEBARELI", "UP-AMETHI", "UP-SULTANPUR"] },
+  { id: "lucknow-sultanpur-jaunpur-varanasi", name: "Lucknow - Sultanpur - Jaunpur - Varanasi", stops: ["LKO", "SLN", "UP-JAUNPUR", "VNS"] },
+  { id: "raebareli-amethi-sultanpur", name: "Raebareli - Amethi - Sultanpur", stops: ["UP-RAEBARELI", "UP-AMETHI", "SLN"] },
   { id: "gorakhpur-maharajganj", name: "Gorakhpur - Maharajganj", stops: ["GKP", "UP-MAHARAJGANJ"] },
   { id: "basti-siddharthnagar-maharajganj", name: "Basti - Siddharthnagar - Maharajganj", stops: ["UP-BASTI", "UP-SIDDHARTHNAGAR", "UP-MAHARAJGANJ"] },
   { id: "lucknow-gonda-bahraich", name: "Lucknow - Barabanki - Gonda - Bahraich", stops: ["LKO", "UP-BARABANKI", "UP-GONDA", "UP-BAHRAICH"] },
@@ -140,7 +140,7 @@ export function corridorsForCity(cityId) {
 // (marked "cars do not run from here yet") and picking one selects
 // the nearest enabled city instead — they never become a bookable
 // From/To until a real car runs there.
-export const POPULAR_CITY_IDS = ["LKO", "AYD", "AZM", "MAU", "GZP", "VNS"];
+export const POPULAR_CITY_IDS = ["LKO", "SLN", "AYD", "AZM", "MAU", "GZP", "VNS"];
 
 // Partial match across all 75 districts by English name, district
 // name or Hindi name. Enabled cities come first so bookable places
@@ -181,7 +181,7 @@ export function nearestEnabledCity(place) {
 }
 
 
-// Boarding/nearest points for the 67 non-enabled districts (14 Dec
+// Boarding/nearest points for the 66 non-enabled districts (14 Dec
 // 2026, user: "nearest point bhi district ke 3-4 har zilla ke").
 // Four standard pickup points per district headquarters town — bus
 // stand, railway station, main chauraha, highway point — seeded so
@@ -585,12 +585,6 @@ export const DISTRICT_POINTS = {
     { name: "Sitapur Railway Station", nameHi: "सीतापुर रेलवे स्टेशन", lat: 27.5574, lng: 80.6994 },
     { name: "Sitapur Main Chauraha", nameHi: "सीतापुर मुख्य चौराहा", lat: 27.5616, lng: 80.684 },
     { name: "Sitapur Highway Point", nameHi: "सीतापुर हाईवे पॉइंट", lat: 27.5616, lng: 80.684 },
-  ],
-  "UP-SULTANPUR": [
-    { name: "Sultanpur Bus Stand", nameHi: "सुल्तानपुर बस स्टैंड", lat: 26.2589, lng: 82.0717 },
-    { name: "Sultanpur Railway Station", nameHi: "सुल्तानपुर रेलवे स्टेशन", lat: 26.2652, lng: 82.067 },
-    { name: "Sultanpur Main Chauraha", nameHi: "सुल्तानपुर मुख्य चौराहा", lat: 26.2589, lng: 82.0717 },
-    { name: "Sultanpur Highway Point", nameHi: "सुल्तानपुर हाईवे पॉइंट", lat: 26.2589, lng: 82.0717 },
   ],
   "UP-UNNAO": [
     { name: "Unnao Bus Stand", nameHi: "उन्नाव बस स्टैंड", lat: 26.5436, lng: 80.4871 },

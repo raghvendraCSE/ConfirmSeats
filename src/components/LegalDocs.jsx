@@ -24,7 +24,7 @@ const DOCS = {
     sections: [
       [
         "What ConfirmSeats is",
-        "ConfirmSeats is a booking platform that connects passengers with independent commercial car, taxi, cab and bus operators running scheduled trips on the Purvanchal Expressway and connected routes serving Lucknow, Ayodhya, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur and Ballia. ConfirmSeats is an online seat-booking platform for scheduled road transport. It is not a travel agency and does not sell tour packages, hotels or flights. ConfirmSeats is a technology intermediary — it does not own or operate any vehicle, and it is not the transport operator for your journey.",
+        "ConfirmSeats is a booking platform that connects passengers with independent commercial car, taxi, cab and bus operators running scheduled trips on the Purvanchal Expressway and connected routes serving Lucknow, Sultanpur, Ayodhya, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur and Ballia. ConfirmSeats is an online seat-booking platform for scheduled road transport. It is not a travel agency and does not sell tour packages, hotels or flights. ConfirmSeats is a technology intermediary — it does not own or operate any vehicle, and it is not the transport operator for your journey.",
       ],
       [
         "Your account",
@@ -75,7 +75,7 @@ const DOCS = {
     sections: [
       [
         "The service",
-        "ConfirmSeats lets you search scheduled commercial cars, taxis, cabs and buses serving Lucknow, Ayodhya, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur and Ballia, reserve seats, hold seats while you complete a booking, pay the ₹20 per passenger seat booking charge online, pay the operator full fare at boarding, track your trip, and rate completed trips. Seat availability and trip details are published by the operator and shown to you before you book. ConfirmSeats is an online seat-booking platform for scheduled road transport. It is not a travel agency and does not sell tour packages, hotels or flights.",
+        "ConfirmSeats lets you search scheduled commercial cars, taxis, cabs and buses serving Lucknow, Sultanpur, Ayodhya, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur and Ballia, reserve seats, hold seats while you complete a booking, pay the ₹20 per passenger seat booking charge online, pay the operator full fare at boarding, track your trip, and rate completed trips. Seat availability and trip details are published by the operator and shown to you before you book. ConfirmSeats is an online seat-booking platform for scheduled road transport. It is not a travel agency and does not sell tour packages, hotels or flights.",
       ],
       [
         "Fares and the ₹20 seat booking charge",

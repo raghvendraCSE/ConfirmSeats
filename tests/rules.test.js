@@ -106,7 +106,7 @@ function validBooking(overrides = {}) {
     originId: "LKO",
     destinationId: "GZP",
     originSeq: 0,
-    destSeq: 6,
+    destSeq: 7,
     // LKO->GZP: 340 km x 1.2 = 408, rounded to 410 (fare rules
     // recompute this from the trip doc; keep in sync with TRIP).
     totalFare: 410,
@@ -138,7 +138,7 @@ function validBooking(overrides = {}) {
 function seatMapFor(bookingId) {
   return {
     tripId: "TRIP1",
-    claims: { "1_0": bookingId, "1_1": bookingId, "1_2": bookingId, "1_3": bookingId, "1_4": bookingId, "1_5": bookingId },
+    claims: { "1_0": bookingId, "1_1": bookingId, "1_2": bookingId, "1_3": bookingId, "1_4": bookingId, "1_5": bookingId, "1_6": bookingId },
     lastBookingId: bookingId,
     updatedAt: serverTimestamp(),
   };
@@ -313,14 +313,14 @@ describe("bookings (verified passenger)", () => {
   // or the same seat could be sold again on the middle segment.
   it("rejects a booking that skips a middle seat-claim key", async () => {
     const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    const booking = validBooking({ destinationId: "GKP", destSeq: 3, totalFare: 330, operatorFare: 330, balanceDue: 330, totalPayable: 350 }); // seat 1, units 0,1,2
+    const booking = validBooking({ destinationId: "GKP", destSeq: 4, totalFare: 330, operatorFare: 330, balanceDue: 330, totalPayable: 350 }); // seat 1, units 0,1,2,3
     await assertFails(runTransaction(db, async (tx) => {
       tx.set(doc(db, "bookings", booking.id), booking);
       tx.set(doc(db, "seatMaps", booking.tripId), {
         tripId: booking.tripId,
-        // First and last keys present, count correct (3) — but 1_1 is
+        // First and last keys present, count correct (4) — but 1_1 is
         // missing and 9_0 is bogus padding.
-        claims: { "1_0": booking.id, "1_2": booking.id, "9_0": booking.id },
+        claims: { "1_0": booking.id, "1_2": booking.id, "1_3": booking.id, "9_0": booking.id },
         lastBookingId: booking.id,
         updatedAt: serverTimestamp(),
       });
@@ -329,9 +329,9 @@ describe("bookings (verified passenger)", () => {
 
   it("multi-seat multi-segment and reverse bookings claim every key", async () => {
     const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    // Two seats over three segment units: 6 claim keys.
+    // Two seats over four segment units: 8 claim keys.
     await assertSucceeds(createBookingTx(db, validBooking({
-      seats: [1, 2], groupSize: 2, destinationId: "GKP", destSeq: 3,
+      seats: [1, 2], groupSize: 2, destinationId: "GKP", destSeq: 4,
       totalFare: 660, operatorFare: 660, balanceDue: 660,
       advancePaid: 40, platformFee: 40, totalPayable: 700,
     })));
@@ -339,8 +339,8 @@ describe("bookings (verified passenger)", () => {
 
   it("reverse-direction booking (seq already min/max) succeeds", async () => {
     // A wapsi booking rides a wapsi trip (Ghazipur -> Lucknow);
-    // originSeq/destSeq are stored min/max (0..6), so the claim units
-    // are 0..5 exactly like the outward trip.
+    // originSeq/destSeq are stored min/max (0..7), so the claim units
+    // are 0..6 exactly like the outward trip.
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), "trips", "TRIP-REV"), {
         ...TRIP, id: "TRIP-REV", originId: "GZP", destinationId: "LKO",
@@ -350,44 +350,44 @@ describe("bookings (verified passenger)", () => {
     await assertSucceeds(createBookingTx(db, validBooking({
       id: "CS-REV1", tripId: "TRIP-REV", seats: [3],
       originId: "GZP", destinationId: "LKO",
-      originSeq: 0, destSeq: 6,
+      originSeq: 0, destSeq: 7,
     })));
   });
 
   it("same seat cannot be re-sold on a middle segment, but can after drop", async () => {
     const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    // Seat 1 sold for units 0,1,2 (Lucknow -> Gorakhpur span).
-    await assertSucceeds(createBookingTx(db, validBooking({ destinationId: "GKP", destSeq: 3, totalFare: 330, operatorFare: 330, balanceDue: 330, totalPayable: 350 })));
+    // Seat 1 sold for units 0,1,2,3 (Lucknow -> Gorakhpur span).
+    await assertSucceeds(createBookingTx(db, validBooking({ destinationId: "GKP", destSeq: 4, totalFare: 330, operatorFare: 330, balanceDue: 330, totalPayable: 350 })));
 
     const db2 = testEnv.authenticatedContext(PASSENGER2.sub, PASSENGER2).firestore();
     const base2 = {
       passengerId: PASSENGER2.sub,
       passengerEmail: PASSENGER2.email,
     };
-    // Middle segment only (unit 1): the seat is already claimed there.
+    // Middle segment only (unit 2): the seat is already claimed there.
     const middle = validBooking({
       ...base2, id: "CS-MID1", originId: "AYD", destinationId: "AZM",
-      originSeq: 1, destSeq: 2,
+      originSeq: 2, destSeq: 3,
       totalFare: 160, operatorFare: 160, balanceDue: 160, totalPayable: 180,
     });
     await assertFails(runTransaction(db2, async (tx) => {
       tx.set(doc(db2, "bookings", middle.id), middle);
       tx.update(doc(db2, "seatMaps", middle.tripId), {
-        "claims.1_1": middle.id,
+        "claims.1_2": middle.id,
         lastBookingId: middle.id,
         updatedAt: serverTimestamp(),
       });
     }));
-    // After the first passenger's drop (unit 3): the same seat is free.
+    // After the first passenger's drop (unit 4): the same seat is free.
     const after = validBooking({
       ...base2, id: "CS-AFT1", originId: "GKP", destinationId: "MAU",
-      originSeq: 3, destSeq: 4,
+      originSeq: 4, destSeq: 5,
       totalFare: 50, operatorFare: 50, balanceDue: 50, totalPayable: 70,
     });
     await assertSucceeds(runTransaction(db2, async (tx) => {
       tx.set(doc(db2, "bookings", after.id), after);
       tx.update(doc(db2, "seatMaps", after.tripId), {
-        "claims.1_3": after.id,
+        "claims.1_4": after.id,
         lastBookingId: after.id,
         updatedAt: serverTimestamp(),
       });
@@ -396,7 +396,7 @@ describe("bookings (verified passenger)", () => {
 
   it("cancel release must remove exactly its own claim keys", async () => {
     const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
-    const booking = validBooking({ destinationId: "GKP", destSeq: 3, totalFare: 330, operatorFare: 330, balanceDue: 330, totalPayable: 350 }); // claims 1_0,1_1,1_2
+    const booking = validBooking({ destinationId: "GKP", destSeq: 4, totalFare: 330, operatorFare: 330, balanceDue: 330, totalPayable: 350 }); // claims 1_0,1_1,1_2,1_3
     await assertSucceeds(createBookingTx(db, booking));
     // Another booking's claim sits beside it.
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
@@ -414,9 +414,9 @@ describe("bookings (verified passenger)", () => {
     });
     // Keeping the middle key and freeing the other booking's key
     // instead: same count, first/last removed — must fail.
-    await assertFails(cancelTx(["1_0", "1_2", "2_1"]));
-    // Honest release of exactly its own three keys succeeds.
-    await assertSucceeds(cancelTx(["1_0", "1_1", "1_2"]));
+    await assertFails(cancelTx(["1_0", "1_2", "1_3", "2_1"]));
+    // Honest release of exactly its own four keys succeeds.
+    await assertSucceeds(cancelTx(["1_0", "1_1", "1_2", "1_3"]));
   });
 
   it("test mode: non-admin RAZORPAY blocked, admin-UPI works, CASH rejected", async () => {
@@ -488,8 +488,28 @@ describe("bookings (verified passenger)", () => {
     const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
     // 205 km x 1.2 = 246 -> 250.
     await assertSucceeds(createBookingTx(db, validBooking({
-      id: "CS-SEG1", originId: "AYD", originSeq: 1,
+      id: "CS-SEG1", originId: "AYD", originSeq: 2,
       totalFare: 250, operatorFare: 250, balanceDue: 250, totalPayable: 270,
+    })));
+  });
+
+  it("Sultanpur segment succeeds both directions (22 Dec 2026)", async () => {
+    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
+    // Lucknow -> Sultanpur: 122 km x 1.2 = 146.4 -> 150, seq 0..1.
+    await assertSucceeds(createBookingTx(db, validBooking({
+      id: "CS-SLN1", destinationId: "SLN", destSeq: 1,
+      totalFare: 150, operatorFare: 150, balanceDue: 150, totalPayable: 170,
+    })));
+    // Wapsi Sultanpur -> Lucknow on a return trip, seq stored min/max.
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "trips", "TRIP-SLN-REV"), {
+        ...TRIP, id: "TRIP-SLN-REV", originId: "SLN", destinationId: "LKO",
+      });
+    });
+    await assertSucceeds(createBookingTx(db, validBooking({
+      id: "CS-SLN2", tripId: "TRIP-SLN-REV", seats: [2],
+      originId: "SLN", destinationId: "LKO", originSeq: 0, destSeq: 1,
+      totalFare: 150, operatorFare: 150, balanceDue: 150, totalPayable: 170,
     })));
   });
 
@@ -511,7 +531,7 @@ describe("bookings (verified passenger)", () => {
     })));
     // Unknown/legacy stop id is refused.
     await assertFails(createBookingTx(db, validBooking({
-      id: "CS-BADSTOP", seats: [6], destinationId: "SLN",
+      id: "CS-BADSTOP", seats: [6], destinationId: "TND",
     })));
     // Reverse direction on an outward trip is refused (the trip runs
     // Lucknow -> Ghazipur; this booking claims Ghazipur -> Lucknow).
@@ -520,7 +540,7 @@ describe("bookings (verified passenger)", () => {
     })));
     // Beyond the trip's destination is refused.
     await assertFails(createBookingTx(db, validBooking({
-      id: "CS-BEYOND", seats: [6], destinationId: "BUI", destSeq: 7,
+      id: "CS-BEYOND", seats: [6], destinationId: "BUI", destSeq: 8,
       totalFare: 460, operatorFare: 460, balanceDue: 460, totalPayable: 480,
     })));
   });
@@ -1375,6 +1395,7 @@ describe("admin batch 4 — trip/booking control, passenger block, guest spam gu
       "claims.1_0": deleteField(), "claims.1_1": deleteField(),
       "claims.1_2": deleteField(), "claims.1_3": deleteField(),
       "claims.1_4": deleteField(), "claims.1_5": deleteField(),
+      "claims.1_6": deleteField(),
       lastBookingId: "CS-SEED", updatedAt: serverTimestamp(),
     });
     await assertSucceeds(batch.commit());

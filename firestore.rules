@@ -148,13 +148,14 @@ service cloud.firestore {
     // fails CI if they drift. Unknown/legacy ids return -1.
     function stopInfo(id) {
       return id == 'LKO' ? [0, 0]
-        : id == 'AYD' ? [1, 135]
-        : id == 'AZM' ? [2, 270]
-        : id == 'GKP' ? [3, 275]
-        : id == 'MAU' ? [4, 320]
-        : id == 'VNS' ? [5, 320]
-        : id == 'GZP' ? [6, 340]
-        : id == 'BUI' ? [7, 380]
+        : id == 'SLN' ? [1, 122]
+        : id == 'AYD' ? [2, 135]
+        : id == 'AZM' ? [3, 270]
+        : id == 'GKP' ? [4, 275]
+        : id == 'MAU' ? [5, 320]
+        : id == 'VNS' ? [6, 320]
+        : id == 'GZP' ? [7, 340]
+        : id == 'BUI' ? [8, 380]
         : [-1, -1];
     }
     // The operator fare for a booking, recomputed from the TRIP doc —
@@ -174,7 +175,7 @@ service cloud.firestore {
     // The booking segment must lie inside the trip's own route, in the
     // trip's direction (a Lucknow->Ghazipur booking cannot ride a
     // Ghazipur->Lucknow trip). Legacy trips whose origin/destination
-    // ids predate the 8-stop list (SLN/TND/AMH...) skip this check —
+    // ids predate the 9-stop list (TND/AMH...) skip this check —
     // they are not offered in search, and blocking them here would
     // only break old data; the fare check above still applies.
     function bookingSegmentOnTrip(bFrom, bTo, trip) {
@@ -228,11 +229,11 @@ service cloud.firestore {
         && b.destSeq is int
         && b.destSeq > b.originSeq
         // Seat-claim units live in the global stop-sequence space
-        // (AUTHORIZED_STOPS, 0..7). The bound is what lets
+        // (AUTHORIZED_STOPS, 0..8). The bound is what lets
         // seatClaimKeysOk() below check EVERY seat-segment key by
-        // unrolling; adding a stop beyond sequence 7 must extend both.
+        // unrolling; adding a stop beyond sequence 8 must extend both.
         && b.originSeq >= 0
-        && b.destSeq <= 7
+        && b.destSeq <= 8
         && b.groupSize == b.seats.size()
         && b.advancePaid == 20 * b.seats.size()
         && b.platformFee == b.advancePaid
@@ -344,7 +345,7 @@ service cloud.firestore {
     // cancelled or its payment is rejected.
     // Full enforcement (20 Dec 2026, audit point C): Rules cannot loop,
     // but the claim space is bounded — at most 12 seats (validNewBooking)
-    // and at most 7 segment units (stop sequences 0..7) — so every
+    // and at most 8 segment units (stop sequences 0..8) — so every
     // expected key is checked by unrolling seatClaimRowOk/UnitOk below.
     // Together with the exact added/removed COUNT and the
     // added-only/removed-only delta, the changed keys must be EXACTLY
@@ -360,7 +361,7 @@ service cloud.firestore {
       return (claims.get(prefix + string(unit), '') == bookingId) == present;
     }
     // Dispatch on the exact span / seat count so a typical 1-seat,
-    // 1-segment booking evaluates one key check, not 12 x 7 — the
+    // 1-segment booking evaluates one key check, not 12 x 8 — the
     // rules expression budget is shared across the whole transaction.
     function seatClaimRowOk(bk, claims, bookingId, i, present) {
       let seat = bk.seats[i];
@@ -374,7 +375,8 @@ service cloud.firestore {
         && (span < 4 || seatClaimUnitOk(claims, bookingId, prefix, from + 3, present))
         && (span < 5 || seatClaimUnitOk(claims, bookingId, prefix, from + 4, present))
         && (span < 6 || seatClaimUnitOk(claims, bookingId, prefix, from + 5, present))
-        && (span < 7 || seatClaimUnitOk(claims, bookingId, prefix, from + 6, present));
+        && (span < 7 || seatClaimUnitOk(claims, bookingId, prefix, from + 6, present))
+        && (span < 8 || seatClaimUnitOk(claims, bookingId, prefix, from + 7, present));
     }
     function seatClaimKeysOk(bk, claims, bookingId, present) {
       let n = bk.seats.size();
@@ -425,7 +427,7 @@ service cloud.firestore {
             && bk.originSeq is int
             && bk.destSeq is int
             && bk.originSeq >= 0
-            && bk.destSeq <= 7
+            && bk.destSeq <= 8
             && bk.destSeq > bk.originSeq
             && bk.seats.size() <= 12
             && delta.affectedKeys() == delta.addedKeys()
@@ -447,7 +449,7 @@ service cloud.firestore {
             && bk.originSeq is int
             && bk.destSeq is int
             && bk.originSeq >= 0
-            && bk.destSeq <= 7
+            && bk.destSeq <= 8
             && bk.destSeq > bk.originSeq
             && bk.seats.size() <= 12
             && delta.affectedKeys() == delta.removedKeys()

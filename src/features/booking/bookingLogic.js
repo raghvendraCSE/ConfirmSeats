@@ -3,7 +3,7 @@ import { isValidAadhaar, isValidReg, isValidDl } from '../operator/operatorLogic
 
     // Helper: Calculate fare between 2 stops
 export const calculateFare = (trip, origId, destId) => {
-      // Unknown/legacy stop ids (e.g. old 'SLN') must never crash the fare
+      // Unknown/legacy stop ids must never crash the fare
       // calc: fall back to Lucknow (origin) / Ghazipur (destination).
       const orig = AUTHORIZED_STOPS.find(s => s.id === origId) || AUTHORIZED_STOPS[0];
       const dest = AUTHORIZED_STOPS.find(s => s.id === destId)
@@ -85,7 +85,8 @@ export const runTests = () => {
         { title: 'Expired seat lock releases seat', desc: 'An expired lock no longer blocks.', pass: getOccupiedSeatsForSegment('T', 0, 3, [], expiredLock).length === 0 },
         { title: 'Fare rounds to nearest ₹10', desc: 'LKO→GZP fare is a multiple of 10.', pass: calculateFare(trip, 'LKO', 'GZP') % 10 === 0 },
         { title: 'Fare grows with distance', desc: 'LKO→GZP costs more than LKO→AYD.', pass: calculateFare(trip, 'LKO', 'GZP') > calculateFare(trip, 'LKO', 'AYD') },
-        { title: 'Unknown stop id does not crash fare', desc: 'Legacy SLN falls back safely.', pass: calculateFare(trip, 'LKO', 'SLN') === calculateFare(trip, 'LKO', 'GZP') },
+        { title: 'Unknown stop id does not crash fare', desc: 'Unknown id falls back safely.', pass: calculateFare(trip, 'LKO', 'XXX') === calculateFare(trip, 'LKO', 'GZP') },
+        { title: 'Sultanpur fare by distance', desc: 'LKO->SLN is 122 km.', pass: calculateFare({ farePerKm: 1.2 }, 'LKO', 'SLN') === 150 },
         { title: 'Aadhaar checksum rejects bad numbers', desc: 'Obvious invalid numbers fail.', pass: isValidAadhaar('123456789012') === false && isValidAadhaar('000000000000') === false },
         { title: 'Vehicle registration format check', desc: 'UP 32 CZ 8920 valid, garbage invalid.', pass: isValidReg('UP 32 CZ 8920') && !isValidReg('HELLO') },
         { title: 'Driving licence format check', desc: 'UP3220110012345 valid, short invalid.', pass: isValidDl('UP3220110012345') && !isValidDl('UP12') },

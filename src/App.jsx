@@ -6235,7 +6235,7 @@ const downloadTicketPdf = async () => {
                     <span className="w-8 h-8 shrink-0 rounded-lg bg-[#EAF4FF] flex items-center justify-center text-[#008CFF]">
                       <i className="fa-solid fa-route"></i>
                     </span>
-                    {L("8 cities • Lucknow ↔ Ghazipur")}
+                    {L("9 cities • Lucknow ↔ Ghazipur")}
                   </div>
                 </div>
               </div>

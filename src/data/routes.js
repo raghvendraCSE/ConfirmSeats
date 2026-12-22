@@ -1,7 +1,8 @@
 // ConfirmSeats — route stop order + boarding points (14 Dec 2026).
 //
-// Why this file exists: the 8 enabled cities used to share ONE global
-// sequence (LKO 0, AYD 1, AZM 2, GKP 3, MAU 4, VNS 5, GZP 6, BUI 7) with
+// Why this file exists: the enabled cities used to share ONE global
+// sequence (now LKO 0, SLN 1, AYD 2, AZM 3, GKP 4, MAU 5, VNS 6, GZP 7,
+// BUI 8) with
 // the branch cities Gorakhpur/Varanasi interleaved into the main line.
 // Search never checked the trip's origin/destination, so a Lucknow ->
 // Ghazipur car showed up for a Lucknow -> Gorakhpur search, and a reverse
@@ -15,23 +16,25 @@
 // Seat-claim units deliberately stay in the global `sequence` space of
 // AUTHORIZED_STOPS: existing bookings, seatMaps claims ("<seat>_<unit>")
 // and live holds already use those numbers, and along any single route
-// the global sequence is monotonic (main 0,1,2,4,6,7; Gorakhpur branch
-// 0,1,3; Varanasi branch 0,1,2,5), so segment-overlap maths on one trip
-// is identical to route-index maths. Changing the unit space would orphan
-// existing claims and could double-book seats on already-sold trips.
+// the global sequence is monotonic (main 0,1,2,3,5,7,8; Gorakhpur branch
+// 0,1,2,4; Varanasi branch 0,1,2,3,6), so segment-overlap maths on one trip
+// is identical to route-index maths. Sultanpur was inserted at sequence 1
+// on 22 Dec 2026 and later stops renumbered +1 (seedData rule); seatMaps
+// claims written before that carry the old units, so active trips must be
+// checked/migrated before this goes live.
 
 export const ROUTES = [
   {
     id: "purvanchal-main",
-    stops: ["LKO", "AYD", "AZM", "MAU", "GZP", "BUI"],
+    stops: ["LKO", "SLN", "AYD", "AZM", "MAU", "GZP", "BUI"],
   },
   {
     id: "gorakhpur-branch",
-    stops: ["LKO", "AYD", "GKP"],
+    stops: ["LKO", "SLN", "AYD", "GKP"],
   },
   {
     id: "varanasi-branch",
-    stops: ["LKO", "AYD", "AZM", "VNS"],
+    stops: ["LKO", "SLN", "AYD", "AZM", "VNS"],
   },
 ];
 
@@ -99,6 +102,7 @@ export function tripHasCrossedStop(trip, stopId) {
 // shown as entered, like other operator data.
 export const BOARDING_POINTS = {
   LKO: ["Charbagh", "Alambagh", "Gomti Nagar", "Polytechnic Chauraha", "Awadh Chauraha"],
+  SLN: ["Sultanpur Bus Stand", "Sultanpur Railway Station", "Sultanpur Main Chauraha", "Sultanpur Highway Point"],
   AYD: ["Ayodhya Bus Stand", "Naya Ghat", "Ayodhya Dham Railway Station", "Ayodhya Main Chauraha"],
   AZM: ["Azamgarh Bus Stand", "Azamgarh Railway Station", "Azamgarh Main Chauraha", "Azamgarh Highway Point"],
   MAU: ["Mau Bus Stand", "Mau Railway Station", "Mau Main Chauraha", "Mau Highway Point"],
@@ -121,6 +125,7 @@ export function defaultBoardingPoint(cityId) {
 // close enough for nearest-point distance, labelled approximate in UI.
 export const BOARDING_POINT_COORDS = {
   LKO: { "Charbagh": [26.8335, 80.9264], "Alambagh": [26.814, 80.9025], "Gomti Nagar": [26.8612, 81.0039], "Polytechnic Chauraha": [26.8734, 80.996], "Awadh Chauraha": [26.8381, 80.9346] },
+  SLN: { "Sultanpur Bus Stand": [26.2589, 82.0717], "Sultanpur Railway Station": [26.2652, 82.067], "Sultanpur Main Chauraha": [26.2589, 82.0717], "Sultanpur Highway Point": [26.2589, 82.0717] },
   AYD: { "Ayodhya Bus Stand": [26.7991, 82.2052], "Naya Ghat": [26.8112, 82.2076], "Ayodhya Dham Railway Station": [26.7991, 82.2052], "Ayodhya Main Chauraha": [26.7991, 82.2052] },
   AZM: { "Azamgarh Bus Stand": [26.0654, 83.1844], "Azamgarh Railway Station": [26.039, 83.1617], "Azamgarh Main Chauraha": [26.0654, 83.1844], "Azamgarh Highway Point": [26.0654, 83.1844] },
   MAU: { "Mau Bus Stand": [25.9365, 83.568], "Mau Railway Station": [25.9381, 83.5634], "Mau Main Chauraha": [25.9381, 83.5634], "Mau Highway Point": [25.9381, 83.5634] },

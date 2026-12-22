@@ -42,9 +42,9 @@ const PLATFORM_FEE_PER_SEAT = 20; // rupees
 // codebase deploys only src/functions, so it cannot import seedData;
 // the test is what keeps this copy honest.)
 const STOPS = {
-  LKO: { km: 0, seq: 0 }, AYD: { km: 135, seq: 1 }, AZM: { km: 270, seq: 2 },
-  GKP: { km: 275, seq: 3 }, MAU: { km: 320, seq: 4 }, VNS: { km: 320, seq: 5 },
-  GZP: { km: 340, seq: 6 }, BUI: { km: 380, seq: 7 },
+  LKO: { km: 0, seq: 0 }, SLN: { km: 122, seq: 1 }, AYD: { km: 135, seq: 2 },
+  AZM: { km: 270, seq: 3 }, GKP: { km: 275, seq: 4 }, MAU: { km: 320, seq: 5 },
+  VNS: { km: 320, seq: 6 }, GZP: { km: 340, seq: 7 }, BUI: { km: 380, seq: 8 },
 };
 
 // Same formula as calculateFare() in bookingLogic.js. Both directions
