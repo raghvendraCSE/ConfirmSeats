@@ -1,0 +1,45 @@
+ConfirmSeats - Play Store listing text
+=====================================
+
+App name (30 characters max):
+ConfirmSeats
+
+Package name:
+in.confirmseats.app
+
+Category:
+Travel & Local
+
+Short description (80 characters max):
+Book commercial car, taxi, cab and bus seats across 11 cities in UP.
+
+Full description (4000 characters max):
+ConfirmSeats helps you book a seat in commercial cars, taxis, cabs and buses for travel between Bahraich, Lucknow, Sultanpur, Ayodhya, Ambedkar Nagar, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur and Ballia.
+
+Search by your starting city and destination, choose a trip that suits your time, book your seat and get your e-ticket on your phone. You can book a single seat or look for a whole commercial car where available.
+
+How payment works:
+- Pay Rs 20 per seat online as the seat booking charge to confirm your seat.
+- This Rs 20 is a seat booking charge only. It is not an advance against the fare.
+- Pay the full operator fare to the operator at boarding.
+
+Example: if the operator fare is Rs 420, you pay Rs 20 online as the seat booking charge and Rs 420 to the operator at boarding. Total Rs 440.
+
+Features:
+- Seat booking in commercial cars, taxis, cabs and buses
+- 11 cities: Bahraich, Lucknow, Sultanpur, Ayodhya, Ambedkar Nagar, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur and Ballia
+- E-ticket on your phone
+- Trip details and driver contact for booked passengers
+- Help and support inside the app
+- Hindi and English
+
+ConfirmSeats is an online seat-booking platform for scheduled road transport. We are not a travel agency and do not sell tour packages, hotels or flights.
+
+Privacy policy:
+https://confirmseats.in/privacy-policy
+
+Website:
+https://confirmseats.in
+
+Support email:
+support@confirmseats.in
