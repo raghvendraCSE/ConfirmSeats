@@ -182,7 +182,7 @@ const DOCS = {
       ],
       [
         "Cookies and analytics",
-        "We use only the session and security data needed to keep you signed in and the Service working. If you allow notifications, the push notification token mentioned above is used only to send ConfirmSeats notifications to that device or browser. We do not use third-party advertising trackers.",
+        "We use the session and security data needed to keep you signed in and the Service working. If you allow notifications, the push notification token mentioned above is used only to send ConfirmSeats notifications to that device or browser. We also use Google Analytics for Firebase to understand how the Service is used — page views, sessions, device and browser type, and approximate location. We do not send your name, phone number, email or booking details to Analytics, and we do not use third-party advertising trackers or sell your data. You can block analytics cookies in your browser settings; the Service will still work.",
       ],
       [
         "Changes and contact",
@@ -241,7 +241,7 @@ export default function LegalDocContent({ doc, L = (s) => s }) {
   return (
     <div className="space-y-4 text-xs text-slate-600 leading-relaxed">
       <h3 className="text-lg font-bold text-brand-navy">{L(d.title)}</h3>
-      <p className="text-slate-400">{L("Last updated: 21 December 2026")}</p>
+      <p className="text-slate-400">{L(doc === "privacy" ? "Last updated: 23 December 2026" : "Last updated: 21 December 2026")}</p>
       <p>{L(d.intro)}</p>
       <p>{L("ConfirmSeats is a proprietorship owned by Raghavendra Nath Chaturvedi.")}</p>
       {d.sections.map(([heading, text], i) => (

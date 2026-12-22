@@ -63,6 +63,20 @@ if (appCheckSiteKey && typeof window !== "undefined") {
     .catch((error) => console.warn("App Check init failed:", error));
 }
 
+// Google Analytics for Firebase (23 Dec 2026): usage statistics only —
+// page views, sessions, device/browser type and approximate location, so
+// we can see how many people visit and where they drop off. No name,
+// phone, email or booking details are sent to Analytics, and no custom
+// events carry personal data. Disclosed in Privacy Policy section 12.
+// Loaded lazily and only where supported, so it never blocks sign-in.
+if (typeof window !== "undefined" && firebaseConfig.measurementId) {
+  import("firebase/analytics")
+    .then(async ({ getAnalytics, isSupported }) => {
+      if (await isSupported()) getAnalytics(firebaseApp);
+    })
+    .catch((error) => console.warn("Analytics init failed:", error));
+}
+
 export const auth = getAuth(firebaseApp);
 export const db = getFirestore(firebaseApp);
 // Firebase Storage (12 Dec 2026) — profile photos + operator documents.
