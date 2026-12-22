@@ -87,6 +87,7 @@ export const runTests = () => {
         { title: 'Fare grows with distance', desc: 'LKO→GZP costs more than LKO→AYD.', pass: calculateFare(trip, 'LKO', 'GZP') > calculateFare(trip, 'LKO', 'AYD') },
         { title: 'Unknown stop id does not crash fare', desc: 'Unknown id falls back safely.', pass: calculateFare(trip, 'LKO', 'XXX') === calculateFare(trip, 'LKO', 'GZP') },
         { title: 'Sultanpur fare by distance', desc: 'LKO->SLN is 122 km.', pass: calculateFare({ farePerKm: 1.2 }, 'LKO', 'SLN') === 150 },
+        { title: 'Ambedkar Nagar fare by distance', desc: 'LKO->ABN is 161 km.', pass: calculateFare({ farePerKm: 1.2 }, 'LKO', 'ABN') === 190 },
         { title: 'Aadhaar checksum rejects bad numbers', desc: 'Obvious invalid numbers fail.', pass: isValidAadhaar('123456789012') === false && isValidAadhaar('000000000000') === false },
         { title: 'Vehicle registration format check', desc: 'UP 32 CZ 8920 valid, garbage invalid.', pass: isValidReg('UP 32 CZ 8920') && !isValidReg('HELLO') },
         { title: 'Driving licence format check', desc: 'UP3220110012345 valid, short invalid.', pass: isValidDl('UP3220110012345') && !isValidDl('UP12') },
