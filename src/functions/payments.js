@@ -43,8 +43,9 @@ const PLATFORM_FEE_PER_SEAT = 20; // rupees
 // the test is what keeps this copy honest.)
 const STOPS = {
   LKO: { km: 0, seq: 0 }, SLN: { km: 122, seq: 1 }, AYD: { km: 135, seq: 2 },
-  AZM: { km: 270, seq: 3 }, GKP: { km: 275, seq: 4 }, MAU: { km: 320, seq: 5 },
-  VNS: { km: 320, seq: 6 }, GZP: { km: 340, seq: 7 }, BUI: { km: 380, seq: 8 },
+  ABN: { km: 161, seq: 3 }, AZM: { km: 270, seq: 4 }, GKP: { km: 275, seq: 5 },
+  MAU: { km: 320, seq: 6 }, VNS: { km: 320, seq: 7 }, GZP: { km: 340, seq: 8 },
+  BUI: { km: 380, seq: 9 },
 };
 
 // Same formula as calculateFare() in bookingLogic.js. Both directions

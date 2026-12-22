@@ -150,12 +150,13 @@ service cloud.firestore {
       return id == 'LKO' ? [0, 0]
         : id == 'SLN' ? [1, 122]
         : id == 'AYD' ? [2, 135]
-        : id == 'AZM' ? [3, 270]
-        : id == 'GKP' ? [4, 275]
-        : id == 'MAU' ? [5, 320]
-        : id == 'VNS' ? [6, 320]
-        : id == 'GZP' ? [7, 340]
-        : id == 'BUI' ? [8, 380]
+        : id == 'ABN' ? [3, 161]
+        : id == 'AZM' ? [4, 270]
+        : id == 'GKP' ? [5, 275]
+        : id == 'MAU' ? [6, 320]
+        : id == 'VNS' ? [7, 320]
+        : id == 'GZP' ? [8, 340]
+        : id == 'BUI' ? [9, 380]
         : [-1, -1];
     }
     // The operator fare for a booking, recomputed from the TRIP doc —
@@ -175,7 +176,7 @@ service cloud.firestore {
     // The booking segment must lie inside the trip's own route, in the
     // trip's direction (a Lucknow->Ghazipur booking cannot ride a
     // Ghazipur->Lucknow trip). Legacy trips whose origin/destination
-    // ids predate the 9-stop list (TND/AMH...) skip this check —
+    // ids predate the 10-stop list (TND/AMH...) skip this check —
     // they are not offered in search, and blocking them here would
     // only break old data; the fare check above still applies.
     function bookingSegmentOnTrip(bFrom, bTo, trip) {
@@ -229,11 +230,11 @@ service cloud.firestore {
         && b.destSeq is int
         && b.destSeq > b.originSeq
         // Seat-claim units live in the global stop-sequence space
-        // (AUTHORIZED_STOPS, 0..8). The bound is what lets
+        // (AUTHORIZED_STOPS, 0..9). The bound is what lets
         // seatClaimKeysOk() below check EVERY seat-segment key by
-        // unrolling; adding a stop beyond sequence 8 must extend both.
+        // unrolling; adding a stop beyond sequence 9 must extend both.
         && b.originSeq >= 0
-        && b.destSeq <= 8
+        && b.destSeq <= 9
         && b.groupSize == b.seats.size()
         && b.advancePaid == 20 * b.seats.size()
         && b.platformFee == b.advancePaid
@@ -345,7 +346,7 @@ service cloud.firestore {
     // cancelled or its payment is rejected.
     // Full enforcement (20 Dec 2026, audit point C): Rules cannot loop,
     // but the claim space is bounded — at most 12 seats (validNewBooking)
-    // and at most 8 segment units (stop sequences 0..8) — so every
+    // and at most 9 segment units (stop sequences 0..9) — so every
     // expected key is checked by unrolling seatClaimRowOk/UnitOk below.
     // Together with the exact added/removed COUNT and the
     // added-only/removed-only delta, the changed keys must be EXACTLY
@@ -358,10 +359,10 @@ service cloud.firestore {
     // needed before a payment gateway goes live, for payment
     // verification — not for seat claims any more.)
     // Dispatch on the exact span / seat count so a typical 1-seat,
-    // 1-segment booking evaluates one key check, not 12 x 8 — the
+    // 1-segment booking evaluates one key check, not 12 x 9 — the
     // rules expression budget is shared across the whole transaction.
-    // Sultanpur (22 Dec 2026) made LKO->GZP span 7, so a 4-seat whole
-    // car is 28 claim keys; the checks below are inlined (no per-unit
+    // Ambedkar Nagar (22 Dec 2026) made LKO->BUI span 9, so a 4-seat whole
+    // car is 36 claim keys; the checks below are inlined (no per-unit
     // function call / get-default / span guard) to stay in budget.
     // ADD: a missing key errors the lookup, which denies (fail-closed).
     // RELEASE: the key must be gone entirely (stricter than before).
@@ -371,7 +372,8 @@ service cloud.firestore {
       let p = string(seat) + '_';
       let f = bk.originSeq;
       return seat is int && seat >= 1 && (present
-        ? span == 8 ? claims[p + string(f)] == bookingId && claims[p + string(f + 1)] == bookingId && claims[p + string(f + 2)] == bookingId && claims[p + string(f + 3)] == bookingId && claims[p + string(f + 4)] == bookingId && claims[p + string(f + 5)] == bookingId && claims[p + string(f + 6)] == bookingId && claims[p + string(f + 7)] == bookingId
+        ? span == 9 ? claims[p + string(f)] == bookingId && claims[p + string(f + 1)] == bookingId && claims[p + string(f + 2)] == bookingId && claims[p + string(f + 3)] == bookingId && claims[p + string(f + 4)] == bookingId && claims[p + string(f + 5)] == bookingId && claims[p + string(f + 6)] == bookingId && claims[p + string(f + 7)] == bookingId && claims[p + string(f + 8)] == bookingId
+        : span == 8 ? claims[p + string(f)] == bookingId && claims[p + string(f + 1)] == bookingId && claims[p + string(f + 2)] == bookingId && claims[p + string(f + 3)] == bookingId && claims[p + string(f + 4)] == bookingId && claims[p + string(f + 5)] == bookingId && claims[p + string(f + 6)] == bookingId && claims[p + string(f + 7)] == bookingId
         : span == 7 ? claims[p + string(f)] == bookingId && claims[p + string(f + 1)] == bookingId && claims[p + string(f + 2)] == bookingId && claims[p + string(f + 3)] == bookingId && claims[p + string(f + 4)] == bookingId && claims[p + string(f + 5)] == bookingId && claims[p + string(f + 6)] == bookingId
         : span == 6 ? claims[p + string(f)] == bookingId && claims[p + string(f + 1)] == bookingId && claims[p + string(f + 2)] == bookingId && claims[p + string(f + 3)] == bookingId && claims[p + string(f + 4)] == bookingId && claims[p + string(f + 5)] == bookingId
         : span == 5 ? claims[p + string(f)] == bookingId && claims[p + string(f + 1)] == bookingId && claims[p + string(f + 2)] == bookingId && claims[p + string(f + 3)] == bookingId && claims[p + string(f + 4)] == bookingId
@@ -380,6 +382,7 @@ service cloud.firestore {
         : span == 2 ? claims[p + string(f)] == bookingId && claims[p + string(f + 1)] == bookingId
         : span == 1 ? claims[p + string(f)] == bookingId
         : false
+        : span == 9 ? !(p + string(f) in claims) && !(p + string(f + 1) in claims) && !(p + string(f + 2) in claims) && !(p + string(f + 3) in claims) && !(p + string(f + 4) in claims) && !(p + string(f + 5) in claims) && !(p + string(f + 6) in claims) && !(p + string(f + 7) in claims) && !(p + string(f + 8) in claims)
         : span == 8 ? !(p + string(f) in claims) && !(p + string(f + 1) in claims) && !(p + string(f + 2) in claims) && !(p + string(f + 3) in claims) && !(p + string(f + 4) in claims) && !(p + string(f + 5) in claims) && !(p + string(f + 6) in claims) && !(p + string(f + 7) in claims)
         : span == 7 ? !(p + string(f) in claims) && !(p + string(f + 1) in claims) && !(p + string(f + 2) in claims) && !(p + string(f + 3) in claims) && !(p + string(f + 4) in claims) && !(p + string(f + 5) in claims) && !(p + string(f + 6) in claims)
         : span == 6 ? !(p + string(f) in claims) && !(p + string(f + 1) in claims) && !(p + string(f + 2) in claims) && !(p + string(f + 3) in claims) && !(p + string(f + 4) in claims) && !(p + string(f + 5) in claims)
@@ -439,7 +442,7 @@ service cloud.firestore {
             && bk.originSeq is int
             && bk.destSeq is int
             && bk.originSeq >= 0
-            && bk.destSeq <= 8
+            && bk.destSeq <= 9
             && bk.destSeq > bk.originSeq
             && bk.seats.size() <= 12
             && delta.affectedKeys() == delta.addedKeys()
@@ -461,7 +464,7 @@ service cloud.firestore {
             && bk.originSeq is int
             && bk.destSeq is int
             && bk.originSeq >= 0
-            && bk.destSeq <= 8
+            && bk.destSeq <= 9
             && bk.destSeq > bk.originSeq
             && bk.seats.size() <= 12
             && delta.affectedKeys() == delta.removedKeys()

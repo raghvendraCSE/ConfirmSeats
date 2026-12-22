@@ -22,7 +22,8 @@ export const STOP_COORDS = {
   AMH: [26.165, 81.8], // Amethi / Inhauna
   SLN: [26.2644, 82.0722], // Sultanpur
   AYD: [26.7926, 82.1998], // Ayodhya
-  AKB: [26.43, 82.55], // Ambedkar Nagar / Akbarpur
+  AKB: [26.43, 82.55], // Ambedkar Nagar / Akbarpur (legacy id)
+  ABN: [26.4201, 82.5383], // Ambedkar Nagar
   AZM: [26.068, 83.1836], // Azamgarh
   MAU: [25.94, 83.56], // Mau
   GZP: [25.584, 83.577], // Ghazipur
