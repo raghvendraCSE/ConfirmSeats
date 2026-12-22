@@ -11368,6 +11368,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                       vehicles.some(
                         (v) =>
                           v.id !== editingVehicleId &&
+                          v.status !== "REJECTED" &&
                           normalizeReg(v.regNo) === normalizeReg(regNo),
                       )
                     ) {
