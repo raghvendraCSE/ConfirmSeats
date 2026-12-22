@@ -14,12 +14,17 @@ always see the live site.
   `src/main.jsx` (offline shell + background push).
 - Bubblewrap config: `twa-manifest.json` at the repo root.
   Package name: `in.confirmseats.app`.
-- Digital Asset Links placeholder: `public/assetlinks.json`, served
-  at `https://confirmseats.in/.well-known/assetlinks.json` through
-  the rewrite in `firebase.json`. The fingerprint value is a clear
-  placeholder (`REPLACE_WITH_PLAY_APP_SIGNING_SHA256_FINGERPRINT`)
-  and must be replaced with the real Play App Signing SHA-256
-  fingerprint before the app can open without a browser bar.
+- Digital Asset Links placeholder: `public/assetlinks.json` shows the
+  exact statement shape with a clear placeholder fingerprint
+  (`REPLACE_WITH_PLAY_APP_SIGNING_SHA256_FINGERPRINT`). Note:
+  Firebase Hosting auto-serves
+  `https://confirmseats.in/.well-known/assetlinks.json` itself from
+  the Android apps registered in the Firebase project (it currently
+  returns `[]`), and a static file or rewrite cannot override that
+  reserved path — verified on the PR preview. The real fingerprints
+  therefore go into the Firebase Console (owner step 4 below), not
+  into this file. Keep the placeholder file as the reference for the
+  package name and relation.
 - Store listing text: `docs/play-store-listing.txt`.
 
 ## Owner steps (Raghavendra)
@@ -31,10 +36,15 @@ always see the live site.
    never in this repo or in chat; set its real path/alias in a local
    copy of the config, not in the committed placeholders).
 3. Upload the AAB to Play Console (internal/closed testing first).
-4. Copy the Play App Signing SHA-256 fingerprint from Play Console
-   (Setup > App integrity) and replace the placeholder in
-   `public/assetlinks.json` through a normal branch + PR, then merge
-   so the live `/.well-known/assetlinks.json` serves the real value.
+4. Register the Android app in the Firebase project so Firebase
+   Hosting serves the real asset links: Firebase Console > Project
+   settings > Your apps > Add app > Android, package
+   `in.confirmseats.app`. Add the upload key SHA-256 fingerprint
+   (local builds verify), then after the first Play upload also add
+   the Play App Signing SHA-256 from Play Console (Setup > App
+   integrity) as a second fingerprint (Play-installed app verifies).
+   Then check `https://confirmseats.in/.well-known/assetlinks.json`
+   lists both instead of `[]`.
 5. Fill the Data safety form honestly (account, phone, location for
    live trip sharing, payment UTR), add screenshots (phone, at least
    2), the 512x512 icon (`public/icons/icon-512.png`) and a feature
@@ -51,7 +61,10 @@ always see the live site.
 - Do not commit the upload keystore, its password, or any signing
   secret. The committed `twa-manifest.json` signing-key values are
   placeholders on purpose.
-- Until step 4 is merged and live, the TWA opens with a browser bar
-  (Custom Tab fallback). That is expected, not a bug.
+- Until step 4 is done and the live assetlinks lists the
+  fingerprints, the TWA opens with a browser bar (Custom Tab
+  fallback). That is expected, not a bug. If the bar stays after the
+  fingerprints are correct, Chrome may have cached a failed
+  verification: force-stop Chrome and the app, then relaunch.
 - Package name `in.confirmseats.app` cannot be changed after the
   first upload, so confirm it before step 3.
