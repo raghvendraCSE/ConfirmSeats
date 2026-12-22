@@ -6,12 +6,12 @@
 export const AUTHORIZED_STOPS = [
       // Bahraich (22 Dec 2026): NOT on the Purvanchal Expressway — a
       // north branch from Lucknow via Barabanki (NH-27/NH-927, ~128 km
-      // by road). Signed km is negative (opposite direction from the
-      // expressway stops) so |km difference| stays the true road
-      // distance; sequence 0 (before Lucknow) keeps the Lucknow-
+      // by road). km is the road distance from Lucknow (the only
+      // city Bahraich connects to, so |km difference| is exact for
+      // that pair); sequence 0 (before Lucknow) keeps the Lucknow-
       // Bahraich seat-claim span at 1 unit, and every later stop
       // renumbered +1 per the rule above.
-      { id: 'BHR', lat: 27.5752, lng: 81.5954, name: 'Bahraich', km: -128, sequence: 0, hub: 'Bahraich' },
+      { id: 'BHR', lat: 27.5752, lng: 81.5954, name: 'Bahraich', km: 128, sequence: 0, hub: 'Bahraich' },
       { id: 'LKO', lat: 26.8467, lng: 80.9462, name: 'Lucknow', km: 0, sequence: 1, hub: 'Lucknow' },
       // Sultanpur (22 Dec 2026): Purvanchal Expressway Sultanpur
       // interchange chainage 121+860 (SH-9 Sultanpur-Faizabad Road),

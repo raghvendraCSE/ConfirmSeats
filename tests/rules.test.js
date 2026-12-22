@@ -549,7 +549,11 @@ describe("bookings (verified passenger)", () => {
       originSeq: 0, destSeq: 1,
       totalFare: 150, operatorFare: 150, balanceDue: 150, totalPayable: 170,
     })));
-    // reverse assertion temporarily removed to isolate CI failure
+    await assertSucceeds(createBookingTx(db, validBooking({
+      id: "CS-BHR2", tripId: "TRIP-BHR-REV", seats: [2],
+      originId: "BHR", destinationId: "LKO", originSeq: 0, destSeq: 1,
+      totalFare: 150, operatorFare: 150, balanceDue: 150, totalPayable: 170,
+    })));
   });
 
   it("whole-car fare succeeds (every seat at the per-seat fare)", async () => {
