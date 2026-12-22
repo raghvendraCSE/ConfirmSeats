@@ -146,9 +146,13 @@ service cloud.firestore {
     // AUTHORIZED_STOPS in src/data/seedData.js and STOPS in
     // src/functions/payments.js — a unit test compares all three and
     // fails CI if they drift. Unknown/legacy ids return -1.
+    // Branch order is by booking frequency, not sequence: this chain
+    // is evaluated several times per booking and the rules expression
+    // budget is tight on whole-car bookings.
     function stopInfo(id) {
-      return id == 'BHR' ? [0, -128]
-        : id == 'LKO' ? [1, 0]
+      return id == 'LKO' ? [1, 0]
+        : id == 'GZP' ? [9, 340]
+        : id == 'BHR' ? [0, -128]
         : id == 'SLN' ? [2, 122]
         : id == 'AYD' ? [3, 135]
         : id == 'ABN' ? [4, 161]
@@ -156,7 +160,6 @@ service cloud.firestore {
         : id == 'GKP' ? [6, 275]
         : id == 'MAU' ? [7, 320]
         : id == 'VNS' ? [8, 320]
-        : id == 'GZP' ? [9, 340]
         : id == 'BUI' ? [10, 380]
         : [-1, -1];
     }
