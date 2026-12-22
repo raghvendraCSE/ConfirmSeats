@@ -1996,3 +1996,56 @@ describe("security batch — share expiry cap + legacy operatorStatus (20 Dec 20
     await assertSucceeds(deleteDoc(doc(db, "operatorStatus", "op1")));
   });
 });
+
+describe("account deletion (23 Dec 2026)", () => {
+  it("owner can delete own profile, application, chat and tickets; others cannot", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, "users", "passenger1"), { fullName: "Test", phone: "9876543210" });
+      await setDoc(doc(db, "supportChats", "user_passenger1"), {
+        userId: "passenger1", userName: "Test", userPhone: "9876543210",
+        userEmail: "passenger@example.com", userRole: "PASSENGER",
+        status: "OPEN", lastMessage: "hi", lastMessageAt: serverTimestamp(),
+        lastSender: "USER", unreadForAdmin: 1, unreadForUser: 0,
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+      });
+      await setDoc(doc(db, "supportChats", "user_passenger1", "messages", "m1"), {
+        senderId: "passenger1", senderRole: "USER", text: "hi",
+        createdAt: serverTimestamp(),
+      });
+      await setDoc(doc(db, "supportTickets", "T1"), {
+        userId: "passenger1", status: "OPEN",
+      });
+    });
+    const otherDb = testEnv.authenticatedContext(PASSENGER2.sub, PASSENGER2).firestore();
+    await assertFails(deleteDoc(doc(otherDb, "users", "passenger1")));
+    await assertFails(deleteDoc(doc(otherDb, "supportChats", "user_passenger1")));
+    await assertFails(deleteDoc(doc(otherDb, "supportChats", "user_passenger1", "messages", "m1")));
+    await assertFails(deleteDoc(doc(otherDb, "supportTickets", "T1")));
+    await assertFails(deleteDoc(doc(otherDb, "operatorApplications", "op1")));
+
+    const db = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "supportChats", "user_passenger1", "messages", "m1"));
+    batch.delete(doc(db, "supportChats", "user_passenger1"));
+    batch.delete(doc(db, "supportTickets", "T1"));
+    batch.delete(doc(db, "users", "passenger1"));
+    await assertSucceeds(batch.commit());
+  });
+
+  it("operator can delete own application, vehicle, documents and status; others cannot", async () => {
+    const otherDb = testEnv.authenticatedContext(PASSENGER.sub, PASSENGER).firestore();
+    await assertFails(deleteDoc(doc(otherDb, "vehicles", "VEH1")));
+    await assertFails(deleteDoc(doc(otherDb, "vehicleDocuments", "VEH2")));
+    await assertFails(deleteDoc(doc(otherDb, "operatorStatus", "op1")));
+
+    const opDb = testEnv.authenticatedContext(OPERATOR.sub, OPERATOR).firestore();
+    const batch = writeBatch(opDb);
+    batch.delete(doc(opDb, "vehicleDocuments", "VEH2"));
+    batch.delete(doc(opDb, "vehicles", "VEH2"));
+    batch.delete(doc(opDb, "vehicles", "VEH1"));
+    batch.delete(doc(opDb, "operatorStatus", "op1"));
+    batch.delete(doc(opDb, "operatorApplications", "op1"));
+    await assertSucceeds(batch.commit());
+  });
+});

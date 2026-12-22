@@ -18,6 +18,10 @@ service firebase.storage {
       allow write: if request.auth != null && request.auth.uid == uid
         && request.resource.size < 5 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
+      // Account deletion: the owner may delete their own photos.
+      // (The write rule above cannot cover delete: request.resource
+      // is null on delete, so deletes used to fail.)
+      allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
     match /operator-docs/{uid}/{docType}/{fileName} {
@@ -27,6 +31,8 @@ service firebase.storage {
         && request.resource.size < 5 * 1024 * 1024
         && (request.resource.contentType.matches('image/.*')
           || request.resource.contentType == 'application/pdf');
+      // Account deletion: the owner may delete their own documents.
+      allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
     // Live chat photos: support-chat-images/{chatId}/{file}. Images
@@ -64,7 +70,9 @@ service firebase.storage {
       allow write: if (isThreadOwner() || isAdminFile() || isGuestThread())
         && request.resource.size < 5 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
-      allow delete: if isAdmin();
+      // Account deletion: the thread owner may delete their chat
+      // photos; admins keep their cleanup delete.
+      allow delete: if isThreadOwner() || isAdmin();
     }
 
     match /{allPaths=**} {
