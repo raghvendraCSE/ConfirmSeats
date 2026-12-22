@@ -11,7 +11,7 @@
 - Cancellation/refund: cancelling more than 2 hours before departure refunds the ₹20 seat booking charge minus a ₹10 processing fee; cancelling within 2 hours or not showing up makes the seat booking charge non-refundable; if the operator cancels or the vehicle breaks down, the seat booking charge is refunded 100% by ConfirmSeats. Refunds go to the original payment method within 7 working days.
 - Help: Help & Support live chat on the site works without login; guests give name and phone number.
 - Languages: English and Hindi.
-- Route pages: 11 route pages plus the Purvanchal Expressway hub are listed below, along with two information pages: how to book a seat, and commercial car booking.
+- Route pages: 14 route pages plus the Purvanchal Expressway hub are listed below, along with two information pages: how to book a seat, and commercial car booking.
 
 ## Pages
 
@@ -28,6 +28,9 @@
 - [Lucknow to Ballia](https://confirmseats.in/lucknow-to-ballia-bus-booking)
 - [Ghazipur to Ayodhya](https://confirmseats.in/ghazipur-to-ayodhya-bus-booking)
 - [Ghazipur to Varanasi](https://confirmseats.in/ghazipur-to-varanasi-bus-booking)
+- [Lucknow to Sultanpur commercial car, taxi & bus booking](https://confirmseats.in/lucknow-to-sultanpur-commercial-car-booking)
+- [Lucknow to Ambedkar Nagar commercial car, taxi & bus booking](https://confirmseats.in/lucknow-to-ambedkar-nagar-commercial-car-booking)
+- [Lucknow to Bahraich commercial car, taxi & bus booking](https://confirmseats.in/lucknow-to-bahraich-commercial-car-booking)
 - [How to book a seat](https://confirmseats.in/how-to-book-seat): step-by-step seat booking guide, what the ₹20 seat booking charge is, and what is paid at boarding.
 - [Commercial car, taxi & cab booking](https://confirmseats.in/commercial-car-booking): commercial car booking information, single seat vs whole car, cities covered.
 - [Privacy Policy](https://confirmseats.in/privacy-policy)
