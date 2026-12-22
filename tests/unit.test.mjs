@@ -71,7 +71,10 @@ import {
 import { AUTHORIZED_STOPS } from "../src/data/seedData.js";
 
 test("routes: main line and branches in road order", () => {
-  assert.deepEqual(ROUTES[0].stops, ["LKO", "AYD", "AZM", "MAU", "GZP", "BUI"]);
+  assert.deepEqual(ROUTES[0].stops, ["LKO", "SLN", "AYD", "AZM", "MAU", "GZP", "BUI"]);
+  assert.equal(routeBetween("LKO", "SLN").forward, true);
+  assert.equal(routeBetween("SLN", "LKO").forward, false);
+  assert.equal(routeBetween("SLN", "SLN"), null);
   assert.equal(routeBetween("LKO", "GKP").route.id, "gorakhpur-branch");
   assert.equal(routeBetween("AZM", "VNS").route.id, "varanasi-branch");
   assert.equal(routeBetween("GKP", "VNS"), null); // no car runs this pair
@@ -84,12 +87,17 @@ test("trip publish: both directions valid on one route", () => {
   assert.equal(isValidTripRoute("BUI", "AYD"), true);
   assert.equal(isValidTripRoute("GKP", "VNS"), false);
   assert.equal(isValidTripRoute("LKO", "LKO"), false);
+  assert.equal(isValidTripRoute("LKO", "SLN"), true);
+  assert.equal(isValidTripRoute("SLN", "LKO"), true);
 });
 
 test("search: intermediate boarding allowed, reverse/branch blocked", () => {
   const outward = { originId: "LKO", destinationId: "GZP" };
   assert.equal(tripServesSegment(outward, "LKO", "GZP"), true);
   assert.equal(tripServesSegment(outward, "AYD", "GZP"), true);
+  assert.equal(tripServesSegment(outward, "LKO", "SLN"), true);
+  assert.equal(tripServesSegment(outward, "SLN", "AYD"), true);
+  assert.equal(tripServesSegment(outward, "SLN", "LKO"), false);
   assert.equal(tripServesSegment(outward, "AZM", "MAU"), true);
   assert.equal(tripServesSegment(outward, "GZP", "LKO"), false); // reverse
   assert.equal(tripServesSegment(outward, "LKO", "GKP"), false); // branch
@@ -104,7 +112,7 @@ test("search: intermediate boarding allowed, reverse/branch blocked", () => {
 });
 
 test("seat overlap case: Lucknow->Ghazipur vs Ayodhya->Ghazipur share seat segment", () => {
-  // Global sequence units (existing claims space): LKO 0, AYD 1, GZP 6.
+  // Global sequence units (existing claims space): LKO 0, SLN 1, AYD 2, GZP 7.
   const seq = Object.fromEntries(AUTHORIZED_STOPS.map((s) => [s.id, s.sequence]));
   const a = seatClaimKeys([1], seq.LKO, seq.GZP);
   const b = seatClaimKeys([1], seq.AYD, seq.GZP);
@@ -130,7 +138,7 @@ test("boarding points seeded for every enabled city", () => {
   assert.ok(boardingPointsFor("LKO").includes("Charbagh"));
 });
 
-test("master list: 75 districts, only 8 enabled, all in a corridor", () => {
+test("master list: 75 districts, only 9 enabled, all in a corridor", () => {
   assert.equal(CITY_MASTER_LIST.length, 75);
   assert.deepEqual(
     [...ENABLED_CITY_IDS].sort(),
@@ -144,14 +152,14 @@ test("master list: 75 districts, only 8 enabled, all in a corridor", () => {
 });
 
 import { distanceKm } from "../src/data/routes.js";
-test("nearest enabled city for a non-enabled district (Sultanpur)", () => {
-  const place = CITY_MASTER_LIST.find((c) => c.id === "UP-SULTANPUR");
+test("nearest enabled city for a non-enabled district (Amethi)", () => {
+  const place = CITY_MASTER_LIST.find((c) => c.id === "UP-AMETHI");
   const enabled = CITY_MASTER_LIST.filter((c) => c.enabledInFromTo);
   const ranked = enabled
     .map((c) => ({ id: c.id, km: distanceKm([place.lat, place.lng], [c.lat, c.lng]) }))
     .sort((a, b) => a.km - b.km);
   assert.ok(ranked[0].km > 0 && ranked[0].km < 150, JSON.stringify(ranked[0]));
-  assert.ok(["AYD", "LKO", "AZM"].includes(ranked[0].id));
+  assert.equal(ranked[0].id, "SLN");
   for (const c of CITY_MASTER_LIST) {
     assert.ok(Number.isFinite(c.lat) && Number.isFinite(c.lng), c.id);
   }
@@ -163,8 +171,8 @@ import {
   nearestEnabledCity,
 } from "../src/data/cityMasterList.js";
 
-test("search: empty field shows only 5-6 popular enabled cities", () => {
-  assert.ok(POPULAR_CITY_IDS.length >= 5 && POPULAR_CITY_IDS.length <= 6);
+test("search: empty field shows only 5-7 popular enabled cities", () => {
+  assert.ok(POPULAR_CITY_IDS.length >= 5 && POPULAR_CITY_IDS.length <= 7);
   for (const id of POPULAR_CITY_IDS) {
     const city = CITY_MASTER_LIST.find((c) => c.id === id);
     assert.ok(city && city.enabledInFromTo, `${id} must be enabled`);
@@ -179,16 +187,16 @@ test("search: typing searches all 75 districts, enabled first", () => {
     const hits = searchMasterList(city.name);
     assert.ok(hits.some((c) => c.id === city.id), `${city.name} not found`);
   }
-  // Partial + Hindi match, non-enabled district visible in results.
+  // Partial + Hindi match; Sultanpur is enabled/bookable (22 Dec 2026).
   const sultanpur = searchMasterList("sultan");
-  assert.ok(sultanpur.some((c) => c.id === "UP-SULTANPUR" && !c.enabledInFromTo));
+  assert.ok(sultanpur.some((c) => c.id === "SLN" && c.enabledInFromTo));
   const hindi = searchMasterList("सुल्तानपुर");
-  assert.ok(hindi.some((c) => c.id === "UP-SULTANPUR"));
+  assert.ok(hindi.some((c) => c.id === "SLN"));
   // Enabled matches rank before non-enabled ones.
   const mixed = searchMasterList("a");
   const firstDisabled = mixed.findIndex((c) => !c.enabledInFromTo);
   assert.ok(mixed.slice(0, firstDisabled).every((c) => c.enabledInFromTo));
-  assert.ok(mixed.length > 8, "search must reach beyond the 8 enabled cities");
+  assert.ok(mixed.length > 9, "search must reach beyond the 9 enabled cities");
 });
 
 test("search: non-enabled district resolves to nearest enabled city, never itself", () => {
@@ -199,8 +207,8 @@ test("search: non-enabled district resolves to nearest enabled city, never itsel
     assert.notEqual(nearest.city.id, place.id);
     assert.ok(Number.isFinite(nearest.km) && nearest.km > 0, place.id);
   }
-  const sultanpur = CITY_MASTER_LIST.find((c) => c.id === "UP-SULTANPUR");
-  assert.equal(nearestEnabledCity(sultanpur).city.id, "AYD");
+  const amethi = CITY_MASTER_LIST.find((c) => c.id === "UP-AMETHI");
+  assert.equal(nearestEnabledCity(amethi).city.id, "SLN");
 });
 
 import {
@@ -223,17 +231,17 @@ test("points: every district has 3-4 boarding points with Hindi names + coords",
       }
     }
   }
-  assert.equal(Object.keys(DISTRICT_POINTS).length, 67);
+  assert.equal(Object.keys(DISTRICT_POINTS).length, 66);
   for (const id of ENABLED_CITY_IDS) {
     assert.ok(BOARDING_POINTS[id].length >= 4, `${id} topped up to 4+`);
   }
 });
 
 test("nearest suggestion resolves to an enabled boarding point", () => {
-  const sultanpur = CITY_MASTER_LIST.find((c) => c.id === "UP-SULTANPUR");
-  const nearest = nearestEnabledPoint(sultanpur);
-  assert.equal(nearest.city.id, "AYD");
-  assert.ok(boardingPointsFor("AYD").includes(nearest.point));
+  const amethi = CITY_MASTER_LIST.find((c) => c.id === "UP-AMETHI");
+  const nearest = nearestEnabledPoint(amethi);
+  assert.equal(nearest.city.id, "SLN");
+  assert.ok(boardingPointsFor("SLN").includes(nearest.point));
   assert.ok(nearest.km > 0 && nearest.km < 150);
   for (const place of CITY_MASTER_LIST.filter((c) => !c.enabledInFromTo)) {
     const n = nearestEnabledPoint(place);
@@ -401,7 +409,8 @@ test("vehicle documents: missing upload never becomes VERIFIED", () => {
 
 test("calculateFare: unknown/legacy stop id falls back, never crashes", () => {
   const trip = { farePerKm: 1.15, baseFare: 60 };
-  assert.equal(calculateFare(trip, "LKO", "SLN"), calculateFare(trip, "LKO", "GZP"));
+  assert.equal(calculateFare({ farePerKm: 1.2 }, "LKO", "SLN"), 150); // 122 km x 1.2 -> 150
+  assert.equal(calculateFare({ farePerKm: 1.2 }, "SLN", "LKO"), 150); // reverse same fare
   assert.equal(calculateFare(trip, "XXX", "GZP"), calculateFare(trip, "LKO", "GZP"));
   assert.ok(calculateFare(trip, "LKO", "GZP") > calculateFare(trip, "LKO", "AYD"));
 });
@@ -430,7 +439,7 @@ test("stops: seedData, payments.js and firestore.rules agree", () => {
     );
   }
   // No legacy stops left on the server.
-  for (const legacy of ["BBK", "AMH", "SLN", "AKB", "TND"]) {
+  for (const legacy of ["BBK", "AMH", "AKB", "TND"]) {
     assert.ok(!payments.includes(`${legacy}: {`), `payments.js still has ${legacy}`);
   }
   // Reverse route allowed and phone-OTP counts as verified server-side,
