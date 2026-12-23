@@ -10767,7 +10767,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                       >
                         {h.statusLabel}: {h.tr ? `${h.tr.originId} → ${h.tr.destinationId} · ${h.tr.date} · ${h.tr.departureTime}${h.tr.regNo ? ` · ${h.tr.regNo}` : ""}` : bkg.tripId}
                         <span className="block font-semibold text-blue-200">{L("Bookings:")} {h.count} {L("confirmed ·")} {h.cancelled} {L("cancelled")} · {L("Cash pending: ₹")}{h.cashPending}</span>
-                        <span className="block font-semibold text-blue-200">{L("{0} passenger(s) on this trip", h.count)}{past && !isPastTripOpen(bkg) ? L(" — tap to view") : ""}{past ? (isPastTripOpen(bkg) ? " ▴" : " ▾") : ""}</span>
+                        {past ? <span className="block font-semibold text-blue-200">{isPastTripOpen(bkg) ? "▴" : "▾"}</span> : null}
                       </div>
                     ); })()}
                     {(!isPastTripBooking(bkg) || isPastTripOpen(bkg)) && (
@@ -10928,7 +10928,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                             <td colSpan={9} className="py-2.5 px-3 font-bold">
                               {h.statusLabel}: {h.tr ? `${h.tr.originId} → ${h.tr.destinationId} · ${h.tr.date} · ${h.tr.departureTime}${h.tr.regNo ? ` · ${h.tr.regNo}` : ""}` : bkg.tripId}
                               <span className="block font-semibold text-blue-200">{L("Bookings:")} {h.count} {L("confirmed ·")} {h.cancelled} {L("cancelled")} · {L("Cash pending: ₹")}{h.cashPending}</span>
-                              <span className="font-semibold text-blue-200"> · {L("{0} passenger(s) on this trip", h.count)}{past && !isPastTripOpen(bkg) ? L(" — click to view") : ""}{past ? (isPastTripOpen(bkg) ? " ▴" : " ▾") : ""}</span>
+                              {past ? <span className="font-semibold text-blue-200"> {isPastTripOpen(bkg) ? "▴" : "▾"}</span> : null}
                             </td>
                           </tr>
                         ); })()}
