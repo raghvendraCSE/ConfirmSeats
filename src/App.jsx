@@ -644,6 +644,43 @@ const QUICK_DATE_MONTHS_HI = [
 ];
 // Short label like "20 Dec" for a "YYYY-MM-DD" date, or "" when invalid.
 
+// URL routing (23 Dec 2026): every major view has its own path so the
+// address bar changes with the page, Back works, refresh stays on the
+// page and links can be shared. Static SEO pages are separate files and
+// never reach this map.
+const VIEW_PATHS = {
+  HOME: "/",
+  AUTH: "/login",
+  PROFILE: "/profile",
+  SUPPORT: "/help",
+  MY_BOOKINGS: "/my-bookings",
+  SEARCH: "/search",
+  SEATS: "/seats",
+  CHECKOUT: "/checkout",
+  SUCCESS: "/booking-success",
+  TRACK: "/track",
+  SOS: "/sos",
+  POLICIES: "/policies",
+  OPERATOR_DASH: "/operator",
+  VEHICLES: "/operator/vehicles",
+  COLLECTION: "/operator/collection",
+  ADMIN_DASH: "/admin",
+  ADMIN_REPORTS: "/admin/reports",
+};
+const PATH_VIEWS = {
+  ...Object.fromEntries(Object.entries(VIEW_PATHS).map(([v, path]) => [path, v])),
+  "/signup": "AUTH",
+  "/bookings": "MY_BOOKINGS",
+};
+const viewFromPath = () => {
+  try {
+    const path = window.location.pathname.replace(/\/+$/, "") || "/";
+    return PATH_VIEWS[path] || "HOME";
+  } catch {
+    return "HOME";
+  }
+};
+
 function App() {
   // Role Switcher: 'PASSENGER' | 'OPERATOR' | 'ADMIN'
   const [currentRole, setCurrentRole] = useState("PASSENGER");
@@ -655,7 +692,7 @@ function App() {
   const [authInitializing, setAuthInitializing] = useState(true);
 
   // Current page / view
-  const [currentView, setCurrentView] = useState("HOME");
+  const [currentView, setCurrentView] = useState(viewFromPath);
   const [splashDone, setSplashDone] = useState(
     () => sessionStorage.getItem("cs-splash-seen") === "1",
   );
@@ -1656,7 +1693,11 @@ function App() {
     );
   }, [currentUser?.id, isAdminVerified, adminCheckLoading]);
 
-  const [authMode, setAuthMode] = useState("login");
+  const [authMode, setAuthMode] = useState(() =>
+    typeof window !== "undefined" && window.location.pathname === "/signup"
+      ? "signup"
+      : "login",
+  );
   const [authPurpose, setAuthPurpose] = useState("PASSENGER"); // PASSENGER or OPERATOR
   const [authForm, setAuthForm] = useState({
     fullName: "",
@@ -2056,12 +2097,28 @@ function App() {
               phone: normalizeIndianMobile(session.phone),
             }));
 
+            // Refresh/deep link: stay on the opened page when the role
+            // may see it; otherwise land on the role dashboard/home.
+            const requestedView = viewFromPath();
+            const operatorViews = ["OPERATOR_DASH", "VEHICLES", "COLLECTION"];
+            const adminViews = ["ADMIN_DASH", "ADMIN_REPORTS"];
+            const passengerViews = [
+              "MY_BOOKINGS", "PROFILE", "SEARCH", "SEATS", "CHECKOUT",
+            ];
+            const keepView =
+              requestedView !== "HOME" &&
+              requestedView !== "AUTH" &&
+              (!adminViews.includes(requestedView) || role === "ADMIN") &&
+              (!operatorViews.includes(requestedView) || role === "OPERATOR") &&
+              (!passengerViews.includes(requestedView) || role !== "OPERATOR");
             setCurrentView(
-              role === "ADMIN"
-                ? "ADMIN_DASH"
-                : role === "OPERATOR"
-                  ? "OPERATOR_DASH"
-                  : "HOME",
+              keepView
+                ? requestedView
+                : role === "ADMIN"
+                  ? "ADMIN_DASH"
+                  : role === "OPERATOR"
+                    ? "OPERATOR_DASH"
+                    : "HOME",
             );
           } catch (error) {
             // Never fail silently back to HOME: a signed-in user whose
@@ -2132,25 +2189,58 @@ function App() {
     if (!viewHistoryReadyRef.current) {
       viewHistoryReadyRef.current = true;
       try {
-        window.history.replaceState({ view: currentView }, "");
+        // Keep the opened URL as-is (deep link / ?track= share link).
+        window.history.replaceState(
+          { view: currentView },
+          "",
+          window.location.pathname + window.location.search,
+        );
       } catch { /* history API unavailable; non-fatal */ }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
+    if (!viewHistoryReadyRef.current) return;
     try {
-      if (window.history.state?.view !== currentView)
-        window.history.pushState({ view: currentView }, "");
+      const path = VIEW_PATHS[currentView] || "/";
+      // Keep ?track= on the track page so family share links survive.
+      const url =
+        currentView === "TRACK" && window.location.search.includes("track=")
+          ? path + window.location.search
+          : path;
+      if (window.location.pathname + window.location.search !== url)
+        window.history.pushState({ view: currentView }, "", url);
+      else if (window.history.state?.view !== currentView)
+        window.history.replaceState({ view: currentView }, "", url);
     } catch { /* history API unavailable; non-fatal */ }
   }, [currentView]);
   useEffect(() => {
     const onPopState = (e) => {
       const v = e.state?.view;
-      if (typeof v === "string" && v) setCurrentView(v);
-      else setCurrentView("HOME");
+      if (typeof v === "string" && VIEW_PATHS[v]) setCurrentView(v);
+      else setCurrentView(viewFromPath());
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
+  // Deep-link guards: protected pages need a signed-in user, and
+  // mid-booking pages need their in-memory trip/booking (lost on
+  // refresh) — send those to login/home instead of a blank page.
+  useEffect(() => {
+    if (authInitializing) return;
+    const protectedViews = [
+      "PROFILE", "MY_BOOKINGS", "OPERATOR_DASH", "VEHICLES",
+      "COLLECTION", "ADMIN_DASH", "ADMIN_REPORTS",
+    ];
+    if (!currentUser && protectedViews.includes(currentView)) {
+      setCurrentView("AUTH");
+    } else if (
+      ((currentView === "SEATS" || currentView === "CHECKOUT") && !selectedTrip) ||
+      (currentView === "SUCCESS" && !latestBooking)
+    ) {
+      setCurrentView("HOME");
+    }
+  }, [authInitializing, currentUser, currentView, selectedTrip, latestBooking]);
 
   const setOp = (key, value) => setOpForm((p) => ({ ...p, [key]: value }));
 
@@ -2283,6 +2373,7 @@ function App() {
     // screen; do not override it with the passenger login.
     if (pendingOperatorApply || readGoogleIntent()) return;
     if (window.innerWidth >= 768) return;
+    if (window.location.pathname !== "/") return; // deep link wins
     if (sessionStorage.getItem("cs-mobile-auth-first") === "1") return;
     sessionStorage.setItem("cs-mobile-auth-first", "1");
     openAuth("login", "PASSENGER");

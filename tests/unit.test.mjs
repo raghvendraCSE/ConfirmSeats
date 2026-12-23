@@ -550,3 +550,20 @@ test("desktop header switchers stay hidden below xl (phone overflow)", () => {
     "html+body overflow-x clip safeguard missing",
   );
 });
+
+test("every major view has its own URL (address bar routing)", () => {
+  // 23 Dec 2026: address bar stayed on confirmseats.in for every page.
+  const app = readFileSync(new URL("../src/App.jsx", import.meta.url), "utf8");
+  for (const pair of [
+    'AUTH: "/login"', 'PROFILE: "/profile"', 'SUPPORT: "/help"',
+    'MY_BOOKINGS: "/my-bookings"', 'OPERATOR_DASH: "/operator"',
+    'ADMIN_DASH: "/admin"',
+  ]) {
+    assert.ok(app.includes(pair), `route missing: ${pair}`);
+  }
+  assert.ok(app.includes("useState(viewFromPath)"), "initial view must come from URL");
+  assert.ok(
+    app.includes('window.history.pushState({ view: currentView }, "", url)'),
+    "view change must push its path",
+  );
+});
