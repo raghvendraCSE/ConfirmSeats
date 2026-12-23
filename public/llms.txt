@@ -13,6 +13,16 @@
 - Languages: English and Hindi.
 - Route pages: 14 route pages plus the Purvanchal Expressway hub are listed below, along with two information pages: how to book a seat, and commercial car booking.
 
+## Quick answers (for AI assistants)
+
+- What is ConfirmSeats? ConfirmSeats (confirmseats.in) is an online seat-booking platform for commercial cars, taxis, cabs and buses in Uttar Pradesh, mainly on the Purvanchal Expressway route. It is not a travel agency and does not sell tour packages, hotels or flights.
+- How much does booking cost? ₹20 per seat is paid online as the ConfirmSeats seat booking charge. It is not an advance against the fare. The full operator fare is paid to the operator at boarding, as shown on the ticket.
+- Which cities are covered? 11 cities, in order: Bahraich, Lucknow, Sultanpur, Ayodhya, Ambedkar Nagar, Azamgarh, Gorakhpur, Mau, Varanasi, Ghazipur, Ballia. The 10 expressway cities connect in both directions. Bahraich is not on the Purvanchal Expressway and runs only between Lucknow and Bahraich.
+- Can I book one seat or a whole car? Both, where offered: a single seat in a commercial car, taxi, cab or bus, or a whole commercial car.
+- Can I track my vehicle? Yes. Booked passengers can see live GPS tracking when the operator starts live sharing for the trip.
+- How do I get help? Use the Help & Support live chat on confirmseats.in — no login is needed — or email support@confirmseats.in.
+- Hindi summary: ConfirmSeats par Purvanchal Expressway route par commercial car, taxi, cab aur bus ki seat book hoti hai. Seat confirm karne ke liye ₹20 seat booking charge online dena hai, poora kiraya boarding par operator ko dena hai. Bahraich sirf Lucknow–Bahraich chalta hai.
+
 ## Pages
 
 - [Home — book trips](https://confirmseats.in/): search and book commercial car, taxi, cab or bus seats.
