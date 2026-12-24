@@ -1955,7 +1955,17 @@ function App() {
               }
               setCurrentUser(null);
               setCurrentRole("PASSENGER");
-              setCurrentView("HOME");
+              // Deep link / refresh: stay on the opened page (direct
+              // /login, /signup, /help etc. must not bounce HOME just
+              // because nobody is signed in). Protected pages are sent
+              // to AUTH by the deep-link guard below; mid-booking pages
+              // lost their in-memory trip/booking, so they go HOME.
+              const requestedView = viewFromPath();
+              setCurrentView(
+                ["SEATS", "CHECKOUT", "SUCCESS"].includes(requestedView)
+                  ? "HOME"
+                  : requestedView,
+              );
               return;
             }
 
