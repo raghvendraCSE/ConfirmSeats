@@ -5774,7 +5774,7 @@ const downloadTicketPdf = async () => {
     (isAdminVerified && !adminCheckLoading);
   return (
     <Suspense fallback={null}>
-    <div className="min-h-screen flex flex-col bg-[linear-gradient(180deg,#08142B_0%,#0B1F3F_340px,#EBF0F7_720px,#EAF4FF_100%)] text-brand-navy pb-20 md:pb-0">
+    <div className="min-h-screen flex flex-col bg-[linear-gradient(180deg,#08142B_0%,#0B1F3F_340px,#EBF0F7_720px,#EAF4FF_100%)] text-brand-navy pb-24 md:pb-0">
       {!splashDone && (
         <div
           className="cs-splash fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[radial-gradient(640px_340px_at_50%_32%,#12305F,#08142B_68%)]"
@@ -13982,17 +13982,21 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
       {/* Floating Help & Support pill (Razorpay-style, bottom-right).
           Replaces the header nav item to save header space; opens the
           same support view, guests included (no login needed).
-          Sits above the mobile bottom nav; SOS stacks above it. */}
+          On phones the passenger/guest bottom nav already has Help &
+          Support, so the pill is hidden there — floating over the
+          page it covered content while scrolling. Operators have no
+          Help tab in their bottom nav, so they keep a compact
+          icon-only pill above it. SOS stacks above the pill. */}
       {currentView !== "SUPPORT" && (
         <button
           type="button"
           onClick={() => setCurrentView("SUPPORT")}
           aria-label={t("nav.help")}
-          className="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-[70] flex items-center gap-2 rounded-full bg-slate-900 hover:bg-black text-white text-sm font-bold pl-4 pr-5 py-3 shadow-2xl shadow-slate-900/40 border border-white/20 focus:outline-none focus:ring-4 focus:ring-slate-400/50"
+          className={`fixed bottom-24 md:bottom-6 right-4 md:right-6 z-[70] ${isOperatorAccount ? "flex" : "hidden md:flex"} items-center gap-2 rounded-full bg-slate-900 hover:bg-black text-white text-sm font-bold px-4 md:pl-4 md:pr-5 py-3 shadow-2xl shadow-slate-900/40 border border-white/20 focus:outline-none focus:ring-4 focus:ring-slate-400/50`}
           style={{ marginBottom: "env(safe-area-inset-bottom)" }}
         >
           <i className="fa-solid fa-headset text-base" aria-hidden="true"></i>
-          <span>{t("nav.help")}</span>
+          <span className="hidden md:inline">{t("nav.help")}</span>
         </button>
       )}
 
@@ -14017,7 +14021,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
         }
         if (!activeTrip || currentView === "SOS") return null;
         return (
-          <div className="fixed bottom-40 md:bottom-24 right-3 sm:right-6 z-[80] max-w-[calc(100vw-1.5rem)]">
+          <div className={`fixed ${isOperatorAccount ? "bottom-40" : "bottom-24"} md:bottom-24 right-3 sm:right-6 z-[80] max-w-[calc(100vw-1.5rem)]`}>
             <button
               type="button"
               onClick={() => openTripSOS(activeTrip.id)}
