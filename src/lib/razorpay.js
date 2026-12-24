@@ -55,7 +55,7 @@ export function loadRazorpayScript() {
   return scriptPromise;
 }
 
-// Opens Razorpay Checkout for the ₹20/passenger advance.
+// Opens Razorpay Checkout for the ₹20/passenger seat booking charge.
 // onSuccess receives the Razorpay response ({ razorpay_payment_id, ... }).
 // onDismiss is called if the user closes the checkout without paying.
 export async function openRazorpayCheckout({
@@ -75,7 +75,7 @@ export async function openRazorpayCheckout({
     amount: Math.round(amountRupees * 100), // paise
     currency: "INR",
     name: "ConfirmSeats",
-    description: description || "Purvanchal Expressway seat advance",
+    description: description || "ConfirmSeats seat booking charge",
     // NOTE: no order_id — demo-grade, test-mode-only integration. For
     // production, create an order server-side and pass order_id here.
     handler(response) {

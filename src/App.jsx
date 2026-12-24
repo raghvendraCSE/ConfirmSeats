@@ -3991,7 +3991,7 @@ const downloadTicketPdf = async () => {
         newBooking,
         L("Those seats were just taken by another passenger. Payment {0} will need a refund — please contact support.", razorpayPaymentIdRef.current),
         L("Your payment {0} went through but the booking could not be saved. Please contact support with this payment ID.", razorpayPaymentIdRef.current),
-        L("Seat confirmed! ₹{0} paid now. Pay the remaining fare at boarding.", base.advancePaid),
+        L("Seat confirmed! ₹{0} seat booking charge paid now. Pay the full fare at boarding.", base.advancePaid),
         L("Booking {0} confirmed: ₹{1} seat booking charge paid for seats [{2}] on route {3}->{4}.", base.id, base.advancePaid, selectedSeats.join(", "), fromStop.id, toStop.id),
       );
     }, 1200);
@@ -8534,7 +8534,7 @@ const downloadTicketPdf = async () => {
                   ))}
                 </div>
               )}
-              <p className="text-xs text-slate-500">{L("Pay a small amount online now to confirm your seat; pay the remaining fare at boarding.")}</p>
+              <p className="text-xs text-slate-500">{L("Pay the ₹20 per seat booking charge online now to confirm your seat; pay the full fare at boarding.")}</p>
             </div>
           </div>
         );
@@ -13439,7 +13439,7 @@ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.down
                             <tr><td colSpan={7} className="p-3 bg-slate-50 text-xs text-slate-600">
                               {L("Passenger:")} <strong>{b.passengerName || "—"}</strong> · {b.passengerPhone || ""} {b.passengerEmail || ""}<br/>
                               {L("Route:")} <strong>{b.originId} → {b.destinationId}</strong> · {L("Trip:")} {b.tripId} · {L("Operator:")} {b.operatorName || b.operatorId || "—"}<br/>
-                              {L("Seats")} {(b.seats || []).join(", ")} · {L("Fare")} ₹{b.totalFare ?? "—"} · {L("Advance paid")} ₹{b.advancePaid ?? "—"} · {L("Balance due")} ₹{b.balanceDue ?? "—"} · {L("Payment:")} {b.paymentMode || "—"}{b.utr ? " · UTR " + b.utr : ""} · {L("Status:")} {L(b.status || "UNKNOWN")}
+                              {L("Seats")} {(b.seats || []).join(", ")} · {L("Fare")} ₹{b.totalFare ?? "—"} · {L("Seat booking charge paid")} ₹{b.advancePaid ?? "—"} · {L("Full fare at boarding")} ₹{b.balanceDue ?? "—"} · {L("Payment:")} {b.paymentMode || "—"}{b.utr ? " · UTR " + b.utr : ""} · {L("Status:")} {L(b.status || "UNKNOWN")}
                             </td></tr>
                           )}
                           </React.Fragment>
