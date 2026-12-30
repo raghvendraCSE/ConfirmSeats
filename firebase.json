@@ -7,6 +7,38 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "redirects": [
+      {
+        "source": "/lucknow-to-sultanpur-bus-booking",
+        "destination": "/lucknow-to-sultanpur-commercial-car-booking",
+        "type": 301
+      },
+      {
+        "source": "/lucknow-to-ambedkar-nagar-bus-booking",
+        "destination": "/lucknow-to-ambedkar-nagar-commercial-car-booking",
+        "type": 301
+      },
+      {
+        "source": "/lucknow-to-bahraich-bus-booking",
+        "destination": "/lucknow-to-bahraich-commercial-car-booking",
+        "type": 301
+      },
+      {
+        "source": "/how-confirmseats-works",
+        "destination": "/how-to-book-seat",
+        "type": 301
+      },
+      {
+        "source": "/commercial-car-taxi-booking",
+        "destination": "/commercial-car-booking",
+        "type": 301
+      },
+      {
+        "source": "/terms-and-conditions",
+        "destination": "/terms-of-service",
+        "type": 301
+      }
+    ],
     "rewrites": [
       {
         "source": "**",
