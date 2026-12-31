@@ -7398,7 +7398,7 @@ const downloadTicketPdf = async () => {
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
                   { icon: "fa-circle-check", tint: "from-teal-500 to-emerald-500", title: L("Verified Operators"), text: L("Only approved operators with valid permits can list trips.") },
-                  { icon: "fa-indian-rupee-sign", tint: "from-amber-500 to-orange-500", title: L("One total price"), text: L("The price you see is the total. Pay a small amount now to confirm your seat and the rest at boarding.") },
+                  { icon: "fa-indian-rupee-sign", tint: "from-amber-500 to-orange-500", title: L("Clear pricing"), text: L("₹20 seat booking charge online to confirm your seat. Full fare is paid to the operator at boarding.") },
                   { icon: "fa-lock", tint: "from-sky-500 to-indigo-500", title: L("Atomic Seat Locking"), text: L("Your selected seats are locked instantly — no double booking.") },
                   { icon: "fa-triangle-exclamation", tint: "from-rose-500 to-red-500", title: L("SOS Emergency Help"), text: L("One-tap emergency support on every journey, day or night.") },
                 ].map((f) => (
