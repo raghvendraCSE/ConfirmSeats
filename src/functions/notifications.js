@@ -233,7 +233,7 @@ exports.onTripChanged = onDocumentUpdated(
           `Your ConfirmSeats trip ${route} on ${after.date || ""} was ` +
           `cancelled by the operator` +
           (after.cancelReason ? `: ${after.cancelReason}` : "") +
-          `. Your advance will be refunded in full.`,
+          `. Your seat booking charge will be refunded in full.`,
       });
     }
 
