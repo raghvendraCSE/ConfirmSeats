@@ -20,6 +20,9 @@ export default function AppFooter({ onNavigate, onLegal, L = (s) => s }) {
         </div>
         <div className="text-center md:text-right">
           <div className="flex gap-3.5 justify-center md:justify-end flex-wrap">
+            <a href="/login" className="font-semibold hover:text-sky-400">Login</a>
+            <a href="/help" className="font-semibold hover:text-sky-400">Help &amp; Support</a>
+            <a href="/how-to-book-seat" className="font-semibold hover:text-sky-400">How to Book a Seat</a>
             <button onClick={() => onNavigate('POLICIES')} className="font-semibold hover:text-sky-400">{L('Safety Policy')}</button>
             {LEGAL_LINKS.map((link) => (
               <button key={link.doc} onClick={() => onLegal && onLegal(link.doc)} className="font-semibold hover:text-sky-400">{L(link.label)}</button>
